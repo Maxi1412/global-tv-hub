@@ -16,7 +16,7 @@ async page => {
         const video = document.querySelector('#stream-video');
         const status = document.querySelector('#player-status')?.textContent || '';
         return video && video.videoWidth > 0 && video.currentTime > 0 && status.startsWith('Signal decoded');
-      }, {timeout:30000});
+      }, null, {timeout:30000});
       await page.waitForTimeout(2500);
       const first = await page.locator('#stream-video').evaluate(video => ({
         time:video.currentTime,

@@ -1,5 +1,31 @@
 # CODEX HANDOFF — GLOBAL TV HUB
 
+## Current continuation — 4 December 2026
+
+- Canonical `main` refreshed to `acf7296af074321812eb8f4ead42f03c0831b2f1`; intervening changes are automated EPG snapshots. v0.16.0 implementation `4f5f18f798cb584287f75ddbc79e8b767ea36700` was published, not a local prototype or pending release. Its GitHub QA and Pages runs passed (39866109234 and 39866108564).
+- The retained deployed v0.16 audit completed at `2026-10-22T22:44:32.088Z`: 24 HLS transports and two official embeds advanced; 33 listings were unavailable. Ten console errors were YouTube advertising requests, not ten channel failures. Those dated samples are not December playback verification.
+- Current development is **v0.17.0 candidate**, not yet deployed. The fresh actual-public-app audit at `2026-12-04T22:09:10Z` selected all 59 listings: 24 HLS transports and two official embeds advanced, 33 unsupported entries remained honest, and unstable transports/audit failures/browser console errors were all zero. HLS samples: 17 at 1080p, six at 720p and QVC at 540p. This is decoder evidence, not the current visible-programme verdict.
+- First path probe: 27/28 paths reached media; Teledeporte's obsolete c21 fallback failed DNS and has been removed. The main RTVE feed passed; candidate inventory is now 27 retained paths for the same 24 HLS channels.
+- Candidate fixes: Live TV filtering no longer replaces the playing media DOM; the same video, HLS instance, selected quality and official iframe are preserved. Full-route rendering cleans up old HLS ownership. Persisted decoder diagnostics are labelled historical after reopening instead of “now.” A focused Chrome Das Erste regression retained 1080p and advanced 4.98 seconds across filter/favourite/guide updates. Preserve the approved visuals and all storage keys.
+- Added `tests/player-lifecycle.cjs`, required by smoke, media-timing fixtures and a real browser continuity regression. Candidate shell cache is v18. Full candidate audit at `2026-12-04T22:18:42Z` passed 24 HLS transports/two official embeds/33 honest unsupported states, with zero unstable transports, audit failures or console errors. Short HLS windows recorded zero buffering events after warmup; no long-duration guarantee is inferred. Report: `CHANNEL_AUDIT_2026-12-04.md`.
+- The full pass preceded ALEX/NRWision cap removal and observed 17 HLS samples at 1080p, six at 720p and QVC at 540p. Both channels then passed supplemental 30-second manual and 15-second Auto samples at 1080p, with Auto startup 5.22 seconds/ALEX and 6.61 seconds/NRWision, ready state/no errors, ten initial ALEX dropped frames followed by stability and zero NRWision drops. Their caps are removed. Current ceilings: 19 at 1080p, four at 720p, QVC at 540p; do not rewrite the earlier full-pass measurements as if those caps had already been removed.
+- Current rights notices are on Das Erste, hr, BR Nord, BR Süd and ARD-alpha; Das Erste's notice named next Tagesschau 02:08. Dokusat repeatedly showed branded linear ads, Hamburg 1 teleshopping, Teledeporte archival rally footage and FIFA+ a Brazil–Italy 1994 replay. HD stream dimensions do not certify native-HD original footage. The basketball directory is renamed Basketball TV (formerly Courtside 1891), retaining its stable ID and subscription tier; this is not a free playback connection.
+- FloHockey's privacy-host player went black at 60 seconds and remained black through 211 seconds. Changing only its embed host to standard official `www.youtube.com/embed/9aMu8HuYpRk` restored actual Flo-branded ECHL hockey across a 90-second sample: 80.47 seconds advance between 10–90-second measurements, increasing audio, ready state 4, unpaused and no errors at 480p Auto. The changed host is implemented and the separate configured-app 1080p gate below passed. Do not claim the general failure cause is proved or that 480p Auto proves an HD ceiling. Normal YouTube privacy/cookie behaviour applies; no account/token extraction, DRM or advertising bypass occurred.
+- All 27 retained paths passed expanded codec/frame-rate/media-timing probes: 20 had media clocks with sampled edge ages at most 23.5 seconds, seven had no usable clocks, and none had an end-of-playlist marker. Do not equate media-edge age with end-to-end viewer latency or live-event status.
+- Fresh source research found no new supported connections for the 33 unavailable entries. ARTE's intended playback API reported `ES`, zero streams and `ERROR_GEOLOCATION` for the current programme at `2026-12-04T22:10:21.598Z`. Direct ONE/phoenix/ZDF-family/ARTE candidates returned 403; Joyn/ZDF/RTL+ retain external-framing restrictions. glomex is an additional licensed publisher route, not a verified exact linear-channel feed; no account or contract was created.
+- Local release gates have passed. Pending external gates: publish the verified candidate, check GitHub QA/Pages, then verify the exact public files and deployed browser behavior. Making every listed channel playable remains unfinished; unsupported premium/territory-controlled listings must not be reported as working.
+- The October sections below are historical evidence, superseded by this current continuation section.
+
+Candidate mobile/offline checks passed at `2026-12-04T22:26:02Z`: 390×844, nine direct sports cards, all 59 logos decoded, Tomorrow active with 59 guide rows, zero horizontal overflow, and cache v18 reloaded v0.17 offline. This is not yet a deployed-build check.
+
+A controlled Red Bull primary-request abort confirmed automatic backup playback after 2.51 seconds at 1920×1080, followed by 5.02 seconds of advancing video and increasing audio. The repeatable check is retained in `tests/browser-source-fallback.js`; this does not assert that the primary is currently broken or that every provider fallback will behave identically.
+
+Final local configured FloHockey gate passed at `2026-12-04T22:34:10Z`: fresh app navigation used the standard official YouTube host from `data.js`, without a DOM override. Selecting 1080p in the official quality menu sustained 15 seconds at 1920×1080 with 14.98 seconds of advance, 244,870 additional audio-decoder bytes, ready state 4, unpaused, no ad/error and a visibly inspected real Flo-branded ECHL picture. All local release gates have passed; only external deployment and exact public-build verification remain pending.
+
+December deployed verification: pending.
+
+## Historical published v0.16 record
+
 **Updated:** 23 October 2026 (Europe/Madrid/Paris time)
 
 ## Canonical project
@@ -7,7 +33,7 @@
 - Local checkout: `C:\Users\acer\AI-Workspace\Projects\Active\global-tv-hub`
 - Repository and canonical branch: `https://github.com/Maxi1412/global-tv-hub` → `main`
 - Live PWA: `https://maxi1412.github.io/global-tv-hub/`
-- Current work: **v0.16.0 pre-release — local gates complete, ready to deploy**. Tennis Channel's newly broken CORS path is repaired; Billiard TV and official FloHockey 24/7 playback are added. Full local QA and offline v17 shell reload passed. GitHub QA, Pages deployment and exact public-build verification remain pending; do not report this candidate as deployed.
+- Published release: **v0.16.0**, implementation `4f5f18f798cb584287f75ddbc79e8b767ea36700`. Tennis Channel's newly broken CORS path was repaired; Billiard TV and official FloHockey 24/7 playback were added. Local QA/offline v17, GitHub QA, Pages and public-build verification passed. See the retained deployed result above; this section is historical, not a pending release.
 - Published release baseline: **v0.15.0**. Implementation commit `bdc6795fcd165ba6ebab93077e551727e8d15b1c` passed its dated GitHub PWA QA (`39788315271`), Pages deployment (`39788315100`) and published-app audit. The local checkout was refreshed to canonical `main` at `438a1b49f680cffa604b38ea2cdbef884c14ab7a` for the latest EPG snapshot before v0.16 edits; recheck the remote before publishing.
 - Fresh 23 October published-baseline audit selected all 57 entries: 22 HLS transports and the Hamburg 1 embed advanced, Tennis Channel failed browser CORS, and 33 entries remained unsupported. Yesterday's pass does not certify today's source behavior.
 - Historical v0.14.1 alternative-source recheck on 22 October selected 55 entries: 21 HLS transports, Hamburg 1 and 33 unsupported states. Its count predates the published v0.15 expansion.
@@ -33,7 +59,7 @@ Selecting a German television or sports channel should start reliable, HD-prefer
 - Never publish pirate feeds, extract subscription tokens, bypass DRM/geoblocking, or present Sky/DAZN/RTL+/Joyn content as free.
 - Do not invent programme titles, fixtures, start times or “LIVE” badges. Ship EPG data only after its licence, stable IDs, update cadence and Spain-local time handling are verified.
 
-## Current v0.16 candidate implementation
+## Historical v0.16 implementation
 
 - Catalogue: **59 channels**. The request to make every channel playable remains unfinished: 33 entries still lack a supported in-app integration.
 - Every fixed catalogue channel has a locally stored broadcaster/channel logo. The same identity is used in Home, Search, Favourites, Live TV and Guide; custom streams retain a safe text fallback.
@@ -53,7 +79,7 @@ Selecting a German television or sports channel should start reliable, HD-prefer
 - Dedicated filters cover basketball, ice hockey, golf, cricket, rugby, handball, American football and athletics in addition to existing football, tennis and motorsport discovery.
 - Candidate service-worker shell cache is v17 and includes the compact guide plus all 55 unique local channel-logo files; broadcaster and stream requests remain excluded from caching.
 
-## v0.16 targeted evidence and pending release gates
+## Historical v0.16 targeted and release evidence
 
 - Fresh live-baseline audit: 57 entries selected; 22 advancing HLS transports, one advancing official embed, one failing Tennis transport and 33 unsupported states. Tennis's old Rakuten master still answered at network level but omitted the CORS header required by Chrome.
 - Repaired Tennis source: `https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8`. Master, 1080p playlist and sampled media returned 200 with compatible CORS; the actual app showed tennis at 1920×1080 after about four seconds, sustaining advancing video/audio for 15 seconds. The master generates media paths at runtime. Owner and LG sources identify the international FAST service; its delivery name is GB and no Spain-specific competition entitlement is claimed.
@@ -67,7 +93,7 @@ Selecting a German television or sports channel should start reliable, HD-prefer
 - Adaptive bandwidth regression: at 1.76 Mbps, output reduced from 1080p to 360p, advanced 37.62 seconds over 40 seconds and briefly rebuffered during adaptation. After restoring the network, video advanced 10.02 seconds over another ten seconds. Do not infer zero buffering from this pass.
 - ARD's first short 3.5-second candidate sample briefly appeared unstable. Its follow-up sustained 25 seconds continuously, adapting 1080→540→720→1080 with no errors. The final full-catalogue audit used a three-second warmup and ten-second HLS stability sample and passed ARD.
 - [Final local per-channel audit](CHANNEL_AUDIT_2026-10-23.md), completed 23 October 2026 at 00:32:59 Europe/Paris (`2026-10-22T22:32:59.298Z`): all 59 entries selected, 24/24 HLS transports sustained the ten-second gate, 2/2 official embeds advanced non-advertising video, 33 unsupported entries stayed honest, zero unstable transports, zero audit failures and zero browser errors. Rendered HLS samples: 17 at 1080p, six at 720p, QVC at 540p. This is not a claim of 59 working channels.
-- Offline shell v17 reload passed. All local release gates are complete; **pending:** GitHub QA, Pages deployment and the exact deployed 59-entry audit. Fill those results and the implementation SHA before calling v0.16 released.
+- Offline shell v17 reload passed. Implementation `4f5f18f798cb584287f75ddbc79e8b767ea36700` passed GitHub QA and Pages. The exact deployed audit at `2026-10-22T22:44:32.088Z` confirmed 24 HLS transports, two official embeds and 33 unavailable states, with zero unstable transports or audit failures. Ten YouTube advertising console errors are recorded separately from channel outcomes.
 
 ## Historical v0.15 evidence (22 October 2026)
 
@@ -212,7 +238,7 @@ The probe writes `source-health-ci.json`. It deliberately samples only 32 KiB of
 
 ## Next work, in order
 
-1. Complete the pending v0.16 release gates above. Keep failures, unsupported states, decoded transport and visible programme access separate in the result; never call 59 catalogue entries 59 working channels.
+1. Complete the current v0.17 candidate gates above. Keep failures, unsupported states, decoded transport and visible programme access separate in the result; never call 59 catalogue entries 59 working channels.
 2. Publish only after the local gates pass; verify GitHub QA and Pages deployment, then re-run the exact public build and update this handoff with the implementation SHA and actual results.
 3. Check physical Android Chrome and target TV browsers, including autoplay, remote/focus input, YouTube preroll/quality controls and PWA installation. Run longer samples for join time, stalls, bitrate/resolution, audio, latency and fallback.
 4. Seek source-owner permission/provenance evidence where a retained public feed came through a community directory. Consider formal provider/SDK routes for the 33 unsupported entries; no such agreement exists yet.

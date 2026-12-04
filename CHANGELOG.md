@@ -1,19 +1,45 @@
 # Global TV Hub changelog
 
-## v0.16.0 — 2026-10-23 (pre-release; local QA complete, ready to deploy)
+## v0.17.0 candidate — 2026-12-04
+
+- Refresh canonical `main` to `acf7296af074321812eb8f4ead42f03c0831b2f1` and distinguish automated EPG updates from playback changes. v0.16 remains published until the new gates pass.
+- Re-test all 59 entries on the exact public app at `2026-12-04T22:09:10Z`: 24 HLS transports and two official embeds advanced, 33 unavailable entries stayed honest, and unstable transports/audit failures/browser console errors were all zero. HLS samples rendered 17 at 1080p, six at 720p and QVC at 540p; these are transport samples, not current visible-programme certification.
+- Remove Teledeporte's dead c21 fallback after DNS failure; retain its passing main RTVE source and 27 candidate HLS paths. No new supported connections were found for the 33 unavailable entries.
+- Fix Live TV filters replacing the playing media DOM. Preserve the same video/HLS/selected quality/official iframe across list updates; clean up prior HLS ownership on full-route rendering.
+- Label persisted decoder diagnostics historical after reopening instead of claiming current success. Preserve the approved dashboard, storage keys, favourites and custom feeds; bump the candidate shell cache to v18.
+- Add `tests/player-lifecycle.cjs`, required by smoke, and a real browser continuity regression. A focused Das Erste Chrome sample retained 1080p with 4.98 seconds of advance across filter/favourite/guide changes.
+- Refresh the provider-directory name to Basketball TV (formerly Courtside 1891), preserving its stable ID, subscription status and non-playable integration boundary. Distinguish delivered HD resolution from native-HD original footage during the ongoing archival-sports picture review.
+- Complete the candidate full audit at `2026-12-04T22:18:42Z`: 24 HLS transports/two official embeds/33 unsupported, zero unstable transports, zero audit failures and zero browser console errors. Short HLS windows recorded zero buffering events after warmup, not a long-duration guarantee. The run preceded cap removal and rendered 17 HLS samples at 1080p, six at 720p and QVC at 540p.
+- Re-test ALEX and NRWision at 1080p for 30 seconds in manual mode and 15 seconds in Auto. Both remained ready with no errors; Auto startup was 5.22/6.61 seconds. ALEX had ten initial dropped frames then stabilized; NRWision had zero. Remove their outdated 720p caps; updated source/stability ceilings are 19×1080p, four×720p and QVC at 540p, supported by these supplemental tests rather than a rewritten full-run result.
+- Pass all 27 retained paths with expanded media-timing/codec/frame-rate probes and add timing fixtures to smoke. Twenty date-timed paths had sampled edge ages at most 23.5 seconds, seven had no usable clocks, and no path had an end-of-playlist marker; do not treat these as end-to-end live-latency guarantees.
+- Refresh primary-source research: ARTE's intended playback API reported `ES`, no streams and `ERROR_GEOLOCATION`; ONE/phoenix/ZDF-family/ARTE candidates remained 403; Joyn/ZDF/RTL+ still restrict external framing. Record glomex as a publisher-integration lead, not a new exact linear-channel connection, and tagesschau24's announced year-end retirement.
+- Record current rights notices on Das Erste, hr, BR Nord, BR Süd and ARD-alpha; distinguish Dokusat's repeated branded advertising and Hamburg 1 teleshopping from fresh documentary/interview claims. Candidate deployment/exact public-build checks are not yet certified. Correct the historical v0.16 documentation to show its actual publication and retained deployed result.
+- Reproduce FloHockey's privacy-host player becoming black at 60 seconds and staying black through 211 seconds. Changing only to the standard official YouTube embed restored actual Flo-branded ECHL hockey for 90 seconds, with 80.47 seconds of advance between 10–90-second measurements, increasing audio, ready state 4, unpaused and no errors at 480p Auto. Implement that host change without claiming the general cause is proved; the separate configured-app 1080p gate below also passed. The standard player uses normal YouTube privacy/cookie behaviour, with no account/token extraction, DRM or advertising bypass.
+
+Candidate mobile/offline checks passed at `2026-12-04T22:26:02Z`: 390×844, nine direct sports cards, all 59 logos decoded, Tomorrow active with 59 guide rows, zero horizontal overflow, and cache v18 reloaded v0.17 offline. This is not yet a deployed-build check.
+
+A controlled Red Bull primary-request abort confirmed automatic backup playback after 2.51 seconds at 1920×1080, followed by 5.02 seconds of advancing video and increasing audio. The repeatable check is retained in `tests/browser-source-fallback.js`; this does not assert that the primary is currently broken or that every provider fallback will behave identically.
+
+Final local configured FloHockey gate passed at `2026-12-04T22:34:10Z`: fresh app navigation used the standard official YouTube host from `data.js`, without a DOM override. Selecting 1080p in the official quality menu sustained 15 seconds at 1920×1080 with 14.98 seconds of advance, 244,870 additional audio-decoder bytes, ready state 4, unpaused, no ad/error and a visibly inspected real Flo-branded ECHL picture. All local release gates have passed; only external deployment and exact public-build verification remain pending.
+
+December deployed verification: pending.
+
+## v0.16.0 — 2026-10-23
 
 - Reproduce Tennis Channel International's new browser failure: its previously working Rakuten master no longer supplies CORS. Replace it with a public LG international FAST master that played actual tennis at 1920×1080 in the PWA and sustained video/audio for 15 seconds.
 - Add owner-published Billiard TV HLS at 1080p and FloHockey 24/7's official YouTube embed. Inspect actual branded billiards instruction and hockey programming; FloHockey Auto selected 480p while manual 1080p sustained a 15-second sample. Do not imply complete NHL or premium tennis access.
-- Expand the candidate catalogue to 59 entries: 24 HLS channels, two official embeds and 33 unsupported entries; expand direct Sports Hub cards to nine and add Billiards discovery.
+- Expand the catalogue to 59 entries: 24 HLS channels, two official embeds and 33 unsupported entries; expand direct Sports Hub cards to nine and add Billiards discovery.
 - Start HLS at the preferred HD rendition, apply per-channel automatic ceilings, then retain adaptive bitrate behavior. Remove the permanent manual quality lock while preserving explicit user choices and ALEX/NRWision's stable 720p caps.
 - Confirm adaptive playback under a 1.76 Mbps throttle: 1080p reduced to 360p, with 37.62 seconds of video advance over 40 seconds and a brief adaptation rebuffer; restored-network playback continued. A focused ARD follow-up sustained 25 seconds while adapting through available renditions with no errors.
 - Verify Hamburg 1's official YouTube player at 1920×1080 with a visible branded interview and five seconds of video advance. Its older 480p Auto result was a dated observation, not a source ceiling; quality remains controlled by the embedded player.
-- Add local Billiard TV and FloHockey logos, shell cache v17, and explicit empty EPG mappings for the new stations. Exact programme-guide coverage remains 54 of 59 candidate channels.
+- Add local Billiard TV and FloHockey logos, shell cache v17, and explicit empty EPG mappings for the new stations. Exact programme-guide coverage remains 54 of 59 channels.
 - Re-audit the 57-entry published baseline: 22 HLS transports and one official embed advanced, Tennis failed CORS and 33 entries remained unsupported. Visible-frame review of those 22 HLS transports found 18 actual programmes and four rights notices; repaired Tennis and new Billiard subsequently showed actual programmes.
 - Extend alternative-source research to Reddit/Famelack, ntv's current DRM/frame policy, ONE's changed hostname and United TV/Techlive's contracted B2B distribution route. No account-free supported player was found for the 33 unsupported entries.
 - Complete syntax/deterministic QA/smoke/diff checks, 28/28 retained HLS manifest/media/segment probes, 390×844 mobile nine-card sports/logo/overflow checks and offline v17 app-shell reload.
 - Pass the final local 59-entry audit at 00:32:59 Europe/Paris: 24/24 HLS transports sustained the ten-second gate, 2/2 official embeds advanced non-advertising video, 33 unsupported entries stayed honest, and unstable transports/audit failures/browser errors were all zero. Seventeen HLS samples rendered 1080p, six rendered 720p and QVC rendered 540p. Retain the full evidence in `CHANNEL_AUDIT_2026-10-23.md`.
-- Local gates are complete; GitHub QA, Pages deployment and exact public-build verification remain pending. The 33 unsupported entries are not working channels.
+- Publish implementation `4f5f18f798cb584287f75ddbc79e8b767ea36700`; [GitHub PWA QA](https://github.com/Maxi1412/global-tv-hub/actions/runs/39866109234) and [Pages deployment](https://github.com/Maxi1412/global-tv-hub/actions/runs/39866108564) passed. Public app/data/service-worker/styles/EPG hashes matched the tested files. Published mobile checks confirmed nine sports cards, zero overflow, all 59 logos decoded, Tennis actual 1920×1080 in Auto and offline v17 shell reload. The 33 unsupported entries are not working channels.
+
+The retained exact deployed v0.16 audit completed at `2026-10-22T22:44:32.088Z`: 24 HLS transports and two official embeds advanced, 33 entries stayed unavailable, and unstable transports/audit failures were zero. Ten YouTube advertising console errors were recorded separately from channel outcomes. This was an October release result, not December playback certification.
 
 ## v0.15.0 — 2026-10-22
 
