@@ -151,7 +151,7 @@ window.TV_DATA = {
   },
   sourceAuditMeta:{testedAt:'2026-12-04T22:51:00.509Z',region:'ES',browser:'Chrome 158 on Windows on the user PC; December full catalogue and visible-picture review',sampleWindowSeconds:'10-second HLS stability audit; 30-second manual and 15-second Auto Full HD rechecks',meaning:'All 59 entries selected: 24 HLS transports and two official embeds advanced; 33 entries remain without a supported player. The 4 December picture review found rights notices on Das Erste, hr, BR Nord, BR Süd and ARD-alpha. Newer per-channel dates supersede individual picture findings. ALEX and NRWision now sustain adaptive 1080p. FloHockey standard-host playback recovered actual hockey and its configured player sustained manual 1080p. ARTE’s intended playback API identified this connection as ES. Decoder resolution does not establish original archive-footage quality or live-event rights; these dated samples do not promise uptime.'},
   logoSourceMeta:{reviewedAt:'2026-10-23',note:'Locally stored broadcaster marks matched through broadcaster media pages, Wikimedia Commons and the IPTV-org logo index. New Billiard TV and FloHockey logos come from owner-published assets. Marks belong to their respective owners.'},
-  researchDate:'5 December 2026 · v0.17.3 Das Erste direct playback'
+  researchDate:'5 December 2026 · v0.17.4 Das Erste direct playback'
 };
 
 /* Local copies prevent channel cards from depending on third-party image hosts at runtime. */

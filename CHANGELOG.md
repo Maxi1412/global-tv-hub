@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.4 — 2026-12-05
+
+- Fix stale installed-app releases: version the player and catalogue script URLs, bypass the browser HTTP cache for shell updates, and refresh a controlled page when a new worker takes over. The sole built-in Das Erste source remains the supplied 576p feed. Favourites and settings are preserved. Shell cache v22.
+
 ## v0.17.3 — 2026-12-05
 
 - Make the supplied 576p Das Erste feed the catalogue channel’s only built-in playback source. Normal Play now opens it directly in the existing player, without an alternate-feed selection. No other channel or saved setting is changed. Shell cache v21.

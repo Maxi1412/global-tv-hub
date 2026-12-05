@@ -159,9 +159,15 @@ assert.match(ui.innerHTML,/Results for/);
 assert.ok(ui.innerHTML.includes('ARTE'),'search works from live route');
 assert.equal(loc.hash,'#search');
 const sw=readFileSync(join(root,'sw.js'),'utf8');
-assert.ok(sw.includes('fetch(req).then'),'network-first version freshness');
-assert.ok(sw.includes('u.origin!==self.location.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v21"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
+const index=readFileSync(join(root,'index.html'),'utf8');
+for(const script of ['data.js','app.js']){
+  const versioned='./'+script+'?v=0.17.4';
+  assert.ok(index.includes(versioned),'document requests versioned '+script);
+  assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
+}
+assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
+assert.ok(sw.includes("global-tv-hub-shell-v22"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 assert.ok(sw.includes("'skyuktennis'"),'offline shell includes channel logos');
 const appSource=readFileSync(join(root,'app.js'),'utf8');
