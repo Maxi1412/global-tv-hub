@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.9 — 2026-12-05
+
+- Restore normal in-app Play for 3sat, ZDFinfo, ZDFneo and ARTE with third-party streams verified at 720p. Connect both existing SPORT1 listings and the Sports card to the same 540p free-to-air feed. No built-in alternates or redirects; other channels and saved preferences are unchanged. Shell cache v27.
+
 ## v0.17.8 — 2026-12-05
 
 - Restore normal in-app Play for RTLZWEI, ZDF, VOX and ntv using individually verified 576p HLS feeds from the linked 2ix2 pages. No iframe or built-in alternate; other channels and saved preferences are unchanged. Shell cache v26.
