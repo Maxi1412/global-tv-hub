@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.3 — 2026-12-05
+
+- Make the supplied 576p Das Erste feed the catalogue channel’s only built-in playback source. Normal Play now opens it directly in the existing player, without an alternate-feed selection. No other channel or saved setting is changed. Shell cache v21.
+
 ## v0.17.2 — 2026-12-05
 
 - Add the supplied 2ix2 Das Erste HLS source as the first alternate source. The broadcaster’s international HD stream remains the default. Select **Try another feed** to switch to the 576p feed in the existing player; the original page is retained as provenance, not framed. Operator authorisation was not independently verified. Bump the offline shell cache to v20 without changing user storage.

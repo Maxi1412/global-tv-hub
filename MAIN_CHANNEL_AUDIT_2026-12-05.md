@@ -1,5 +1,9 @@
 # Main German channels — 5 December 2026
 
+## Das Erste normal playback — v0.17.3
+
+The supplied 2ix2 feed is now the sole built-in Das Erste player source. It opens through the channel’s normal Play control, as with Kabel Eins. The source page is provenance only. The v0.17.2 alternative configuration below is historical.
+
 ## Das Erste alternate source — v0.17.2
 
 The subsequent v0.17.2 update adds the user-supplied 2ix2 source as the first alternative, keeping the official international HD feed first. **Try another feed** cycles to 2ix2 when the official feed is active. The source is not represented as official or licensed. The comparison below predates the configuration change.
