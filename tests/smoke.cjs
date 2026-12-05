@@ -36,7 +36,16 @@ assert.ok(catalog.channels.filter(x=>x.stream).length>=18,'at least 18 public pl
 for(const id of ['redbulltv','morethansports','teledeporte','motorvision','worldfreesports','fifaplusfast','tennischannel']) assert.ok(catalog.channels.some(c=>c.id===id&&c.stream),'public one-click sports stream: '+id);
 assert.ok(catalog.channels.some(c=>c.id==='df1'&&c.stream===null),'dead / Spain-blocked DF1 feed must not be attempted');
 assert.ok(catalog.channels.some(c=>c.id==='hamburg1'&&c.embed?.startsWith('https://www.youtube-nocookie.com/embed/')),'official Hamburg 1 player stays in app');
-assert.ok(catalog.channels.some(c=>c.id==='flohockey'&&c.embed?.startsWith('https://www.youtube.com/embed/')),'FloHockey uses its sustained-playback-tested standard official embed host');
+const floEntry=catalog.channels.find(c=>c.id==='flohockey');
+assert.equal(floEntry.stream,'https://amg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv/playlist.m3u8');
+assert.equal(floEntry.embed,undefined,'FloHockey plays directly, not through the stalled embed');
+assert.equal(floEntry.streams,undefined);
+assert.equal(floEntry.preferredMaxHeight,1080);
+const hrEntry=catalog.channels.find(c=>c.id==='hr');
+assert.equal(hrEntry.stream,'https://dash4.antik.sk/live/test_hr_tizen/playlist.m3u8');
+assert.equal(hrEntry.streams,undefined);
+assert.equal(hrEntry.preferredMaxHeight,720);
+assert.equal(catalog.sourceAudit.hr.sourceChanged,true,'the rights slate was on the previous feed');
 assert.equal(catalog.sourceAuditMeta.region,'ES','published browser screen identifies Spain region');
 assert.equal(catalog.sourceAudit.ard.result,'playback-screened','5 December ARD picture sample showed the real programme after the prior evening rights slate');
 assert.equal(catalog.sourceAudit.ard.testedAt,'2026-12-05T08:12:19.441Z','newer per-channel picture evidence has its own date');
@@ -247,12 +256,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.10';
+  const versioned='./'+script+'?v=0.17.11';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v28"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v29"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 assert.ok(sw.includes("'skyuktennis'"),'offline shell includes channel logos');
 const appSource=readFileSync(join(root,'app.js'),'utf8');

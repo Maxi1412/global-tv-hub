@@ -64,6 +64,7 @@ function hasInAppSource(c){return sourcesFor(c).length>0||!!embedFor(c);}
 function sourceCount(){return channels.filter(hasInAppSource).length;}
 function hlsChannelCount(){return channels.filter(c=>sourcesFor(c).length>0).length;}
 function publishedAudit(c){return catalog.sourceAudit?.[c.id]||null;}
+function configuredSourceAudit(c){const audit=publishedAudit(c);return audit?.sourceChanged?null:audit;}
 function publishedAuditSummary(c){
  const audit=publishedAudit(c);if(!audit)return 'No Spain browser result recorded for this channel.';
  const lead={
@@ -77,7 +78,7 @@ function publishedAuditSummary(c){
  return `${date} · ${lead}${audit.resolution?' · '+audit.resolution:''} · ${audit.engine}. ${audit.note}`;
 }
 function catalogueStatus(c){
- const local=streamHealth[c.id];const audit=publishedAudit(c);
+ const local=streamHealth[c.id];const audit=configuredSourceAudit(c);
  if(local?.status==='Programme blocked')return currentHealthFor(c.id,'Programme blocked')?'Programme blocked now on this device':'Previously reported programme blocked · tap to retest';
  if(local?.status==='Signal decoded')return `${currentHealthFor(c.id,'Signal decoded')?'Signal decoded now · check picture':'Previously decoded · tap to retest'}${local.detail?.match(/\d+×\d+/)?.[0]?' · '+local.detail.match(/\d+×\d+/)[0]:''}`;
  if(local?.status==='Playback confirmed')return 'Previously decoded · picture was not certified';
@@ -208,7 +209,7 @@ function playerOverlay(c){
  const sourceList=sourcesFor(c);const embed=embedFor(c);
  if(embed)return `<iframe id="stream-embed" class="active" src="${esc(embed)}" title="${esc(c.embedLabel||c.name+' official player')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
  const playable=sourceList.length>0;
- const playableMessage=publishedAudit(c)?.result==='programme-blackout'
+ const playableMessage=configuredSourceAudit(c)?.result==='programme-blackout'
   ?'A signal is available, but the latest Spain picture check showed the broadcaster’s rights slate. Tap Play to see whether the programme has changed.'
   :'Ready to test this channel on your device. Tap Play; alternative feeds are tried automatically when configured.';
  return `<div class="player-back" id="player-back"></div><div class="player-overlay" id="player-overlay"><span class="play-symbol">${icon(playable?'play':'tv')}</span><h2>${esc(c.name)}</h2><p>${playable?playableMessage:'No authorised browser-compatible player is configured for this channel. '+esc(c.geo||'Provider access is required.')}</p><div class="quick-actions" style="justify-content:center">${playable?`<button class="btn primary" data-attempt="1">${icon('play')} Play in app</button>`:''}</div></div><video id="stream-video" playsinline controls preload="none" aria-label="Live TV player"></video>`;
@@ -230,7 +231,7 @@ function updateChannelList(){
 }
 function liveView(){
  const c=lookup(state.selected);
- const initialStatus=embedFor(c)?'Official embedded player loaded inside Global TV Hub':sourcesFor(c).length?(publishedAudit(c)?.result==='programme-blackout'?'Ready to retest signal · latest Spain picture audit found the programme blocked':'Ready · press Play to test this source on this device'):'Unavailable inside the app · '+(c.geo||'no authorised player configured');
+ const initialStatus=embedFor(c)?'Official embedded player loaded inside Global TV Hub':sourcesFor(c).length?(configuredSourceAudit(c)?.result==='programme-blackout'?'Ready to retest signal · latest Spain picture audit found the programme blocked':'Ready · press Play to test this source on this device'):'Unavailable inside the app · '+(c.geo||'no authorised player configured');
  return `<div class="page-header"><div><h1>Live TV</h1><p>Tap a configured channel to test its signal on this device. A decoded signal and a visible programme are reported separately.</p></div><span class="tiny-stat">${channels.length} listed · ${hlsChannelCount()} HLS + ${channels.filter(c=>embedFor(c)).length} official embed</span></div><div class="live-layout"><div class="stage"><div class="player" id="player-container">${playerOverlay(c)}</div><div class="player-actions"><button class="btn small" data-fav="${esc(c.id)}">${icon('heart')} ${fav.has(c.id)?'Remove favourite':'Add to favourites'}</button>${sourcesFor(c).length?`<button class="btn small" data-attempt="1">${icon('play')} Play / retry</button>${sourcesFor(c).length>1?`<button class="btn small" data-next-source="1">${icon('arrow')} Try another feed</button>`:''}<button class="btn small" data-rights="1">${icon('info')} Report rights slate</button><button class="btn small" data-m3u="${esc(c.id)}">${icon('download')} VLC export</button>`:''}</div><div id="player-status" class="player-status" aria-live="polite">Selected: ${esc(c.name)} · ${esc(initialStatus)}</div>${channelSchedule(c)}</div><aside class="aside"><div class="panel" id="channel-list-panel">${channelListContents()}</div>${playerPanel(c)}</aside></div>`;
 }
 function guideView(){const guideChannels=channels.filter(guideGroupMatches);return `<div class="page-header"><div><h1>TV Programme Guide</h1><p>Current, upcoming and next-day television programmes in your local time.</p></div><span class="tiny-stat">${epgState.status==='ready'?`${Object.values(epgState.data.channels).filter(list=>list.length).length} channels with listings`:epgState.status==='loading'?'Loading EPG':'EPG unavailable'}</span></div><div class="epg-guide-controls">${guideDateTabs()}<div class="chips">${['All','German TV','Sports','News & Culture'].map(group=>`<button class="chip ${state.guideFilter===group?'active':''}" data-guide-filter="${esc(group)}">${esc(group)}</button>`).join('')}</div></div><div class="status-line">${icon('info')} Real programme titles from ${esc(epgState.data?.provider?.name||'the programme guide provider')} · ${esc(scheduleAge())}. Listings do not unlock restricted channels.</div><section class="section epg-overview"><div class="epg-overview-head"><h2>${esc(formatGuideDate(state.guideDay))} · ${esc(state.guideFilter)}</h2><span>Now and next</span></div>${guideChannels.map(guideOverviewRow).join('')}</section>`;}
@@ -249,7 +250,7 @@ function settingsView(){return `<div class="page-header"><div><h1>Settings & Sou
  // Full route rendering must never leave HLS attached to a detached video.
  // Live filters, guide days and favourites use targeted updates instead.
  if(document.getElementById('player-container'))stopPlayback();
- const nav=routes.map(p=>`<button type="button" data-page="${p}" data-nav="${p}" class="${state.page===p?'active':''}" aria-current="${state.page===p?'page':'false'}">${icon(routeIcons[p])}<span>${routeLabel[p]}</span></button>`).join('');const content={home:home,live:liveView,sports:sportsView,guide:guideView,favorites:favoritesView,search:searchView,settings:settingsView}[state.page]();app.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-logo">${icon('play')}</span><span>Global TV Hub</span></div><nav class="nav" aria-label="Main navigation">${nav}</nav><div class="sidebar-bottom"><b>Global TV Hub · v0.17.10</b>Picture-verified audits<br/>Now, next & tomorrow<br/>Source status kept honest</div></aside><main class="main"><header class="topbar"><label class="top-search">${icon('search')}<input id="search-input" type="search" aria-label="Search channels and sports" placeholder="Search channels, shows, sports…" value="${esc(state.search)}" autocomplete="off" /></label><div class="top-right"><button class="mobile-settings" type="button" data-nav="settings" aria-label="Settings" title="Settings">${icon('settings')}</button><span class="date">German TV · Sports · International</span><button id="install-button" class="install-button" ${deferredInstall?'':'hidden'}>Install app</button><div class="avatar">TV</div></div></header>${content}<div class="watch-footnote">Global TV Hub is an independent personal dashboard, not affiliated with listed broadcasters. Channel brands belong to their owners. Availability, rights, subscriptions and geoblocking are controlled by providers.</div></main></div><div class="toast" id="toast" role="status" hidden></div>`;}
+ const nav=routes.map(p=>`<button type="button" data-page="${p}" data-nav="${p}" class="${state.page===p?'active':''}" aria-current="${state.page===p?'page':'false'}">${icon(routeIcons[p])}<span>${routeLabel[p]}</span></button>`).join('');const content={home:home,live:liveView,sports:sportsView,guide:guideView,favorites:favoritesView,search:searchView,settings:settingsView}[state.page]();app.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-logo">${icon('play')}</span><span>Global TV Hub</span></div><nav class="nav" aria-label="Main navigation">${nav}</nav><div class="sidebar-bottom"><b>Global TV Hub · v0.17.11</b>Picture-verified audits<br/>Now, next & tomorrow<br/>Source status kept honest</div></aside><main class="main"><header class="topbar"><label class="top-search">${icon('search')}<input id="search-input" type="search" aria-label="Search channels and sports" placeholder="Search channels, shows, sports…" value="${esc(state.search)}" autocomplete="off" /></label><div class="top-right"><button class="mobile-settings" type="button" data-nav="settings" aria-label="Settings" title="Settings">${icon('settings')}</button><span class="date">German TV · Sports · International</span><button id="install-button" class="install-button" ${deferredInstall?'':'hidden'}>Install app</button><div class="avatar">TV</div></div></header>${content}<div class="watch-footnote">Global TV Hub is an independent personal dashboard, not affiliated with listed broadcasters. Channel brands belong to their owners. Availability, rights, subscriptions and geoblocking are controlled by providers.</div></main></div><div class="toast" id="toast" role="status" hidden></div>`;}
 function setPlayerStatus(message,isError=false){state.playerStatus=message;state.playerError=isError;const el=document.getElementById('player-status');if(el){el.textContent=message;el.classList.toggle('error',isError);}}
 function setAttemptControls(label,disabled=false){document.querySelectorAll('[data-attempt]').forEach(button=>{button.disabled=disabled;button.innerHTML=icon('play')+' '+label;});}
 function loadHlsScript(){
@@ -294,7 +295,7 @@ async function attemptPlayback(preferAlternative=false){
    if(!confirmed||finished||token!==playToken)return;
    const rendered=video.videoHeight?`${video.videoWidth}×${video.videoHeight}`:'resolution pending';
    recordHealth(c.id,src,'Signal decoded',`Advancing media transport · ${rendered}`);
-   const latestVisual=publishedAudit(c)?.result==='programme-blackout'
+   const latestVisual=configuredSourceAudit(c)?.result==='programme-blackout'
     ?' Latest Spain visual audit showed an official rights slate; check whether the programme has changed.'
     :' Check the visible picture: automation cannot certify that a broadcaster is showing the programme rather than a rights slate.';
    setAttemptControls('Reconnect',false);setPlayerStatus(`Signal decoded now on this device · ${src.label} · ${rendered}.${latestVisual}`);
@@ -369,7 +370,7 @@ render();
 loadEpg();
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-shell-v28';
+ const expectedShell='global-tv-hub-shell-v29';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){

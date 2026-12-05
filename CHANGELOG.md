@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.11 — 2026-12-05
+
+- Move FloHockey 24/7 from the stalled YouTube embed to the 1080p FloSports FAST feed, using normal Play in the Sports tab. Replace the hr-fernsehen feed that was showing a rights slate with the screened 720p source. No built-in alternate feeds. Shell cache v29.
+
 ## v0.17.10 — 2026-12-05
 
 - Fix cold-start failures: loading the playback engine no longer consumes the channel buffering deadline, and the first decoded picture has time to prove advancement. Both engine CDNs are time-bounded; post-start stalls remain detectable. Shell cache v28.
