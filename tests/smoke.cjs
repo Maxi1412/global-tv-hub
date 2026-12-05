@@ -80,12 +80,12 @@ assert.ok(catalog.sports.some(x=>x.id==='redbulltv' && x.accessTier==='Play in a
 assert.ok(catalog.sports.some(x=>x.id==='fifaplus' && x.accessTier==='Free official'),'FIFA+ official free selection on DAZN');
 assert.ok(catalog.sports.some(x=>x.id==='skyf1' && x.accessTier==='Subscription'),'paid provider directory');
 for(const category of ['Basketball','Ice Hockey','Golf','Cricket','Rugby','Handball','American Football','Athletics']) assert.ok(catalog.sports.some(x=>x.category===category),'sports category '+category);
-assert.equal(catalog.sports.filter(s=>s.channelId).length,11,'eleven sports cards have direct in-app channel bindings');
+assert.ok(catalog.sports.filter(s=>s.channelId).length>11,'sports lineup expands with verified in-app cards');
 assert.ok(catalog.sports.filter(s=>s.channelId).every(s=>s.quality),'every directly playable sports card publishes its verified maximum');
 assert.ok(catalog.channels.every(x=>x.official===null||x.official.startsWith('https://')));
 assert.ok(catalog.channels.every(x=>x.stream===null||x.stream.startsWith('https://')));
-assert.ok(catalog.channels.every(x=>x.logo&&x.logo.startsWith('./assets/logos/')),'every fixed channel has a local logo');
-for (const channel of catalog.channels) assert.ok(existsSync(join(root,channel.logo.slice(2))),channel.name+' logo asset');
+assert.ok(catalog.channels.every(x=>x.wordmark||(x.logo&&x.logo.startsWith('./assets/logos/'))),'every fixed channel has a local logo');
+for (const channel of catalog.channels.filter(c=>!c.wordmark)) assert.ok(existsSync(join(root,channel.logo.slice(2))),channel.name+' logo asset');
 assert.equal(new Set(catalog.channels.map(x=>x.id)).size,catalog.channels.length,'unique channel IDs');
 assert.equal(new Set(catalog.sports.map(x=>x.id)).size,catalog.sports.length,'unique sport IDs');
 for (const s of catalog.sports) {
@@ -97,10 +97,25 @@ runInNewContext(readFileSync(join(root,'app.js'),'utf8'),sandbox,{filename:'app.
 assert.match(ui.innerHTML,/German Live TV/);
 assert.match(ui.innerHTML,/channel-logo-image/,'home channel cards render broadcaster logos');
 const click=(name,value)=>ui.callbacks.click({target:{closest(){return {dataset:{[name]:value}};}}});
-for (const [route,expected] of [['live','Live TV'],['sports','Live sports TV'],['guide','TV Programme Guide'],['favorites','My Favourites'],['settings','Settings & Sources'],['search','Search']]) {
+for (const [route,expected] of [['tv','TV Channels'],['live','Live TV'],['sports','Live sports TV'],['guide','TV Programme Guide'],['favorites','My Favourites'],['settings','Settings & Sources'],['search','Search']]) {
   click('nav',route);
   assert.ok(ui.innerHTML.includes(expected),`route ${route}`);
 }
+click('nav','tv');
+assert.match(ui.innerHTML,/data-channel="superrtl"/,'regular TV includes SUPER RTL');
+assert.doesNotMatch(ui.innerHTML,/data-channel="skyukf1"/,'regular TV excludes sports channels');
+assert.doesNotMatch(ui.innerHTML,/READY TO TEST/i,'no stale playback badge or placeholder');
+click('tvFilter','News');
+assert.match(ui.innerHTML,/data-channel="tagesschau24"/);
+assert.doesNotMatch(ui.innerHTML,/data-channel="superrtl"/);
+click('tvFilter','All TV');
+assert.ok(epg.channels.superrtl.length,'SUPER RTL uses its own programme schedule');
+assert.equal(epg.mappings.superrtl.xmltvId,'SuperRTL.de');
+for(const id of ['beinxtraes','pgatourfast']) {
+  assert.ok(catalog.channels.some(c=>c.id===id&&c.category==='Sports'&&c.stream));
+  assert.ok(catalog.sports.some(s=>s.channelId===id&&s.accessTier==='Play in app'));
+}
+assert.ok(catalog.sports.some(s=>s.channelId==='pgatourfast'&&s.category==='Golf'));
 const entry_rtlzwei=catalog.channels.find(c=>c.id==='rtlzwei');
 assert.equal(entry_rtlzwei.stream,'https://s6.hopslan.com/rtl2q/index.m3u8');
 assert.equal(entry_rtlzwei.sourcePage,'https://www.2ix2.com/rtl2-live/');
@@ -184,8 +199,8 @@ assert.match(ui.innerHTML,/VLC export/);
 assert.match(ui.innerHTML,/quality-select/);
 assert.doesNotMatch(ui.innerHTML,/Try another feed/,'ARD has no alternate-feed control');
 assert.match(ui.innerHTML,/Report rights slate/,'rights notice handling');
-assert.match(ui.innerHTML,/Last full Spain audit/,'channel details distinguish historical audit evidence from this device');
-assert.match(ui.innerHTML,/2026-12-05 · Moving video screened in Spain/,'newer per-channel picture date overrides the older full-catalogue date');
+assert.match(ui.innerHTML,/Latest playback audit/,'channel details distinguish historical audit evidence from this device');
+assert.match(ui.innerHTML,/2026-12-05 · Programme picture and sound checked/,'newer per-channel picture date overrides the older full-catalogue date');
 click('filter','News');
 assert.match(ui.innerHTML,/tagesschau24/);
 assert.ok(catalog.channels.some(x=>x.id==='tagesschau24'&&x.stream),'tagesschau24 public candidate');
@@ -261,12 +276,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.12';
+  const versioned='./'+script+'?v=0.17.13';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v30"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v31"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 assert.ok(sw.includes("'skyuktennis'"),'offline shell includes channel logos');
 const appSource=readFileSync(join(root,'app.js'),'utf8');

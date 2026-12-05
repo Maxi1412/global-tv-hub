@@ -1,5 +1,12 @@
 # Global TV Hub changelog
 
+## v0.17.13 — 2026-12-05
+
+- Separate **TV Channels** and **Sports** navigation. The shared in-app player, local favourites and custom feeds are unchanged.
+- Expand German entertainment and free sports with exact linear streams, including SUPER RTL, NITRO, FIFA+ (Spain), PGA TOUR, Rally.TV FAST+ and beIN SPORTS XTRA en Español.
+- Replace “Ready to test” with dated playback status and refresh the matched programme guide. Short playback checks distinguish actual programmes, rights notices and unverified transport. Shell cache v31.
+- See [the channel-by-channel release audit](PLAYBACK_AUDIT_2026-12-05.md).
+
 ## v0.17.12 — 2026-12-05
 
 - Connect DF1 Sport Deutschland through its Samsung TV Plus distribution, using one direct 1080p HLS source for both Live TV and Sports. Do not retry the old country-blocked broadcaster feed. Shell cache v30.

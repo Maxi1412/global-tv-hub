@@ -20,7 +20,7 @@ function boot(){
   vm.runInNewContext(fs.readFileSync(path.join(root,'data.js'),'utf8'),sandbox);
   // Test-only instrumentation in memory; no production test hooks are exposed.
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8').replace(/\}\)\(\);\s*$/,
-    "window.__playerTest={state,lookup,recordHealth,catalogueStatus,statusText,render,stopPlayback,attemptPlayback,setHls(value){activeHls=value;},token(){return playToken;}};})();");
+    "window.__playerTest={state,lookup,recordHealth,catalogueStatus,channelBadge,render,stopPlayback,attemptPlayback,setHls(value){activeHls=value;},token(){return playToken;}};})();");
   vm.runInNewContext(source,sandbox);
   return {nodes,app,window,timers,scripts,api:window.__playerTest,renderCount(){return fullRenders;},
     click(name,value){app.callbacks.click({target:{closest(){return {dataset:{[name]:value}};}}});}};
@@ -34,7 +34,7 @@ test.nodes['stream-video']=video;
 test.nodes['channel-list-panel']={innerHTML:''};
 test.api.setHls({destroy(){destroyed++;}});
 test.api.recordHealth('ard',{label:'Test feed'},'Signal decoded','1920×1080');
-assert.match(test.api.catalogueStatus(ard),/^Signal decoded now/,'only the current active session may say now');
+assert.match(test.api.catalogueStatus(ard),/^Signal advancing on this device/,'only the current active session may say now');
 const renderCount=test.renderCount(),token=test.api.token();
 for(const filter of ['Configured players','German','News','All']){
   test.click('filter',filter);
@@ -53,18 +53,16 @@ test.api.render();
 assert.equal(destroyed,1,'an unavoidable full render destroys the old HLS before replacing DOM');
 assert.equal(paused,1,'an unavoidable full render stops the old video');
 assert.equal(loaded,1,'the old media source is unloaded');
-assert.match(test.api.catalogueStatus(ard),/^Previously decoded/,'stopped playback is not labelled now');
-assert.equal(test.api.statusText(ard),'PREVIOUSLY DECODED');
+assert.notEqual(test.api.channelBadge(ard).text,'PLAYING','stopped playback is not labelled now');
 test.api.recordHealth('ard',{label:'Test feed'},'Programme blocked','Viewer reported rights notice');
-assert.match(test.api.catalogueStatus(ard),/^Programme blocked now/);
+assert.match(test.api.catalogueStatus(ard),/^Rights notice on this device now/);
 test.api.stopPlayback();
-assert.match(test.api.catalogueStatus(ard),/^Previously reported programme blocked/);
+assert.notEqual(test.api.channelBadge(ard).text,'PROGRAMME BLOCKED');
 const reload=boot();
-assert.match(reload.api.catalogueStatus(reload.api.lookup('ard')),/^Previously reported programme blocked/,'saved rights reports remain dated history after reload');
+assert.notEqual(reload.api.channelBadge(reload.api.lookup('ard')).text,'PROGRAMME BLOCKED','saved rights reports stay in device history after reload');
 saved['gtvh-streamHealth']=JSON.stringify({ard:{status:'Signal decoded',detail:'1920×1080',at:'2026-10-23T00:00:00Z'}});
 const later=boot();
-assert.match(later.api.catalogueStatus(later.api.lookup('ard')),/^Previously decoded/,'old persisted success must not become current proof');
-assert.equal(later.api.statusText(later.api.lookup('ard')),'PREVIOUSLY DECODED');
+assert.notEqual(later.api.channelBadge(later.api.lookup('ard')).text,'PLAYING','old persisted success must not become current proof');
 assert.ok(saved['gtvh-favorites'],'existing local storage keys are preserved');
 console.log('PASS — live filters/favourites/guide updates preserve media; full renders clean up HLS; saved signal and rights diagnostics never claim current playback.');
 

@@ -141,3 +141,9 @@
  .epg-guide-controls .chips{margin-top:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}
 }
 @media(prefers-reduced-motion:reduce){.epg-spinner{animation:none}}
+
+/* Playback labels describe the last check, not a guarantee of current rights. */
+.status-tag.good{color:#92edb1;border-color:#427b64;background:#112c27ed}
+.status-tag.warning{color:#ffd698;border-color:#7c603b;background:#2c2319eb}
+.tv-channel-grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+@media(max-width:620px){.tv-channel-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}}
