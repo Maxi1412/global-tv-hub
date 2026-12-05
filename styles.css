@@ -150,3 +150,11 @@
 
 /* Some authentic broadcast marks need a dark field. */
 .channel-logo-frame:has(>img:is([src$="/rallyfast.png"],[src$="/nitro.png"],[src$="/voxup.png"])){background:linear-gradient(145deg,#173550,#0c1d30);border-color:#52728a}
+
+/* Keep the Home sports cards aligned even when a channel name wraps. */
+.home-layout .sport-item .sport-tile{height:100%;display:flex;flex-direction:column}
+.home-layout .sport-tile>img,.home-layout .sport-tile>.sport-art{flex:none}
+.home-layout .sport-content{width:100%;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.home-layout .sport-content .sport-tier{margin-top:auto;max-width:100%;white-space:normal}
+.home-layout .sport-content>span:not(.sport-tier){margin-bottom:5px}
+.home-layout .sports-grid{grid-auto-rows:1fr}

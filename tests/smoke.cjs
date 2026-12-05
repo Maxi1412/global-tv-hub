@@ -126,6 +126,7 @@ for (const id of newBrandIds) {
   assert.equal(catalog.channels.find(c=>c.id===id).logo,'./assets/logos/'+id+'.png');
 }
 assert.equal(catalog.sports.find(c=>c.channelId==='pgatourfast').image,'golf.webp');
+assert.notEqual(catalog.sports.find(c=>c.channelId==='fifapluses').image,catalog.sports.find(c=>c.channelId==='beinxtraes').image,'distinct football artwork');
 const entry_rtlzwei=catalog.channels.find(c=>c.id==='rtlzwei');
 assert.equal(entry_rtlzwei.stream,'https://s6.hopslan.com/rtl2q/index.m3u8');
 assert.equal(entry_rtlzwei.sourcePage,'https://www.2ix2.com/rtl2-live/');
@@ -286,12 +287,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.14';
+  const versioned='./'+script+'?v=0.17.15';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v32"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v33"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 assert.ok(sw.includes("'skyuktennis'"),'offline shell includes channel logos');
 const appSource=readFileSync(join(root,'app.js'),'utf8');
@@ -311,4 +312,5 @@ assert.ok(existsSync(join(root,'tests','browser-visual-content-audit.js')),'repe
 assert.ok(existsSync(join(root,'tests','browser-source-fallback.js')),'real-browser primary-failure fallback regression');
 require('./player-lifecycle.cjs');
 require('./source-manifest-timing.cjs');
+require('./guide.cjs');
 console.log(`PASS — HLS.js transport, visible-content audit rules, ${catalog.channels.length}-channel catalogue, real now/next/tomorrow guide, 7 routes, UI controls`);

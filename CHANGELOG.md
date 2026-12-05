@@ -1,5 +1,12 @@
 # Global TV Hub changelog
 
+## v0.17.15 — 2026-12-05
+
+- Give the FIFA+ (Spain) and PGA TOUR cards distinct action artwork and align all Home sports cards.
+- Correct the German Nickelodeon guide to its combined Nick / Comedy Central +1 schedule and show “Up next” across midnight.
+- Add exact schedule sources for both FIFA+ feeds, PGA TOUR, Rally.TV FAST+ and beIN SPORTS XTRA en Español. Remove the per-day programme limit that hid later broadcasts.
+- See the [complete programme guide audit](PROGRAMME_GUIDE_AUDIT_2026-12-05.md). Shell cache v33.
+
 ## v0.17.14 — 2026-12-05
 
 - Give PGA TOUR a golf-photo card and all 16 recent channel additions their authentic local logo assets. The new artwork is cached with the rest of the app shell.

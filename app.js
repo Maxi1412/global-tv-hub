@@ -4,7 +4,7 @@ const app = document.getElementById('app');
 const catalog = window.TV_DATA;
 const fixedChannels = catalog.channels;
 const sports = catalog.sports;
-const APP_VERSION='0.17.14';
+const APP_VERSION='0.17.15';
 const ICONS={
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   tv:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="m8 2 4 3 4-3M8 22h8"/>',
@@ -126,37 +126,60 @@ function formatTime(value){return new Intl.DateTimeFormat(undefined,{hour:'2-dig
 function formatGuideDate(offset){if(offset===0)return 'Today';if(offset===1)return 'Tomorrow';const {start}=dayRange(offset);return new Intl.DateTimeFormat(undefined,{weekday:'short',day:'numeric',month:'short'}).format(start);}
 function epgList(id){const list=epgState.data?.channels?.[id];return Array.isArray(list)?list:[];}
 function programmesForDay(id,offset=0){const {start,end}=dayRange(offset);return epgList(id).filter(item=>{const from=new Date(item.start);const to=new Date(item.stop);return from<end&&to>start&&to>from;});}
-function programmeNow(id){const now=Date.now();return epgList(id).find(item=>new Date(item.start).getTime()<=now&&new Date(item.stop).getTime()>now)||null;}
-function guideDateTabs(){return `<div class="epg-date-tabs" role="group" aria-label="Choose programme day">${[0,1,2].map(day=>`<button type="button" class="epg-date-tab ${state.guideDay===day?'active':''}" data-guide-day="${day}" aria-pressed="${state.guideDay===day}">${esc(formatGuideDate(day))}</button>`).join('')}</div>`;}
-function scheduleAge(){const date=new Date(epgState.data?.generatedAt);if(!Number.isFinite(date.getTime()))return 'Update time unavailable';const hours=Math.max(0,Math.round((Date.now()-date.getTime())/3600000));return hours<1?'Updated within the hour':`Updated ${hours}h ago`;}
-function programmeDescription(item){return item.description||item.subtitle||item.category||'No description supplied by the guide provider.';}
-function epgTimeline(items,current=null){return `<div class="epg-timeline">${items.map(item=>{const isCurrent=current&&item.start===current.start&&item.stop===current.stop&&item.title===current.title;return `<article class="epg-programme ${isCurrent?'current':''}"><time>${formatTime(item.start)}<span>${formatTime(item.stop)}</span></time><span class="epg-line-dot" aria-hidden="true"></span><div><div class="epg-programme-title">${esc(item.title)} ${isCurrent?'<span class="epg-now-pill">NOW</span>':''}</div>${item.subtitle?`<p>${esc(item.subtitle)}</p>`:''}${item.category?`<span class="epg-category">${esc(item.category)}</span>`:''}</div></article>`;}).join('')}</div>`;}
-function channelSchedule(c){
- const title=`${c.name} programme guide`;const source=epgState.data?.provider?.name||'Verified XMLTV source';
- let body='';
- if(epgState.status==='loading')body=`<div class="epg-empty epg-loading"><span class="epg-spinner" aria-hidden="true"></span><div><strong>Loading accurate programme times…</strong><p>The video player remains available while the guide loads.</p></div></div>`;
- else if(epgState.status==='error')body=`<div class="epg-empty">${icon('info')}<div><strong>Programme guide temporarily unavailable</strong><p>${esc(epgState.error||'The schedule could not be loaded. Playback is unaffected.')}</p></div></div>`;
- else {
-  const items=programmesForDay(c.id,state.guideDay);const current=state.guideDay===0?programmeNow(c.id):null;
-  if(!items.length)body=`<div class="epg-empty">${icon('calendar')}<div><strong>No verified schedule published for ${esc(formatGuideDate(state.guideDay).toLowerCase())}</strong><p>This channel still has the guide panel, but no programme title is guessed or copied from another station.</p></div></div>`;
-  else {
-   const upcoming=items.filter(item=>!current||item!==current).filter(item=>state.guideDay!==0||new Date(item.stop)>new Date()).slice(0,14);
-   const progress=current?Math.min(100,Math.max(0,(Date.now()-new Date(current.start).getTime())/(new Date(current.stop).getTime()-new Date(current.start).getTime())*100)):0;
-   const nowCard=current?`<article class="epg-now-card"><div class="epg-now-brand">${channelLogo(c,'epg-channel-logo')}<span class="epg-now-pill">NOW</span></div><div class="epg-now-copy"><span class="meta-label">Currently on ${esc(c.short||c.name)}</span><h3>${esc(current.title)}</h3><p>${esc(programmeDescription(current))}</p><div class="epg-progress" aria-label="Programme progress"><span style="width:${progress.toFixed(1)}%"></span></div><div class="epg-now-times"><strong>${formatTime(current.start)}–${formatTime(current.stop)}</strong><span>Times shown in your local time</span></div></div></article>`:'';
-   const heading=current?'Up next':`${formatGuideDate(state.guideDay)} on ${c.name}`;
-   body=`${nowCard}<div class="epg-list-head"><h3>${esc(heading)}</h3><span>${upcoming.length} programme${upcoming.length===1?'':'s'}</span></div>${upcoming.length?epgTimeline(upcoming):'<div class="epg-empty compact"><div><strong>No later programmes supplied</strong><p>Check the next day or return after the next guide refresh.</p></div></div>'}`;
-  }
- }
- return `<section class="section epg-section" id="channel-schedule" aria-live="polite"><div class="epg-head"><div><span class="mini-label">PROGRAMME SCHEDULE</span><h2>${esc(title)}</h2></div><span class="epg-source">${esc(scheduleAge())} · ${esc(source)}</span></div>${guideDateTabs()}${body}<p class="epg-notice">Guide information can change and does not override broadcaster access, subscription or regional rights.</p></section>`;
+function programmeNow(id,at=Date.now()){return epgList(id).find(item=>Date.parse(item.start)<=at&&Date.parse(item.stop)>at)||null;}
+function upcomingProgrammes(id,current,at=Date.now()){
+ const from=Math.max(at,current?Date.parse(current.stop):at);
+ return epgList(id).filter(item=>Date.parse(item.start)>=from&&Date.parse(item.start)<at+36*3600000);
 }
-function updateChannelSchedule(){const target=document.getElementById('channel-schedule');if(!target||typeof document.createElement!=='function')return;const template=document.createElement('template');template.innerHTML=channelSchedule(lookup(state.selected)).trim();target.replaceWith(template.content.firstElementChild);}
+function formatSlotTime(value,dayOffset=state.guideDay){
+ const t=new Date(value), bounds=dayRange(dayOffset), other=+t<+bounds.start||+t>=+bounds.end;
+ const day=other?new Intl.DateTimeFormat(undefined,{weekday:'short',day:'numeric',month:'short'}).format(t)+' · ':'';
+ return day+formatTime(t);
+}
+function guideDateTabs(){return `<div class="epg-date-tabs" role="group" aria-label="Choose programme day">${[0,1,2].map(day=>`<button type="button" class="epg-date-tab ${state.guideDay===day?'active':''}" data-guide-day="${day}" aria-pressed="${state.guideDay===day}">${esc(formatGuideDate(day))}</button>`).join('')}</div>`;}
+function scheduleAge(id=null){
+ const mapping=id&&epgState.data?.mappings?.[id];
+ const stamp=mapping?.provider?mapping.generatedAt:epgState.data?.generatedAt;
+ const date=stamp?Date.parse(stamp):NaN;
+ if(!Number.isFinite(date))return 'Update time unavailable';
+ const hours=Math.max(0,Math.floor((Date.now()-date)/3600000));
+ return hours<1?'Updated within the hour':hours>=36?`Guide is ${hours}h old`:`Updated ${hours}h ago`;
+}
+function programmeDescription(item){return item.description||item.subtitle||item.category||'';}
+function epgTimeline(items){return `<div class="epg-timeline">${items.map(item=>`<article class="epg-programme"><time datetime="${esc(item.start)}">${esc(formatSlotTime(item.start))}<span>${esc(formatSlotTime(item.stop))}</span></time><span class="epg-line-dot" aria-hidden="true"></span><div><div class="epg-programme-title">${esc(item.title)}</div>${item.subtitle?`<p>${esc(item.subtitle)}</p>`:''}${item.category?`<span class="epg-category">${esc(item.category)}</span>`:''}</div></article>`).join('')}</div>`;}
+function channelSchedule(c){
+ const title=`${c.name} programme guide`;const mapping=epgState.data?.mappings?.[c.id];
+ const source=mapping?(mapping.provider||epgState.data?.provider?.name||'Programme guide'):null;
+ let body='';
+ if(epgState.status==='loading')body=`<div class="epg-empty epg-loading"><span class="epg-spinner" aria-hidden="true"></span><div><strong>Loading programme times…</strong><p>The player stays available while the guide loads.</p></div></div>`;
+ else if(epgState.status==='error')body=`<div class="epg-empty">${icon('info')}<div><strong>Programme guide temporarily unavailable</strong><p>${esc(epgState.error||'The schedule could not be loaded. Playback is unaffected.')}</p></div></div>`;
+ else if(!mapping)body=`<div class="epg-empty">${icon('calendar')}<div><strong>No confirmed programme guide for this feed</strong><p>Playback and listings come from separate sources. No schedule from another channel is shown here.</p></div></div>`;
+ else {
+  const today=state.guideDay===0, at=Date.now(), current=today?programmeNow(c.id,at):null;
+  const upcoming=(today?upcomingProgrammes(c.id,current,at):programmesForDay(c.id,state.guideDay)).slice(0,14);
+  const progress=current?Math.min(100,Math.max(0,(at-Date.parse(current.start))/(Date.parse(current.stop)-Date.parse(current.start))*100)):0;
+   const nowCard=current?`<article class="epg-now-card"><div class="epg-now-brand">${channelLogo(c,'epg-channel-logo')}<span class="epg-now-pill">NOW</span></div><div class="epg-now-copy"><span class="meta-label">Currently on ${esc(c.short||c.name)}</span><h3>${esc(current.title)}</h3><p>${esc(programmeDescription(current))}</p><div class="epg-progress" aria-label="Programme progress"><span style="width:${progress.toFixed(1)}%"></span></div><div class="epg-now-times"><strong>${formatTime(current.start)}–${esc(formatSlotTime(current.stop))}</strong><span>Times shown in your local time</span></div></div></article>`:'';
+
+   const heading=today?(current?'Up next':'Next published programmes'):`${formatGuideDate(state.guideDay)} on ${c.name}`;
+   const gap=today&&!current&&upcoming.length?'<p class="epg-notice">No confirmed listing at the current time. The next known programme is below.</p>':'';
+   const empty=`<div class="epg-empty compact">${icon('calendar')}<div><strong>${today?'No upcoming listings from the guide':'No listings for '+esc(formatGuideDate(state.guideDay))}</strong><p>Playback is unaffected.</p></div></div>`;
+   body=`${nowCard}${gap}${upcoming.length?`<div class="epg-list-head"><h3>${esc(heading)}</h3><span>${upcoming.length} programme${upcoming.length===1?'':'s'}</span></div>${epgTimeline(upcoming)}`:empty}`;
+ }
+ return `<section class="section epg-section" id="channel-schedule" aria-live="polite"><div class="epg-head"><div><span class="mini-label">PROGRAMME SCHEDULE</span><h2>${esc(title)}</h2></div>${source?`<span class="epg-source">${esc(scheduleAge(c.id))} · ${esc(source)}</span>`:''}</div>${guideDateTabs()}${body}<p class="epg-notice">Times are shown in your local time. Listings do not determine viewing rights.</p></section>`;
+}
+function updateChannelSchedule(){const target=document.getElementById('channel-schedule');if(!target||typeof document.createElement!=='function')return;const focused=target.contains?.(document.activeElement)?document.activeElement?.dataset?.guideDay:null;const template=document.createElement('template');template.innerHTML=channelSchedule(lookup(state.selected)).trim();const fresh=template.content.firstElementChild;target.replaceWith(fresh);if(focused!=null)fresh.querySelector?.('[data-guide-day="'+focused+'"]')?.focus({preventScroll:true});}
 function guideGroupMatches(c){if(state.guideFilter==='All')return true;if(state.guideFilter==='Sports')return c.category==='Sports';if(state.guideFilter==='German TV')return c.category==='German';return ['News','Culture'].includes(c.category);}
 function guideOverviewRow(c){
- const items=programmesForDay(c.id,state.guideDay);const current=state.guideDay===0?programmeNow(c.id):null;const first=current||items.find(item=>state.guideDay!==0||new Date(item.stop)>new Date())||items[0];const second=first?items.find(item=>new Date(item.start)>=new Date(first.stop)):null;
- const status=epgState.status==='loading'?'<span class="epg-overview-muted">Loading schedule…</span>':epgState.status==='error'?'<span class="epg-overview-muted">Guide unavailable</span>':first?`<div class="epg-overview-programme"><span>${current?'<b>NOW</b>':esc(formatTime(first.start))}</span><strong>${esc(first.title)}</strong></div>${second?`<div class="epg-overview-programme next"><span>${esc(formatTime(second.start))}</span><strong>${esc(second.title)}</strong></div>`:''}`:'<span class="epg-overview-muted">No verified listings for this day</span>';
+ const today=state.guideDay===0;
+ const current=today?programmeNow(c.id):null;
+ const items=today?upcomingProgrammes(c.id,current):programmesForDay(c.id,state.guideDay);
+ const first=current||items[0], second=first&&items.find(item=>Date.parse(item.start)>=Date.parse(first.stop));
+ const status=epgState.status==='loading'?'<span class="epg-overview-muted">Loading schedule…</span>':epgState.status==='error'?'<span class="epg-overview-muted">Guide unavailable</span>':first?`<div class="epg-overview-programme"><span>${current?'<b>NOW</b>':esc(formatSlotTime(first.start))}</span><strong>${esc(first.title)}</strong></div>${second?`<div class="epg-overview-programme next"><span>${esc(formatSlotTime(second.start))}</span><strong>${esc(second.title)}</strong></div>`:''}`:'<span class="epg-overview-muted">No verified listings for this day</span>';
  return `<div class="epg-overview-row"><div class="guide-station">${channelLogo(c,'guide-logo')}<span>${esc(c.name)}</span></div><div class="epg-overview-list">${status}</div><button class="btn small" data-channel="${esc(c.id)}" aria-label="Open ${esc(c.name)} player and schedule">Open ${icon('chevron')}</button></div>`;
 }
+let epgLastRequest=0;
 async function loadEpg(){
+ epgLastRequest=Date.now();
  if(typeof fetch!=='function'){epgState={status:'error',data:null,error:'Schedule loading is unavailable in this environment.'};return;}
  try{const response=await fetch('./epg.json.gz',{cache:'no-store'});if(!response.ok)throw new Error(`Schedule request returned ${response.status}`);if(typeof DecompressionStream!=='function'||!response.body)throw new Error('This browser cannot read the compressed programme guide');const stream=response.body.pipeThrough(new DecompressionStream('gzip'));const data=await new Response(stream).json();if(data?.schemaVersion!==1||!data.channels||typeof data.channels!=='object')throw new Error('Schedule file format is invalid');epgState={status:'ready',data,error:''};}
  catch(error){epgState={status:'error',data:null,error:error.message||'Schedule request failed'};}
@@ -250,7 +273,7 @@ function liveView(){
  const initialStatus=embedFor(c)?'Official embedded player loaded inside Global TV Hub':sourcesFor(c).length?(configuredSourceAudit(c)?.result==='programme-blackout'?'Tap Play · the latest picture check showed a rights notice':'Press Play to watch'):'Unavailable inside the app · '+(c.geo||'no authorised player configured');
  return `<div class="page-header"><div><h1>Live TV</h1><p>Choose a channel and press Play. The latest playback check appears in Channel details.</p></div><span class="tiny-stat">${channels.length} listed · ${hlsChannelCount()} HLS + ${channels.filter(c=>embedFor(c)).length} official embed</span></div><div class="live-layout"><div class="stage"><div class="player" id="player-container">${playerOverlay(c)}</div><div class="player-actions"><button class="btn small" data-fav="${esc(c.id)}">${icon('heart')} ${fav.has(c.id)?'Remove favourite':'Add to favourites'}</button>${sourcesFor(c).length?`<button class="btn small" data-attempt="1">${icon('play')} Play / retry</button>${sourcesFor(c).length>1?`<button class="btn small" data-next-source="1">${icon('arrow')} Try another feed</button>`:''}<button class="btn small" data-rights="1">${icon('info')} Report rights slate</button><button class="btn small" data-m3u="${esc(c.id)}">${icon('download')} VLC export</button>`:''}</div><div id="player-status" class="player-status" aria-live="polite">Selected: ${esc(c.name)} · ${esc(initialStatus)}</div>${channelSchedule(c)}</div><aside class="aside"><div class="panel" id="channel-list-panel">${channelListContents()}</div>${playerPanel(c)}</aside></div>`;
 }
-function guideView(){const guideChannels=channels.filter(guideGroupMatches);return `<div class="page-header"><div><h1>TV Programme Guide</h1><p>Current, upcoming and next-day television programmes in your local time.</p></div><span class="tiny-stat">${epgState.status==='ready'?`${Object.values(epgState.data.channels).filter(list=>list.length).length} channels with listings`:epgState.status==='loading'?'Loading EPG':'EPG unavailable'}</span></div><div class="epg-guide-controls">${guideDateTabs()}<div class="chips">${['All','German TV','Sports','News & Culture'].map(group=>`<button class="chip ${state.guideFilter===group?'active':''}" data-guide-filter="${esc(group)}">${esc(group)}</button>`).join('')}</div></div><div class="status-line">${icon('info')} Real programme titles from ${esc(epgState.data?.provider?.name||'the programme guide provider')} · ${esc(scheduleAge())}. Listings do not unlock restricted channels.</div><section class="section epg-overview"><div class="epg-overview-head"><h2>${esc(formatGuideDate(state.guideDay))} · ${esc(state.guideFilter)}</h2><span>Now and next</span></div>${guideChannels.map(guideOverviewRow).join('')}</section>`;}
+function guideView(){const guideChannels=channels.filter(guideGroupMatches);return `<div class="page-header"><div><h1>TV Programme Guide</h1><p>Current, upcoming and next-day television programmes in your local time.</p></div><span class="tiny-stat">${epgState.status==='ready'?`${Object.values(epgState.data.channels).filter(list=>list.length).length} channels with listings`:epgState.status==='loading'?'Loading EPG':'EPG unavailable'}</span></div><div class="epg-guide-controls">${guideDateTabs()}<div class="chips">${['All','German TV','Sports','News & Culture'].map(group=>`<button class="chip ${state.guideFilter===group?'active':''}" data-guide-filter="${esc(group)}">${esc(group)}</button>`).join('')}</div></div><div class="status-line">${icon('info')} Programme titles from ${esc([epgState.data?.provider?.name,...(epgState.data?.secondaryProviders||[]).map(p=>p.name)].filter(Boolean).join(' and ')||'the guide provider')} · ${esc(scheduleAge())}. Listings do not unlock restricted channels.</div><section class="section epg-overview"><div class="epg-overview-head"><h2>${esc(formatGuideDate(state.guideDay))} · ${esc(state.guideFilter)}</h2><span>Now and next</span></div><div id="epg-rows">${guideChannels.map(guideOverviewRow).join('')}</div></section>`;}
 function favoritesView(){
   const c=channels.filter(ch=>fav.has(ch.id));
   const s=sports.filter(sp=>fav.has(sp.id));
@@ -385,9 +408,21 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 state.page=routes.includes(location.hash.slice(1))?location.hash.slice(1):'home';
 render();
 loadEpg();
+function refreshGuideClock(){
+ if(document.visibilityState==='hidden')return;
+ if(Date.now()-epgLastRequest>30*60*1000){loadEpg();return;}
+ if(state.page==='live'&&state.guideDay===0)updateChannelSchedule();
+ else if(state.page==='guide'&&state.guideDay===0){
+   const rows=document.getElementById('epg-rows');
+   if(rows&&!rows.contains(document.activeElement))rows.innerHTML=channels.filter(guideGroupMatches).map(guideOverviewRow).join('');
+ }
+}
+if(typeof setInterval==='function')setInterval(refreshGuideClock,60000);
+if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',refreshGuideClock);
+
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-shell-v32';
+ const expectedShell='global-tv-hub-shell-v33';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){

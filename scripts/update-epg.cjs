@@ -6,13 +6,25 @@
  * would be wasteful, so this script keeps only mapped Global TV Hub channels
  * and a rolling three-day window.
  */
-const { writeFileSync } = require('node:fs');
+const { readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { gzipSync, gunzipSync } = require('node:zlib');
 
 const root = join(__dirname, '..');
 const provider = 'IPTV-EPG.org';
 const sourceBase = 'https://iptv-epg.org/files';
+const rakutenChannels = Object.freeze({
+  fifaplusfast: { market:'de', classification:'307', channelId:'fifa-plus-de-new', numericalId:6132 },
+  fifapluses: { market:'es', classification:'5', channelId:'fifa-plus-es-new', numericalId:6128 }
+});
+const rakutenBase = 'https://gizmo.rakuten.tv/v3/live_channels/';
+const rakutenProvider = 'Rakuten TV';
+const plutoBase='https://api.pluto.tv/v2/channels';
+const plutoChannels=Object.freeze({
+  pgatourfast:{channelId:'5de94dacb394a300099fa22a',slug:'pga-tour',country:'us',aggregate:false},
+  rallyfast:{channelId:'696e02423b9ce349c90edef9',slug:'rally-tv-es',country:'es',aggregate:true}
+});
+
 
 const channelMap = Object.freeze({
   alexberlin: ['de', 'ALEXBerlin.de'],
@@ -68,7 +80,8 @@ const channelMap = Object.freeze({
   swrbw: ["de","SWRBW.de"],
   welt: ["de","WELT.de"],
   disneyde: ["de","DisneyChannel.de"],
-  nickde: ["de","Nick.de"],
+  // This feed shares its evening slot with Comedy Central +1.
+  nickde: ["de","NickComedyCentral+1.de"],
   beinxtraes: null,
   pgatourfast: null,
   rallyfast: null,
@@ -114,10 +127,12 @@ function textOf(body, tag) {
 }
 
 function parseXmltvDate(value) {
-  const match = String(value).match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\s*([+-])(\d{2})(\d{2}))?/);
+  const match = String(value).trim().match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\s*([+-])(\d{2})(\d{2})|\s+UTC)?$/);
   if (!match) return null;
   const [, year, month, day, hour, minute, second, sign, offsetHour, offsetMinute] = match;
   let time = Date.UTC(+year, +month - 1, +day, +hour, +minute, +second);
+  const nominal = new Date(time);
+  if (nominal.getUTCFullYear()!==+year || nominal.getUTCMonth()!==+month-1 || nominal.getUTCDate()!==+day || nominal.getUTCHours()!==+hour || nominal.getUTCMinutes()!==+minute || nominal.getUTCSeconds()!==+second || (sign && (+offsetHour>23 || +offsetMinute>59))) return null;
   if (sign) {
     const offset = (+offsetHour * 60 + +offsetMinute) * 60_000;
     time += sign === '+' ? -offset : offset;
@@ -129,6 +144,7 @@ async function download(country) {
   const url = `${sourceBase}/epg-${country}.xml.gz`;
   const response = await fetch(url, {
     redirect: 'follow',
+    signal: AbortSignal.timeout(25000),
     headers: { 'user-agent': 'Global-TV-Hub-EPG/0.12 (+https://github.com/Maxi1412/global-tv-hub)' }
   });
   if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
@@ -166,31 +182,101 @@ function programmesFor(xml, xmltvIds, minTime, maxTime) {
   return results;
 }
 
-const berlinDayFormatter = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'});
-function berlinDay(value) {
-  const parts = Object.fromEntries(berlinDayFormatter.formatToParts(new Date(value)).map(part => [part.type, part.value]));
-  return `${parts.year}-${parts.month}-${parts.day}`;
+function compactWindow(list, minTime, maxTime) {
+  // A fixed number of entries per calendar day truncated channels with short shows.
+  // Limit by actual broadcast window instead, preserving overnight programmes.
+  const seen = new Set();
+  return [...list].sort((a,b)=>a.start.localeCompare(b.start)||a.stop.localeCompare(b.stop)).filter(programme=>{
+    const start=Date.parse(programme.start), stop=Date.parse(programme.stop);
+    const key=programme.start+'|'+programme.stop+'|'+programme.title;
+    if (!programme.title||!Number.isFinite(start)||!Number.isFinite(stop)||start>=stop||stop<=+minTime||start>=+maxTime||seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
-function compactWindow(list, generatedAt) {
-  const perDay = new Map();
-  const output = [];
-  for (const programme of list) {
-    if (new Date(programme.stop) <= generatedAt) continue;
-    const key = berlinDay(programme.start);
-    const count = perDay.get(key) || 0;
-    if (count >= 18) continue;
-    perDay.set(key, count + 1);
-    output.push(programme);
-  }
-  return output;
+
+function parseRakuten(payload, spec) {
+  const d=payload?.data;
+  if (d?.id!==spec.channelId||d.numerical_id!==spec.numericalId||d.content_aggregator_id!=='Wurl'||!Array.isArray(d.live_programs)) throw new Error('Rakuten channel identity did not match '+spec.channelId);
+  const clip=(v,n)=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'';
+  return d.live_programs.flatMap(p=>{
+    const start=Date.parse(p.starts_at),stop=Date.parse(p.ends_at);
+    if (!Number.isFinite(start)||!Number.isFinite(stop)||stop<=start||!clip(p.title,180)) return [];
+    const title=clip(p.title,180);
+    const programme={start:new Date(start).toISOString(),stop:new Date(stop).toISOString(),title:p.is_live===false?(title.replace(/^En directo\s*[|:–-]\s*/i,'')||title):title};
+    if(clip(p.description,480))programme.description=clip(p.description,480);
+    if(clip(p.subtitle,180))programme.subtitle=clip(p.subtitle,180);
+    if(clip(p.genres?.[0]?.name,100))programme.category=clip(p.genres[0].name,100);
+    // Rakuten explicitly exposes rerun status. A programme titled "En directo" can be a replay.
+    if(typeof p.is_live==='boolean')programme.live=p.is_live;
+    return [programme];
+  });
+}
+async function downloadRakuten(spec,generatedAt){
+  const hour=3600000, anchor=Math.floor(+generatedAt/hour)*hour;
+  const minTime=new Date(anchor-2*hour), maxTime=new Date(anchor+67*hour);
+  const u=new URL(spec.channelId,rakutenBase);
+  u.search=new URLSearchParams({classification_id:spec.classification,device_identifier:'web',locale:spec.market,market_code:spec.market,device_stream_audio_quality:'2.0',device_stream_hdr_type:'NONE',device_stream_video_quality:'FHD',epg_duration_minutes:'360',epg_starts_at:minTime.toISOString(),epg_ends_at:maxTime.toISOString()});
+  const response=await fetch(u,{signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw new Error('Rakuten returned HTTP '+response.status);
+  return parseRakuten(await response.json(),spec);
+}
+function parsePluto(payload,spec){
+  const d=Array.isArray(payload)?payload.find(c=>c?._id===spec.channelId):payload;
+  if(d?._id!==spec.channelId||d.slug!==spec.slug||!Array.isArray(d.timelines))throw new Error('Pluto channel identity did not match '+spec.channelId);
+  return d.timelines.flatMap(p=>{
+    const start=Date.parse(p.start),stop=Date.parse(p.stop);
+    const title=typeof p.title==='string'?p.title.trim().slice(0,180):'';
+    const description=typeof p.episode?.description==='string'?p.episode.description.trim().slice(0,480):'';
+    if(!title||!Number.isFinite(start)||!Number.isFinite(stop)||stop<=start||/^no (?:info|program(?:me)? information)(?: available)?[.!]?$/i.test(description)||/^(?:pga tour|rally[. ]?tv(?: fast\+?)?|no info available)$/i.test(title)) return [];
+    return [{start:new Date(start).toISOString(),stop:new Date(stop).toISOString(),title,...(description?{description}:{})}];
+  });
+}
+async function downloadPluto(spec,generatedAt){
+  const hour=3600000, anchor=Math.floor(+generatedAt/hour)*hour;
+  const u=new URL(plutoBase+(spec.aggregate?'':'/'+spec.channelId));
+  u.search=new URLSearchParams({start:new Date(anchor-2*hour).toISOString(),stop:new Date(anchor+24*hour).toISOString()});
+  const response=await fetch(u,{signal:AbortSignal.timeout(20000),headers:{'accept':'application/json','accept-language':spec.country==='es'?'es-ES':'en-US'}});
+  if(!response.ok)throw new Error('Pluto returned HTTP '+response.status);
+  return parsePluto(await response.json(),spec);
+}
+const beinPlex={channelId:'6a1610bebdf296985fd95603-64a8903d273b89c4e7396553',country:'us',url:'https://i.mjh.nz/Plex/us.xml.gz'};
+async function downloadBeinPlex(minTime,maxTime){
+  const res=await fetch(beinPlex.url,{signal:AbortSignal.timeout(20000)});
+  if(!res.ok)throw new Error('Plex guide returned HTTP '+res.status);
+  const bytes=Buffer.from(await res.arrayBuffer());
+  const xml=(bytes[0]===0x1f&&bytes[1]===0x8b?gunzipSync(bytes):bytes).toString('utf8');
+  const id=beinPlex.channelId;
+  const entry=[...xml.matchAll(/<channel\s+([^>]*)>([\s\S]*?)<\/channel>/g)].find(x=>x[1].includes('id="'+id+'"'));
+  if(!entry||!/^beIN Sports Xtra en Español$/i.test(textOf(entry[2],'display-name')))throw new Error('Spanish beIN channel identity did not match Plex');
+  return (programmesFor(xml,[id],minTime,maxTime)[id]||[]).filter(p=>!/^Episode \d+$/i.test(p.title)||p.subtitle);
+}
+function previousSnapshot(){
+  try{return JSON.parse(gunzipSync(readFileSync(join(root,'epg.json.gz'))));}catch{return null;}
 }
 
 async function main() {
   const generatedAt = new Date();
-  const minTime = new Date(generatedAt.getTime() - 18 * 60 * 60_000);
+  const minTime = new Date(generatedAt.getTime() - 26 * 60 * 60_000);
   const maxTime = new Date(generatedAt.getTime() + 78 * 60 * 60_000);
   const countries = [...new Set(Object.values(channelMap).filter(Boolean).map(([country]) => country))];
-  const downloads = await Promise.all(countries.map(download));
+  const previous=previousSnapshot();
+  const [downloads,extra,pluto,plex]=await Promise.all([
+    Promise.all(countries.map(download)),
+    Promise.all(Object.entries(rakutenChannels).map(async ([id,spec])=>{
+      // The public EPG is available to the build job; it sends no browser CORS header.
+      try{const rows=await downloadRakuten(spec,generatedAt);if(!rows.length)throw new Error('No named programmes');return [id,rows,true];}
+      catch(e){console.warn('Optional Rakuten guide for '+id+': '+e.message);return [id,previous?.mappings?.[id]?.channelId===spec.channelId?previous.channels[id]||[]:[],false];}
+    })),
+    Promise.all(Object.entries(plutoChannels).map(async ([id,spec])=>{
+      try{const rows=await downloadPluto(spec,generatedAt);if(!rows.length)throw new Error('No named programmes');return [id,rows,true];}
+      catch(e){console.warn('Optional Pluto guide for '+id+': '+e.message);return [id,previous?.mappings?.[id]?.channelId===spec.channelId?previous.channels[id]||[]:[],false];}
+    })),
+    downloadBeinPlex(minTime,maxTime).then(list=>{if(!list.length)throw new Error('No named programmes');return [list,true];}).catch(e=>{
+      console.warn('Optional Plex guide for beinxtraes: '+e.message);
+      return [previous?.mappings?.beinxtraes?.channelId===beinPlex.channelId?previous.channels.beinxtraes||[]:[],false];
+    })
+  ]);
   const byCountry = {};
 
   for (const source of downloads) {
@@ -209,10 +295,22 @@ async function main() {
       continue;
     }
     const [country, xmltvId] = mapping;
-    channels[appId] = compactWindow(byCountry[country][xmltvId] || [], generatedAt);
+    channels[appId] = compactWindow(byCountry[country][xmltvId] || [], minTime, maxTime);
     mappings[appId] = { country, xmltvId };
   }
 
+  for (const [appId,list,fresh] of extra){
+    const spec=rakutenChannels[appId];
+    channels[appId]=compactWindow(list,minTime,maxTime);
+    mappings[appId]={provider:rakutenProvider,country:spec.market,channelId:spec.channelId,generatedAt:fresh?generatedAt.toISOString():previous?.mappings?.[appId]?.generatedAt||null};
+  }
+  for (const [appId,list,fresh] of pluto){
+    const spec=plutoChannels[appId];
+    channels[appId]=compactWindow(list,minTime,maxTime);
+    mappings[appId]={provider:'Pluto TV',country:spec.country,channelId:spec.channelId,generatedAt:fresh?generatedAt.toISOString():previous?.mappings?.[appId]?.generatedAt||null};
+  }
+  channels.beinxtraes=compactWindow(plex[0],minTime,maxTime);
+  mappings.beinxtraes={provider:'Plex',country:beinPlex.country,channelId:beinPlex.channelId,generatedAt:plex[1]?generatedAt.toISOString():previous?.mappings?.beinxtraes?.generatedAt||null};
   const output = {
     schemaVersion: 1,
     generatedAt: generatedAt.toISOString(),
@@ -224,6 +322,7 @@ async function main() {
       format: 'XMLTV',
       sources: downloads.map(({ country, url, lastModified }) => ({ country, url, lastModified }))
     },
+    secondaryProviders: [{name:rakutenProvider,page:'https://www.rakuten.tv/',format:'public JSON programme guide'},{name:'Pluto TV',page:'https://pluto.tv/',format:'public JSON programme guide'},{name:'Plex',page:'https://watch.plex.tv/live-tv/channel/bein-sports-xtra-en-espanol',format:'XMLTV mirror'}],
     notice: 'Programme times are informational and can change. Playback access remains controlled by each broadcaster.',
     mappings,
     channels
@@ -235,7 +334,8 @@ async function main() {
   console.log(`EPG updated: ${populated}/${Object.keys(channels).length} channels, ${programmeCount} programmes`);
 }
 
-main().catch(error => {
+module.exports={channelMap,rakutenChannels,parseXmltvDate,parseRakuten,parsePluto,plutoChannels,compactWindow,programmesFor};
+if(require.main===module)main().catch(error => {
   console.error(`EPG update failed: ${error.message}`);
   process.exitCode = 1;
 });

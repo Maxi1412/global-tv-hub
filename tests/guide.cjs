@@ -1,0 +1,41 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const {gunzipSync}=require('node:zlib');
+const {channelMap,rakutenChannels,plutoChannels,parseXmltvDate,parseRakuten,parsePluto,compactWindow}=require('../scripts/update-epg.cjs');
+const root=path.join(__dirname,'..');
+const epg=JSON.parse(gunzipSync(fs.readFileSync(path.join(root,'epg.json.gz'))));
+assert.equal(parseXmltvDate('20261206010500 +0100').toISOString(),'2026-12-06T00:05:00.000Z');
+assert.equal(parseXmltvDate('20261206010500 -0500').toISOString(),'2026-12-06T06:05:00.000Z');
+assert.equal(parseXmltvDate('20260230010500 +0100'),null);
+assert.equal(parseXmltvDate('20261206010500 +0165'),null);
+assert.equal(channelMap.nickde[1],'NickComedyCentral+1.de','use the combined exact linear schedule');
+assert.equal(epg.mappings.nickde.xmltvId,'NickComedyCentral+1.de');
+for(const [id,spec] of Object.entries(rakutenChannels))assert.equal(epg.mappings[id].channelId,spec.channelId);
+for(const [id,spec] of Object.entries(plutoChannels))assert.equal(epg.mappings[id].channelId,spec.channelId);
+assert.equal(epg.mappings.beinxtraes.provider,'Plex');
+assert.throws(()=>parseRakuten({data:{id:'fifa-plus-es-new',live_programs:[]}},rakutenChannels.fifaplusfast),/identity/);
+assert.throws(()=>parsePluto({_id:plutoChannels.rallyfast.channelId,slug:plutoChannels.rallyfast.slug,timelines:[]},plutoChannels.pgatourfast),/identity/);
+for (const [id,rows] of Object.entries(epg.channels)) {
+ assert.ok(Array.isArray(rows),id);
+ assert.ok(epg.mappings[id]||rows.length===0,id+' cannot borrow listings from an unknown channel');
+ assert.equal(new Set(rows.map(x=>[x.start,x.stop,x.title].join('|'))).size,rows.length,id+' duplicate programme');
+ rows.forEach((v,i)=>{assert.ok(v.title&&Date.parse(v.start)<Date.parse(v.stop),id+' valid row');if(i)assert.ok(rows[i-1].start<=v.start,id+' chronological order')});
+}
+const sixty=Array.from({length:60},(_,i)=>({start:new Date(Date.UTC(2026,11,5,0,i*10)).toISOString(),stop:new Date(Date.UTC(2026,11,5,0,(i+1)*10)).toISOString(),title:'Programme '+i}));
+assert.equal(compactWindow(sixty,new Date('2026-12-05'),new Date('2026-12-06')).length,60,'no late-day cut off');
+const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
+const guide=source.slice(source.indexOf('function dayRange('),source.indexOf('function updateChannelSchedule('));
+assert.ok(guide.includes('function upcomingProgrammes'));
+const now=Date.parse('2026-12-05T22:30:00Z');
+process.env.TZ='Europe/Madrid';
+class TestDate extends Date {constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}}
+const scope={Date:TestDate,Intl,state:{guideDay:0},esc:String,icon:()=>'',channelLogo:()=>'',epgState:{status:'ready',data:{mappings:{nickde:{xmltvId:'fixture'}},channels:{nickde:[{start:'2026-12-05T22:00:00Z',stop:'2026-12-06T00:00:00Z',title:'Current evening programme'},{start:'2026-12-06T00:00:00Z',stop:'2026-12-06T01:00:00Z',title:'After midnight'}]}}}};
+vm.runInNewContext(guide,scope);
+assert.deepEqual(Array.from(scope.programmesForDay('nickde',0),x=>x.title),['Current evening programme']);
+assert.deepEqual(Array.from(scope.upcomingProgrammes('nickde',scope.programmeNow('nickde')),x=>x.title),['After midnight']);
+const today=scope.channelSchedule({name:'Nickelodeon',id:'nickde',short:'Nick'});
+assert.match(today,/Up next/);assert.match(today,/After midnight/);assert.match(today,/Dec/);
+assert.match(scope.channelSchedule({name:'Example',id:'noGuide'}),/No confirmed programme guide for this feed/);
+console.log('PASS — exact schedule identity, UTC offsets, full daily coverage, and after-midnight Up next.');

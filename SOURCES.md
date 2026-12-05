@@ -255,7 +255,7 @@ The retained catalogue has 21 HLS channels (25 URLs including fallbacks) plus on
 
 ## Channel artwork · December 5, 2026
 
-PGA TOUR card: [Golf putting on green](https://commons.wikimedia.org/wiki/File:Golf_putting_on_green.jpg), Woodypino, CC0 1.0; cropped for the card. The photo is illustrative, not tournament footage.
+PGA TOUR and FIFA+ (Spain) cards: original generated sports illustrations with fictional athletes, matching the action-photo style of the Sports Hub. They do not depict a real tournament. The earlier golf photo was [Golf putting on green](https://commons.wikimedia.org/wiki/File:Golf_putting_on_green.jpg) by Woodypino, CC0 1.0.
 
 Channel logos identify the broadcasters and are not an affiliation claim. Images below are stored locally for consistent layout and offline display.
 
