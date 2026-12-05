@@ -4,7 +4,7 @@ const app = document.getElementById('app');
 const catalog = window.TV_DATA;
 const fixedChannels = catalog.channels;
 const sports = catalog.sports;
-const APP_VERSION='0.17.15';
+const APP_VERSION='0.17.16';
 const ICONS={
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   tv:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="m8 2 4 3 4-3M8 22h8"/>',
@@ -177,13 +177,46 @@ function guideOverviewRow(c){
  const status=epgState.status==='loading'?'<span class="epg-overview-muted">Loading schedule…</span>':epgState.status==='error'?'<span class="epg-overview-muted">Guide unavailable</span>':first?`<div class="epg-overview-programme"><span>${current?'<b>NOW</b>':esc(formatSlotTime(first.start))}</span><strong>${esc(first.title)}</strong></div>${second?`<div class="epg-overview-programme next"><span>${esc(formatSlotTime(second.start))}</span><strong>${esc(second.title)}</strong></div>`:''}`:'<span class="epg-overview-muted">No verified listings for this day</span>';
  return `<div class="epg-overview-row"><div class="guide-station">${channelLogo(c,'guide-logo')}<span>${esc(c.name)}</span></div><div class="epg-overview-list">${status}</div><button class="btn small" data-channel="${esc(c.id)}" aria-label="Open ${esc(c.name)} player and schedule">Open ${icon('chevron')}</button></div>`;
 }
-let epgLastRequest=0;
-async function loadEpg(){
- epgLastRequest=Date.now();
+const publishedEpgUrl='https://raw.githubusercontent.com/Maxi1412/global-tv-hub/main/epg.json.gz';
+let epgLastRequest=0, epgRequestInFlight=null;
+function isPublishedApp(){
+ return location.origin==='https://maxi1412.github.io'&&location.pathname.startsWith('/global-tv-hub/');
+}
+function isNewerGuide(data,current){
+ const next=Date.parse(data?.generatedAt), prev=Date.parse(current?.generatedAt);
+ return Number.isFinite(next)&&(!Number.isFinite(prev)||next>prev);
+}
+async function fetchEpgSnapshot(url){
+ const options={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'};
+ if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')options.signal=AbortSignal.timeout(10000);
+ const response=await fetch(url,options);
+ if(!response.ok)throw new Error('Schedule request returned '+response.status);
+ if(typeof DecompressionStream!=='function'||!response.body)throw new Error('This browser cannot read the compressed programme guide');
+ const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+ if(data?.schemaVersion!==1||!data.channels||typeof data.channels!=='object'||!data.mappings||!Number.isFinite(Date.parse(data.generatedAt)))throw new Error('Schedule file format is invalid');
+ return data;
+}
+function applyEpgView(){
+ if(state.page==='live')updateChannelSchedule();
+ else if(state.page==='guide')render();
+}
+function loadEpg(){
  if(typeof fetch!=='function'){epgState={status:'error',data:null,error:'Schedule loading is unavailable in this environment.'};return;}
- try{const response=await fetch('./epg.json.gz',{cache:'no-store'});if(!response.ok)throw new Error(`Schedule request returned ${response.status}`);if(typeof DecompressionStream!=='function'||!response.body)throw new Error('This browser cannot read the compressed programme guide');const stream=response.body.pipeThrough(new DecompressionStream('gzip'));const data=await new Response(stream).json();if(data?.schemaVersion!==1||!data.channels||typeof data.channels!=='object')throw new Error('Schedule file format is invalid');epgState={status:'ready',data,error:''};}
- catch(error){epgState={status:'error',data:null,error:error.message||'Schedule request failed'};}
- if(state.page==='live')updateChannelSchedule();else if(state.page==='guide')render();
+ if(epgRequestInFlight)return epgRequestInFlight;
+ epgLastRequest=Date.now();
+ // Automated guide commits update the public repository, but do not trigger a Pages rebuild.
+ // Keep the bundled snapshot as an offline fallback; try the same repo’s latest guide in parallel.
+ const paths=isPublishedApp()?['./epg.json.gz',publishedEpgUrl]:['./epg.json.gz'];
+ epgRequestInFlight=Promise.allSettled(paths.map(async url=>{
+   const data=await fetchEpgSnapshot(url);
+   if(isNewerGuide(data,epgState.data)){epgState={status:'ready',data,error:''};applyEpgView();}
+ })).then(results=>{
+   if(!epgState.data){
+     const failed=results.find(x=>x.status==='rejected');
+     epgState={status:'error',data:null,error:failed?.reason?.message||'Schedule request failed'};applyEpgView();
+   }
+ }).finally(()=>{epgRequestInFlight=null;});
+ return epgRequestInFlight;
 }
 
 const routes=['home','tv','live','sports','guide','favorites','search','settings'];
@@ -422,7 +455,7 @@ if(typeof document.addEventListener==='function')document.addEventListener('visi
 
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-shell-v33';
+ const expectedShell='global-tv-hub-shell-v34';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){

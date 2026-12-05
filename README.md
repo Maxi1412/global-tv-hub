@@ -79,4 +79,4 @@ Official access entries now cover football, Formula 1, tennis, basketball, ice h
 ## v0.7 — Spain source feedback
 ARD previously selected its domestic stream before the international source. The player now prioritizes the international feed. A video decoder reporting playback does not mean the programme is not subject to rights restrictions: use Try another feed, or use Report rights slate when the broadcaster replaces the programme picture. The old football screenshot has been removed from the generic player overlay. More free-to-view German channels have been added as public stream candidates; source availability and CORS remain unverified from Spain.
 
-Current release: [v0.17.15 programme guide audit](PROGRAMME_GUIDE_AUDIT_2026-12-05.md).
+Current release: [v0.17.16 programme guide audit](PROGRAMME_GUIDE_AUDIT_2026-12-05.md).

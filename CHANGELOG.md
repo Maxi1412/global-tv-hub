@@ -1,5 +1,10 @@
 # Global TV Hub changelog
 
+## v0.17.16 — 2026-12-05
+
+- Fetch the newest public programme guide snapshot from the same GitHub repository on the published app. A scheduled guide update no longer has to wait for a website rebuild to reach viewers.
+- Keep the bundled guide for offline use and do not replace newer listings with an older response. Shell cache v34.
+
 ## v0.17.15 — 2026-12-05
 
 - Give the FIFA+ (Spain) and PGA TOUR cards distinct action artwork and align all Home sports cards.

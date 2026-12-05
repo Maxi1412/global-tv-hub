@@ -39,3 +39,8 @@ const today=scope.channelSchedule({name:'Nickelodeon',id:'nickde',short:'Nick'})
 assert.match(today,/Up next/);assert.match(today,/After midnight/);assert.match(today,/Dec/);
 assert.match(scope.channelSchedule({name:'Example',id:'noGuide'}),/No confirmed programme guide for this feed/);
 console.log('PASS — exact schedule identity, UTC offsets, full daily coverage, and after-midnight Up next.');
+const freshness=source.slice(source.indexOf('function isNewerGuide('),source.indexOf('async function fetchEpgSnapshot'));
+vm.runInNewContext(freshness,scope);
+assert.equal(scope.isNewerGuide({generatedAt:'2026-12-06T04:00:00Z'},{generatedAt:'2026-12-05T20:00:00Z'}),true);
+assert.equal(scope.isNewerGuide({generatedAt:'2026-12-05T20:00:00Z'},{generatedAt:'2026-12-06T04:00:00Z'}),false,'a late bundled response cannot overwrite the scheduled update');
+assert.equal(scope.isNewerGuide({generatedAt:'invalid'},null),false);

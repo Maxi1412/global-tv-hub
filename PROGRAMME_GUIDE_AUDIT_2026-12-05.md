@@ -1,4 +1,4 @@
-# Programme guide audit · Global TV Hub v0.17.15
+# Programme guide audit · Global TV Hub v0.17.16
 
 Snapshot generated 2026-12-05T20:36:56.409Z. All **75 channel mappings** were checked for identity, valid chronological timestamps, duplicate records, and coverage. **71 channels have 8,814 published programme listings** in this snapshot. This is a mapping and data audit, not a claim that every programme on every broadcaster was watched. Provider schedules may change, and listing a programme does not make a blocked feed playable.
 
@@ -7,6 +7,7 @@ Snapshot generated 2026-12-05T20:36:56.409Z. All **75 channel mappings** were ch
 - **PGA TOUR and Rally.TV FAST+:** Matched their [Pluto TV programme schedules](https://pluto.tv/) against current picture samples. The PGA TOUR picture and captions matched the 2014 Hero World Challenge. The Rally.TV FAST+ interview matched the M-Sport episode of WRC: More Than Machine. Generic channel-only placeholders are not shown as named programmes.
 - **beIN SPORTS XTRA en Español:** The exact [Plex partner listing](https://watch.plex.tv/live-tv/channel/bein-sports-xtra-en-espanol) matched the app’s on-screen Lens–Le Havre score graphic within the published slot. The build downloads the matching XMLTV listing, not another beIN channel’s schedule.
 - **No confirmed schedule:** Terra Mater WILD, Tennis Channel International, Billiard TV and FloHockey 24/7 have no verified exact guide attached. Some supplemental guides only supply a short window; entries outside it are not guessed.
+- **Freshness:** Online, the app requests the latest public snapshot from the same repository while retaining its bundled guide as the offline fallback. This avoids [GitHub Pages’ branch deployment limitation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 - **QA:** Verified the date-tab and overnight transition logic, tested live Now and Up next rendering in the mobile browser set to Europe/Madrid, confirmed all 75 rows, and checked that the Home sports cards display distinct art in the same grid.
 
 | Channel | Exact guide identity | Programmes | Last listed end (UTC) |
