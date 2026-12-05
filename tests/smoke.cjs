@@ -46,7 +46,13 @@ assert.equal(catalog.channels.find(x=>x.id==='alexberlin').preferredMaxHeight,un
 assert.equal(catalog.channels.find(x=>x.id==='nrwision').preferredMaxHeight,undefined,'December NRWision 1080p regression supports adaptive Full HD');
 assert.ok(Object.values(catalog.sourceAudit).filter(x=>x.resolution==='1920×1080').length>=15,'current audit records at least 15 Full HD sources');
 assert.equal(catalog.sourceAudit.zdf.result,'geo-blocked','blocked manifest is not labelled playable');
-assert.equal(catalog.sourceAudit.prosieben.result,'geo-blocked','official Joyn Spain block is recorded without inventing a stream');
+assert.equal(catalog.sourceAudit.prosieben.result,'geo-blocked','earlier Joyn audit remains historical');
+const proEntry=catalog.channels.find(c=>c.id==='prosieben');
+assert.equal(proEntry.stream,'https://dash4.antik.sk/live/test_pro_sieben_tizen/playlist.m3u8','ProSieben uses the supplied HLS on normal Play');
+assert.equal(proEntry.streams,undefined,'ProSieben has no extra feed');
+assert.equal(proEntry.embed,undefined,'ProSieben does not frame the source page');
+assert.equal(proEntry.preferredMaxHeight,1080);
+assert.equal(proEntry.sourcePage,'https://www.cxtvlive.com/live-tv/prosieben');
 const satEntry=catalog.channels.find(c=>c.id==='sat1');
 assert.equal(satEntry.stream,'https://s6.hopslan.com/sat1z/index.m3u8','SAT.1 uses the supplied HLS on normal Play');
 assert.equal(satEntry.streams,undefined,'SAT.1 has no extra feed');
@@ -170,12 +176,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.5';
+  const versioned='./'+script+'?v=0.17.6';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v23"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v24"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 assert.ok(sw.includes("'skyuktennis'"),'offline shell includes channel logos');
 const appSource=readFileSync(join(root,'app.js'),'utf8');

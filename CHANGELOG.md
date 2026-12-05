@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.6 — 2026-12-05
+
+- Connect ProSieben to normal Play with the 1080p HLS feed from the supplied CXTv page. No iframe or built-in alternate; other channels and saved preferences are unchanged. Shell cache v24.
+
 ## v0.17.5 — 2026-12-05
 
 - Connect SAT.1 to normal Play using the supplied 2ix2 page’s 576p HLS feed. The page is retained as source provenance, not loaded as an iframe. There is no built-in alternate; other channels and saved preferences are unchanged. Shell cache v23.
