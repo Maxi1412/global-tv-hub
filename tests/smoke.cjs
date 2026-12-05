@@ -33,7 +33,8 @@ assert.ok(catalog.channels.some(c=>c.id==='df1'&&c.stream===null),'dead / Spain-
 assert.ok(catalog.channels.some(c=>c.id==='hamburg1'&&c.embed?.startsWith('https://www.youtube-nocookie.com/embed/')),'official Hamburg 1 player stays in app');
 assert.ok(catalog.channels.some(c=>c.id==='flohockey'&&c.embed?.startsWith('https://www.youtube.com/embed/')),'FloHockey uses its sustained-playback-tested standard official embed host');
 assert.equal(catalog.sourceAuditMeta.region,'ES','published browser screen identifies Spain region');
-assert.equal(catalog.sourceAudit.ard.result,'programme-blackout','December ARD picture sample records the rights slate independently of advancing media');
+assert.equal(catalog.sourceAudit.ard.result,'playback-screened','5 December ARD picture sample showed the real programme after the prior evening rights slate');
+assert.equal(catalog.sourceAudit.ard.testedAt,'2026-12-05T08:12:19.441Z','newer per-channel picture evidence has its own date');
 assert.equal(catalog.sourceAudit.brnorth.result,'programme-blackout','current BR Nord sample records the visible rights slate, not merely decoded transport');
 assert.equal(catalog.sourceAudit.brsouth.result,'programme-blackout','current BR Süd sample records the visible rights slate, not merely decoded transport');
 assert.equal(catalog.channels.find(x=>x.id==='alexberlin').preferredMaxHeight,undefined,'December ALEX 1080p regression supports adaptive Full HD');
@@ -83,6 +84,7 @@ assert.match(ui.innerHTML,/quality-select/);
 assert.match(ui.innerHTML,/Try another feed/,'in-app fallback control');
 assert.match(ui.innerHTML,/Report rights slate/,'rights notice handling');
 assert.match(ui.innerHTML,/Last full Spain audit/,'channel details distinguish historical audit evidence from this device');
+assert.match(ui.innerHTML,/2026-12-05 · Moving video screened in Spain/,'newer per-channel picture date overrides the older full-catalogue date');
 click('filter','News');
 assert.match(ui.innerHTML,/tagesschau24/);
 assert.ok(catalog.channels.some(x=>x.id==='tagesschau24'&&x.stream),'tagesschau24 public candidate');

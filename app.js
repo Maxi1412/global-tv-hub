@@ -73,7 +73,7 @@ function publishedAuditSummary(c){
   'geo-blocked':'Unavailable from Spain',
   'official-embed':'Official in-app player configured'
  }[audit.result]||audit.result;
- const date=catalog.sourceAuditMeta?.testedAt?.slice(0,10)||'Undated';
+ const date=(audit.testedAt||catalog.sourceAuditMeta?.testedAt)?.slice(0,10)||'Undated';
  return `${date} · ${lead}${audit.resolution?' · '+audit.resolution:''} · ${audit.engine}. ${audit.note}`;
 }
 function catalogueStatus(c){
