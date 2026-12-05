@@ -87,8 +87,15 @@ for (const [route,expected] of [['live','Live TV'],['sports','Live sports TV'],[
   click('nav',route);
   assert.ok(ui.innerHTML.includes(expected),`route ${route}`);
 }
+const rtlEntry=catalog.channels.find(c=>c.id==='rtl');
+assert.equal(rtlEntry.stream,'https://s6.hopslan.com/rtltz1/index.m3u8');
+assert.equal(rtlEntry.sourcePage,'https://www.2ix2.com/rtl-live/');
+assert.equal(rtlEntry.preferredMaxHeight,576);
+assert.equal(rtlEntry.streams,undefined);
+assert.equal(rtlEntry.embed,undefined);
 click('channel','rtl');
-assert.match(ui.innerHTML,/No authorised browser-compatible player/);
+assert.match(ui.innerHTML,/Play in app/);
+assert.doesNotMatch(ui.innerHTML,/Try another feed/,'RTL has one built-in feed');
 assert.ok(!ui.innerHTML.includes('data-official'),'channel plays must never redirect');
 click('channel','ard');
 assert.match(ui.innerHTML,/Play in app/);
@@ -176,12 +183,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.6';
+  const versioned='./'+script+'?v=0.17.7';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v24"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v25"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 assert.ok(sw.includes("'skyuktennis'"),'offline shell includes channel logos');
 const appSource=readFileSync(join(root,'app.js'),'utf8');

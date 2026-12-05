@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.7 — 2026-12-05
+
+- Connect German RTL to normal Play with the supplied 2ix2 page’s 576p HLS feed. No iframe or built-in alternate; other channels and saved preferences are unchanged. Shell cache v25.
+
 ## v0.17.6 — 2026-12-05
 
 - Connect ProSieben to normal Play with the 1080p HLS feed from the supplied CXTv page. No iframe or built-in alternate; other channels and saved preferences are unchanged. Shell cache v24.
