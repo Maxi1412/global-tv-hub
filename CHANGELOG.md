@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.8 — 2026-12-05
+
+- Restore normal in-app Play for RTLZWEI, ZDF, VOX and ntv using individually verified 576p HLS feeds from the linked 2ix2 pages. No iframe or built-in alternate; other channels and saved preferences are unchanged. Shell cache v26.
+
 ## v0.17.7 — 2026-12-05
 
 - Connect German RTL to normal Play with the supplied 2ix2 page’s 576p HLS feed. No iframe or built-in alternate; other channels and saved preferences are unchanged. Shell cache v25.
