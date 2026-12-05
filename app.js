@@ -249,10 +249,28 @@ function settingsView(){return `<div class="page-header"><div><h1>Settings & Sou
  // Full route rendering must never leave HLS attached to a detached video.
  // Live filters, guide days and favourites use targeted updates instead.
  if(document.getElementById('player-container'))stopPlayback();
- const nav=routes.map(p=>`<button type="button" data-page="${p}" data-nav="${p}" class="${state.page===p?'active':''}" aria-current="${state.page===p?'page':'false'}">${icon(routeIcons[p])}<span>${routeLabel[p]}</span></button>`).join('');const content={home:home,live:liveView,sports:sportsView,guide:guideView,favorites:favoritesView,search:searchView,settings:settingsView}[state.page]();app.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-logo">${icon('play')}</span><span>Global TV Hub</span></div><nav class="nav" aria-label="Main navigation">${nav}</nav><div class="sidebar-bottom"><b>Global TV Hub · v0.17.9</b>Picture-verified audits<br/>Now, next & tomorrow<br/>Source status kept honest</div></aside><main class="main"><header class="topbar"><label class="top-search">${icon('search')}<input id="search-input" type="search" aria-label="Search channels and sports" placeholder="Search channels, shows, sports…" value="${esc(state.search)}" autocomplete="off" /></label><div class="top-right"><button class="mobile-settings" type="button" data-nav="settings" aria-label="Settings" title="Settings">${icon('settings')}</button><span class="date">German TV · Sports · International</span><button id="install-button" class="install-button" ${deferredInstall?'':'hidden'}>Install app</button><div class="avatar">TV</div></div></header>${content}<div class="watch-footnote">Global TV Hub is an independent personal dashboard, not affiliated with listed broadcasters. Channel brands belong to their owners. Availability, rights, subscriptions and geoblocking are controlled by providers.</div></main></div><div class="toast" id="toast" role="status" hidden></div>`;}
+ const nav=routes.map(p=>`<button type="button" data-page="${p}" data-nav="${p}" class="${state.page===p?'active':''}" aria-current="${state.page===p?'page':'false'}">${icon(routeIcons[p])}<span>${routeLabel[p]}</span></button>`).join('');const content={home:home,live:liveView,sports:sportsView,guide:guideView,favorites:favoritesView,search:searchView,settings:settingsView}[state.page]();app.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-logo">${icon('play')}</span><span>Global TV Hub</span></div><nav class="nav" aria-label="Main navigation">${nav}</nav><div class="sidebar-bottom"><b>Global TV Hub · v0.17.10</b>Picture-verified audits<br/>Now, next & tomorrow<br/>Source status kept honest</div></aside><main class="main"><header class="topbar"><label class="top-search">${icon('search')}<input id="search-input" type="search" aria-label="Search channels and sports" placeholder="Search channels, shows, sports…" value="${esc(state.search)}" autocomplete="off" /></label><div class="top-right"><button class="mobile-settings" type="button" data-nav="settings" aria-label="Settings" title="Settings">${icon('settings')}</button><span class="date">German TV · Sports · International</span><button id="install-button" class="install-button" ${deferredInstall?'':'hidden'}>Install app</button><div class="avatar">TV</div></div></header>${content}<div class="watch-footnote">Global TV Hub is an independent personal dashboard, not affiliated with listed broadcasters. Channel brands belong to their owners. Availability, rights, subscriptions and geoblocking are controlled by providers.</div></main></div><div class="toast" id="toast" role="status" hidden></div>`;}
 function setPlayerStatus(message,isError=false){state.playerStatus=message;state.playerError=isError;const el=document.getElementById('player-status');if(el){el.textContent=message;el.classList.toggle('error',isError);}}
 function setAttemptControls(label,disabled=false){document.querySelectorAll('[data-attempt]').forEach(button=>{button.disabled=disabled;button.innerHTML=icon('play')+' '+label;});}
-function loadHlsScript(){if(window.Hls)return Promise.resolve(window.Hls);if(hlsScriptPromise)return hlsScriptPromise;const urls=['https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js','https://unpkg.com/hls.js@1.7.3/dist/hls.min.js'];hlsScriptPromise=new Promise((resolve,reject)=>{let i=0;function loadNext(){if(i>=urls.length){reject(new Error('HLS player unavailable on both CDNs'));return;}const script=document.createElement('script');script.src=urls[i++];script.onload=()=>window.Hls?resolve(window.Hls):loadNext();script.onerror=()=>loadNext();document.head.appendChild(script);}loadNext();}).catch(err=>{hlsScriptPromise=null;throw err;});return hlsScriptPromise;}
+function loadHlsScript(){
+ if(window.Hls)return Promise.resolve(window.Hls);
+ if(hlsScriptPromise)return hlsScriptPromise;
+ const urls=['https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js','https://unpkg.com/hls.js@1.7.3/dist/hls.min.js'];
+ hlsScriptPromise=new Promise((resolve,reject)=>{
+  let i=0;
+  function loadNext(){
+   if(i>=urls.length){reject(new Error('HLS player unavailable on both CDNs'));return;}
+   const script=document.createElement('script');script.src=urls[i++];
+   const cleanup=()=>{clearTimeout(timer);script.onload=null;script.onerror=null;};
+   const failed=()=>{cleanup();script.remove();loadNext();};
+   const timer=setTimeout(failed,12000);
+   script.onload=()=>{if(!window.Hls){failed();return;}cleanup();resolve(window.Hls);};
+   script.onerror=failed;document.head.appendChild(script);
+  }
+  loadNext();
+ }).catch(err=>{hlsScriptPromise=null;throw err;});
+ return hlsScriptPromise;
+}
 async function attemptPlayback(preferAlternative=false){
  const c=lookup(state.selected);const candidates=sourcesFor(c);const lastActive=activeSourceUrl;
  stopPlayback();const token=playToken;const video=document.getElementById('stream-video');if(!video)return;
@@ -288,14 +306,19 @@ async function attemptPlayback(preferAlternative=false){
    confirmed=true;if(playbackTimer)clearTimeout(playbackTimer);playbackTimer=null;workingSources[c.id]=src.url;persist();
    updateConfirmedStatus();remember(c.id);
   };
-   const playing=()=>{if(token!==playToken||finished)return;started=true;if(confirmed)updateConfirmedStatus();else setPlayerStatus(`Video started · checking playback stability · ${src.label}…`);};
+  const startDeadline=(ms,detail)=>{if(playbackTimer)clearTimeout(playbackTimer);playbackTimer=setTimeout(()=>{playbackTimer=null;if(!confirmed)fail(detail);},ms);};
+  const playing=()=>{
+   if(token!==playToken||finished)return;
+   if(!started){started=true;startDeadline(6000,'video did not advance');}
+   if(confirmed)updateConfirmedStatus();else setPlayerStatus(`Video started · checking playback stability · ${src.label}…`);
+  };
   const videoError=()=>fail(video.error?.message||'video error');
    const stalled=()=>{if(token!==playToken||finished||video.paused||video.seeking||startupProgressTimer)return;startupProgressTimer=setTimeout(()=>{startupProgressTimer=null;if(token!==playToken||finished)return;if(!video.paused&&!video.seeking&&video.readyState<3)fail('stream stalled');},16000);};
   const progressing=()=>{if(startupProgressTimer){clearTimeout(startupProgressTimer);startupProgressTimer=null;}confirmPlayback();};
   video.addEventListener('playing',playing);video.addEventListener('error',videoError);video.addEventListener('waiting',stalled);video.addEventListener('timeupdate',progressing);video.addEventListener('resize',updateConfirmedStatus);
   playerCleanup=()=>{video.removeEventListener('playing',playing);video.removeEventListener('error',videoError);video.removeEventListener('waiting',stalled);video.removeEventListener('timeupdate',progressing);video.removeEventListener('resize',updateConfirmedStatus);};
-  playbackTimer=setTimeout(()=>{playbackTimer=null;if(!confirmed)fail(started?'video did not advance':'startup timeout');},18000);
-  const startNative=()=>{video.src=src.url;video.play().catch(e=>{if(e.name==='NotAllowedError'){if(playbackTimer)clearTimeout(playbackTimer);playbackTimer=null;setAttemptControls('Play in app',false);setPlayerStatus('Stream loaded, but this browser blocked automatic start. Press Play in app or the video control.');}else fail('playback rejected');});};
+  // Downloading the player and buffering a source use separate time budgets.
+  const startNative=()=>{startDeadline(18000,'startup timeout');video.src=src.url;video.play().catch(e=>{if(e.name==='NotAllowedError'){if(playbackTimer)clearTimeout(playbackTimer);playbackTimer=null;setAttemptControls('Play in app',false);setPlayerStatus('Stream loaded, but this browser blocked automatic start. Press Play in app or the video control.');}else fail('playback rejected');});};
   (async()=>{
    if(!src.url.startsWith('https:')&&location.protocol==='https:'){fail('HTTPS is required on this page');return;}
    const nativeHls=!!video.canPlayType('application/vnd.apple.mpegurl');
@@ -303,11 +326,12 @@ async function attemptPlayback(preferAlternative=false){
     const Hls=await loadHlsScript();if(token!==playToken||finished||current>=ordered.length)return;
     if(!Hls.isSupported()){if(nativeHls)startNative();else fail('HLS unsupported');return;}
      const hls=new Hls({enableWorker:true,lowLatencyMode:false,capLevelToPlayerSize:false,abrEwmaDefaultEstimate:8000000,maxBufferLength:25,backBufferLength:30});activeHls=hls;
-    hls.attachMedia(video);hls.on(Hls.Events.MEDIA_ATTACHED,()=>{if(token===playToken&&!finished)hls.loadSource(src.url);});
+    hls.on(Hls.Events.MEDIA_ATTACHED,()=>{if(token===playToken&&!finished)hls.loadSource(src.url);});
     hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(token!==playToken||finished)return;const preferred=showQualityOptions(hls,c);if(preferred){hls.startLevel=preferred.i;hls.autoLevelCapping=preferred.i;setPlayerStatus(`Connecting in app · adaptive quality, ${preferred.height}p preferred · ${src.label}…`);}video.play().catch(e=>{if(e.name==='NotAllowedError'){if(playbackTimer)clearTimeout(playbackTimer);playbackTimer=null;setAttemptControls('Play in app',false);setPlayerStatus('Stream loaded, but this browser blocked automatic start. Press Play in app or the video control.');}else fail('playback rejected');});});
     let mediaRecoveryAttempted=false;
     hls.on(Hls.Events.ERROR,(_event,data)=>{if(!data.fatal||token!==playToken)return;if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&!mediaRecoveryAttempted){mediaRecoveryAttempted=true;setPlayerStatus('Recovering player decoding inside the app…');hls.recoverMediaError();return;}fail(data.details||data.type||'HLS error');});
-   }catch(e){if(nativeHls)startNative();else fail(e.message||'player load error');}
+    startDeadline(18000,'startup timeout');hls.attachMedia(video);
+   }catch(e){if(token!==playToken||finished)return;if(nativeHls)startNative();else fail(e.message||'player load error');}
   })();
  }
  next('');
@@ -345,7 +369,7 @@ render();
 loadEpg();
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-shell-v27';
+ const expectedShell='global-tv-hub-shell-v28';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){

@@ -6,6 +6,7 @@ const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const saved={};
 function boot(){
+  const timers=new Map(), scripts=[]; let timerID=0;
   const nodes={};
   let fullRenders=0;
   const app={callbacks:{},addEventListener(type,callback){this.callbacks[type]=callback;}};
@@ -13,15 +14,15 @@ function boot(){
   nodes.app=app;
   const location={hash:'#live',protocol:'file:',hostname:''};
   const window={location,history:{replaceState(_a,_b,hash){location.hash=hash;}},scrollTo(){},addEventListener(){},open(){}};
-  const sandbox={window,document:{getElementById(id){return nodes[id]||null;},querySelectorAll(){return [];}},location,
+  const sandbox={window,document:{getElementById(id){return nodes[id]||null;},querySelectorAll(){return [];},createElement(){return {remove(){this.removed=true;}};},head:{appendChild(script){scripts.push(script);}}},location,
     localStorage:{getItem(key){return saved[key]??null;},setItem(key,value){saved[key]=value;}},
-    navigator:{},setTimeout(){return 1;},clearTimeout(){},URL,Blob,Date,Math};
+    navigator:{},setTimeout(fn,ms){const id=++timerID;timers.set(id,{fn,ms});return id;},clearTimeout(id){timers.delete(id);},URL,Blob,Date,Math};
   vm.runInNewContext(fs.readFileSync(path.join(root,'data.js'),'utf8'),sandbox);
   // Test-only instrumentation in memory; no production test hooks are exposed.
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8').replace(/\}\)\(\);\s*$/,
-    "window.__playerTest={state,lookup,recordHealth,catalogueStatus,statusText,render,stopPlayback,setHls(value){activeHls=value;},token(){return playToken;}};})();");
+    "window.__playerTest={state,lookup,recordHealth,catalogueStatus,statusText,render,stopPlayback,attemptPlayback,setHls(value){activeHls=value;},token(){return playToken;}};})();");
   vm.runInNewContext(source,sandbox);
-  return {nodes,app,api:window.__playerTest,renderCount(){return fullRenders;},
+  return {nodes,app,window,timers,scripts,api:window.__playerTest,renderCount(){return fullRenders;},
     click(name,value){app.callbacks.click({target:{closest(){return {dataset:{[name]:value}};}}});}};
 }
 const test=boot();
@@ -66,3 +67,27 @@ assert.match(later.api.catalogueStatus(later.api.lookup('ard')),/^Previously dec
 assert.equal(later.api.statusText(later.api.lookup('ard')),'PREVIOUSLY DECODED');
 assert.ok(saved['gtvh-favorites'],'existing local storage keys are preserved');
 console.log('PASS — live filters/favourites/guide updates preserve media; full renders clean up HLS; saved signal and rights diagnostics never claim current playback.');
+
+async function coldStart(){
+ const t=boot();
+ const events={};
+ const v={paused:false,videoWidth:1024,currentTime:0,pause(){},load(){},removeAttribute(){},canPlayType(){return '';},classList:{add(){},remove(){}},
+  addEventListener(name,fn){events[name]=fn;},removeEventListener(name){delete events[name];}};
+ t.nodes['stream-video']=v;
+ t.api.attemptPlayback();
+ function timer(ms){return [...t.timers.entries()].find(([,e])=>e.ms===ms);}
+ assert.ok(timer(12000),'CDN has its own deadline');
+ assert.equal(timer(18000),undefined,'channel deadline must wait for the engine');
+ const [id,expired]=timer(12000);t.timers.delete(id);expired.fn();
+ assert.equal(t.scripts.length,2,'stalled first CDN falls back');
+ assert.equal(t.scripts[0].removed,true);
+ class FakeHls{static isSupported(){return true;}static Events={MEDIA_ATTACHED:'attach',MANIFEST_PARSED:'manifest',ERROR:'error'};on(){} attachMedia(){} destroy(){}}
+ t.window.Hls=FakeHls;t.scripts[1].onload();
+ await Promise.resolve();await Promise.resolve();await Promise.resolve();
+ assert.ok(timer(18000),'channel gets full buffering time after engine loads');
+ events.playing();assert.ok(timer(6000),'late first frame has time to prove advancement');
+ assert.equal(timer(18000),undefined);
+ v.currentTime=1;events.timeupdate();v.currentTime=3;events.timeupdate();
+ assert.equal(timer(6000),undefined,'advancing picture cancels confirmation deadline');
+}
+coldStart().catch(err=>{console.error(err);process.exitCode=1;});

@@ -147,6 +147,10 @@ assert.equal(entry_sport1.sourcePage,'https://github.com/iptv-org/iptv/blob/mast
 assert.equal(entry_sport1.preferredMaxHeight,540);
 assert.equal(entry_sport1.streams,undefined);
 assert.equal(entry_sport1.embed,undefined);
+const kikaEntry=catalog.channels.find(c=>c.id==='kika');
+assert.equal(kikaEntry.stream,'https://dash4.antik.sk/live/test_kika_tizen/playlist.m3u8','KiKA uses the screened replacement');
+assert.equal(kikaEntry.preferredMaxHeight,720);
+assert.equal(kikaEntry.streams,undefined);
 const rtlEntry=catalog.channels.find(c=>c.id==='rtl');
 assert.equal(rtlEntry.stream,'https://s6.hopslan.com/rtltz1/index.m3u8');
 assert.equal(rtlEntry.sourcePage,'https://www.2ix2.com/rtl-live/');
@@ -243,12 +247,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.9';
+  const versioned='./'+script+'?v=0.17.10';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v27"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v28"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 assert.ok(sw.includes("'skyuktennis'"),'offline shell includes channel logos');
 const appSource=readFileSync(join(root,'app.js'),'utf8');
