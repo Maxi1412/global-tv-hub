@@ -1,5 +1,11 @@
 # Main German channels — 5 December 2026
 
+## Das Erste / ARD source comparison — 5 December, 15:38 UTC
+
+- The existing Das Erste international HLS master advertised up to 1920×1080. Its playlist and current video segments were reachable. An inspected frame showed ARD’s programme-rights slate, not a transport failure, with Tagesschau listed next at 17:00 CET. The guide listed *Der Nikolaus im Haus* in the sampled window.
+- The supplied [2ix2 ARD page](https://www.2ix2.com/ard-de/) exposed a separate third-party HLS source. Its master, variant playlist and sampled media segment returned HTTP 200 and permissive CORS headers. The inspected frames showed actual Das Erste-branded programming, with H.264 video at 1024×576 and AAC audio. This was a short cloud-network sample, not a Spain-device or long-duration playback test.
+- The alternate source showed programming while the broadcaster’s international feed displayed a rights notice. Browser-compatible transport does not establish permission to reuse that feed in the published PWA in Spain. No permission was verified, so it was not added as a fallback. The existing official source, player code, app version and storage are unchanged. See [ARD’s explanation of international programme restrictions](https://hilfe.ard.de/artikel/fernsehprogramm-im-livestream/).
+
 ## Kabel Eins repair — v0.17.1 published
 
 The user's `http://www.freeintertv.com/view/id-1656` lead supplied a stable, no-token HTTPS HLS source, documented in [SOURCES.md](SOURCES.md). It is now configured in the published app, with no DOM override or external website iframe. This is third-party/user-provided provenance; operator ownership and rights-holder authorisation remain unverified. It is not labelled official/licensed or declared illegal.
