@@ -1,10 +1,10 @@
 # Global TV Hub changelog
 
-## v0.17.1 candidate — 2026-12-05
+## v0.17.1 published — 2026-12-05
 
 - Connect Kabel Eins through direct in-app HTTPS HLS discovered from the user's freeintertv page, retaining the source-page provenance instead of framing the site. Publish its actual single-rendition 1024×576 SD ceiling; operator ownership/rights-holder authorisation are unverified, so no official/licensed claim is made.
 - Verify the actual configured local player, Kabel 1 watermark and Hawaii Five-0 pictures consistent with the current guide. The dated 103.9-second sample sustained audio/video with no dropped frames, post-start waiting or video errors; details are in [the main-channel audit](MAIN_CHANNEL_AUDIT_2026-12-05.md).
-- Candidate counts: 59 entries, 25 HLS channels, two existing official embeds, 32 unconfigured; all 28 source paths passed the limited 14:31 UTC network probe (not a full-channel playback audit). Syntax/smoke/QA/diff passed. Candidate version/cache is v0.17.1/v19; publication remains pending. Preserve UI, storage and no-charge rules. RTL/RTLZWEI/ZDF/Pro7 remain unconnected; keep earlier release counts/dates unchanged.
+- Publish implementation `43ec962fc9831f176de356209880fcd52bf9ce06`, v0.17.1/cache v19, after [GitHub QA](https://github.com/Maxi1412/global-tv-hub/actions/runs/47531605624) and [Pages](https://github.com/Maxi1412/global-tv-hub/actions/runs/47531604723) passed; public-file hashes match the tested build. Counts: 59 entries, 25 HLS channels, two existing official embeds, 32 unconfigured. All 28 paths passed the limited 14:31 UTC probe, not a new full-59-channel playback audit. Fresh public native Kabel Eins playback showed its actual programme at 1024×576 after 1.409 seconds; see `QA_REPORT.md`/main audit. Preserve UI, storage/no-charge rules and earlier dated evidence. RTL/RTLZWEI/ZDF/Pro7 remain unconnected.
 
 ## v0.17.0 published — 2026-12-04
 

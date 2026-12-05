@@ -1,12 +1,12 @@
-# Global TV Hub — v0.17.1 candidate; v0.17.0 published
+# Global TV Hub — v0.17.1 published
 
-## Kabel Eins source repair — 5 December 2026, candidate
+## Kabel Eins source repair — published 5 December 2026
 
-The v0.17.1 candidate connects Kabel Eins inside the existing player through a stable HTTPS HLS source discovered from the user's freeintertv page. The real, unmodified candidate app showed the Kabel 1 watermark and Hawaii Five-0 pictures consistent with its current guide. A 103.9-second sample sustained 1024×576 video/audio with zero dropped frames, post-start waiting or video errors. This source is **576p SD**, not HD. Its third-party operator ownership and rights-holder authorisation remain unverified; it is not represented as official or licensed. See [source provenance](SOURCES.md) and [measured evidence](MAIN_CHANNEL_AUDIT_2026-12-05.md).
+v0.17.1 connects Kabel Eins inside the existing player through a stable HTTPS HLS source discovered from the user's freeintertv page. The real, unmodified local build showed the Kabel 1 watermark and Hawaii Five-0 pictures consistent with its current guide; a 103.9-second sample sustained 1024×576 video/audio without dropped frames, post-start waiting or video errors. The fresh public app also showed the actual branded programme through its native player, starting in 1.409 seconds. This source is **576p SD**, not HD. Its third-party operator ownership and rights-holder authorisation remain unverified; it is not represented as official or licensed. See [source provenance](SOURCES.md) and [measured evidence](MAIN_CHANNEL_AUDIT_2026-12-05.md).
 
-Candidate inventory is 59 entries: 25 HLS channels, two existing official embeds and 32 unconfigured entries. All 28 retained source paths passed the limited 14:31 UTC network probe; path success is not a full-channel playback count. Syntax/smoke/QA/diff checks passed. Candidate release/cache: v0.17.1/v19; approved UI, user storage and the no-charge boundary are unchanged. **Publication is pending**, so this is not yet a deployed repair. RTL, RTLZWEI, ZDF and Pro7 remain unconnected. Earlier release evidence below keeps its original dates/counts.
+Published inventory is 59 entries: 25 HLS channels, two existing official embeds and 32 unconfigured entries. All 28 paths passed the limited 14:31 UTC probe; this is not a new full-59-channel playback audit. Implementation `43ec962fc9831f176de356209880fcd52bf9ce06` passed [GitHub QA](https://github.com/Maxi1412/global-tv-hub/actions/runs/47531605624) and [Pages deployment](https://github.com/Maxi1412/global-tv-hub/actions/runs/47531604723); public files match the tested build. v0.17.1/cache v19 preserves UI, storage and no-charge rules. RTL, RTLZWEI, ZDF and Pro7 remain unconnected. Earlier release evidence below keeps its dated counts.
 
-## Published v0.17.0 baseline and earlier follow-up — 5 December 2026
+## Previous published v0.17.0 baseline and earlier follow-up — 5 December 2026
 
 v0.17.0 is published. Canonical implementation merge `824a11f2e19b992f8cd8b7bd4f1922560a9c3f7e` contains feature commit `3175772594d2d126e1318839f0aa98b0de48f6e1` and preserves automated EPG commit `3300ff9` through a non-destructive merge. GitHub QA, Pages, public-file hashes and the exact deployed 59-entry browser audit passed. This does not mean all 59 channels are playable: 33 remain unsupported.
 
