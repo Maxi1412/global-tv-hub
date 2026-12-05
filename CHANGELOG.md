@@ -1,5 +1,11 @@
 # Global TV Hub changelog
 
+## v0.17.14 — 2026-12-05
+
+- Give PGA TOUR a golf-photo card and all 16 recent channel additions their authentic local logo assets. The new artwork is cached with the rest of the app shell.
+- Restore NRWision through its official 720p stream, with an official 360p fallback. Updated the channel’s latest playback record after picture, motion and audio passed in the mobile browser.
+- Recheck ARD-alpha and the missing sports feeds. No exact working replacement was verified for the broadcaster’s ARD-alpha rights slate or for the disconnected Sky, Eurosport or DAZN F1 channels. No proxy or unrelated substitute. [See the focused recheck](PLAYBACK_RECHECK_2026-12-05.md).
+
 ## v0.17.13 — 2026-12-05
 
 - Separate **TV Channels** and **Sports** navigation. The shared in-app player, local favourites and custom feeds are unchanged.

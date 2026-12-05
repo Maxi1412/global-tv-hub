@@ -4,7 +4,7 @@ const app = document.getElementById('app');
 const catalog = window.TV_DATA;
 const fixedChannels = catalog.channels;
 const sports = catalog.sports;
-const APP_VERSION='0.17.13';
+const APP_VERSION='0.17.14';
 const ICONS={
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   tv:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="m8 2 4 3 4-3M8 22h8"/>',
@@ -387,7 +387,7 @@ render();
 loadEpg();
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-shell-v31';
+ const expectedShell='global-tv-hub-shell-v32';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){

@@ -147,3 +147,6 @@
 .status-tag.warning{color:#ffd698;border-color:#7c603b;background:#2c2319eb}
 .tv-channel-grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
 @media(max-width:620px){.tv-channel-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}}
+
+/* Some authentic broadcast marks need a dark field. */
+.channel-logo-frame:has(>img:is([src$="/rallyfast.png"],[src$="/nitro.png"],[src$="/voxup.png"])){background:linear-gradient(145deg,#173550,#0c1d30);border-color:#52728a}

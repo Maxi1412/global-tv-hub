@@ -252,3 +252,26 @@ The retained catalogue has 21 HLS channels (25 URLs including fallbacks) plus on
 - Terra Mater WILD German: https://53ff3982.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/playlist.m3u8
 - https://github.com/iptv-org/iptv/blob/master/streams/de.m3u
 - ARD international rights: https://hilfe.ard.de/mediathek/verfuegbarkeit-und-verweildauer-mt/abruf-von-livestreams-im-ausland/
+
+## Channel artwork · December 5, 2026
+
+PGA TOUR card: [Golf putting on green](https://commons.wikimedia.org/wiki/File:Golf_putting_on_green.jpg), Woodypino, CC0 1.0; cropped for the card. The photo is illustrative, not tournament footage.
+
+Channel logos identify the broadcasters and are not an affiliation claim. Images below are stored locally for consistent layout and offline display.
+
+- `superrtl`: [logo artwork](https://i.imgur.com/KbdK8t9.png).
+- `nitro`: [logo artwork](https://upload.wikimedia.org/wikipedia/commons/8/87/Nitro_Logo.svg).
+- `rtlup`: [logo artwork](https://upload.wikimedia.org/wikipedia/commons/9/9a/RTLup_Logo_2021.svg).
+- `voxup`: [logo artwork](https://i.imgur.com/tUTspbW.png).
+- `dmax`: [logo artwork](https://upload.wikimedia.org/wikipedia/commons/9/98/DMAX_BLACK.svg).
+- `tlc`: [logo artwork](https://upload.wikimedia.org/wikipedia/commons/7/74/TLC_Logo.svg).
+- `kabeleinsdoku`: [logo artwork](https://upload.wikimedia.org/wikipedia/commons/0/07/Kabel_eins_Doku_Logo_2016.svg).
+- `prosiebenmaxx`: [logo artwork](https://upload.wikimedia.org/wikipedia/commons/e/e2/ProSieben_MAXX_Logo.svg).
+- `swrbw`: [logo artwork](https://upload.wikimedia.org/wikipedia/commons/2/26/SWR_Logo_2023.svg).
+- `welt`: [logo artwork](https://i.imgur.com/s4TZoxx.png).
+- `disneyde`: [logo artwork](https://upload.wikimedia.org/wikipedia/commons/3/3d/2022_Disney_Channel_logo.svg).
+- `nickde`: [logo artwork](https://i.imgur.com/E84jnP8.png).
+- `beinxtraes`: [logo artwork](https://i.imgur.com/V562tpO.png).
+- `pgatourfast`: [logo artwork](https://i.imgur.com/J0TY9dG.png).
+- `rallyfast`: [logo artwork](https://i.postimg.cc/WtLq2C7c/logo-Rally-Tv1.png).
+- `fifapluses`: [logo artwork](https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg).

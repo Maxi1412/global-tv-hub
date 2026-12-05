@@ -57,7 +57,12 @@ assert.equal(catalog.sourceAudit.ard.testedAt,'2026-12-05T08:12:19.441Z','newer 
 assert.equal(catalog.sourceAudit.brnorth.result,'programme-blackout','current BR Nord sample records the visible rights slate, not merely decoded transport');
 assert.equal(catalog.sourceAudit.brsouth.result,'programme-blackout','current BR Süd sample records the visible rights slate, not merely decoded transport');
 assert.equal(catalog.channels.find(x=>x.id==='alexberlin').preferredMaxHeight,undefined,'December ALEX 1080p regression supports adaptive Full HD');
-assert.equal(catalog.channels.find(x=>x.id==='nrwision').preferredMaxHeight,undefined,'December NRWision 1080p regression supports adaptive Full HD');
+const nrwChannel=catalog.channels.find(x=>x.id==='nrwision');
+assert.equal(nrwChannel.preferredMaxHeight,720,'NRWision uses the verified official 720p source');
+assert.match(nrwChannel.stream,/livestreamHD\.stream_1080p\/playlist\.m3u8$/);
+assert.match(nrwChannel.streams[0].url,/livestreamHD\.stream_360p\/playlist\.m3u8$/);
+assert.equal(catalog.releaseAudit.nrwision.sourceUrl,nrwChannel.stream);
+assert.equal(catalog.releaseAudit.nrwision.resolution,'1280×720');
 assert.ok(Object.values(catalog.sourceAudit).filter(x=>x.resolution==='1920×1080').length>=15,'current audit records at least 15 Full HD sources');
 assert.equal(catalog.sourceAudit.zdf.result,'geo-blocked','earlier official ZDF audit remains historical');
 assert.equal(catalog.sourceAudit.prosieben.result,'geo-blocked','earlier Joyn audit remains historical');
@@ -84,8 +89,8 @@ assert.ok(catalog.sports.filter(s=>s.channelId).length>11,'sports lineup expands
 assert.ok(catalog.sports.filter(s=>s.channelId).every(s=>s.quality),'every directly playable sports card publishes its verified maximum');
 assert.ok(catalog.channels.every(x=>x.official===null||x.official.startsWith('https://')));
 assert.ok(catalog.channels.every(x=>x.stream===null||x.stream.startsWith('https://')));
-assert.ok(catalog.channels.every(x=>x.wordmark||(x.logo&&x.logo.startsWith('./assets/logos/'))),'every fixed channel has a local logo');
-for (const channel of catalog.channels.filter(c=>!c.wordmark)) assert.ok(existsSync(join(root,channel.logo.slice(2))),channel.name+' logo asset');
+assert.ok(catalog.channels.every(x=>x.logo&&x.logo.startsWith('./assets/logos/')),'every fixed channel has a local logo');
+for (const channel of catalog.channels) assert.ok(existsSync(join(root,channel.logo.slice(2))),channel.name+' logo asset');
 assert.equal(new Set(catalog.channels.map(x=>x.id)).size,catalog.channels.length,'unique channel IDs');
 assert.equal(new Set(catalog.sports.map(x=>x.id)).size,catalog.sports.length,'unique sport IDs');
 for (const s of catalog.sports) {
@@ -116,6 +121,11 @@ for(const id of ['beinxtraes','pgatourfast']) {
   assert.ok(catalog.sports.some(s=>s.channelId===id&&s.accessTier==='Play in app'));
 }
 assert.ok(catalog.sports.some(s=>s.channelId==='pgatourfast'&&s.category==='Golf'));
+const newBrandIds=['superrtl','nitro','rtlup','voxup','dmax','tlc','kabeleinsdoku','prosiebenmaxx','swrbw','welt','disneyde','nickde','beinxtraes','pgatourfast','rallyfast','fifapluses'];
+for (const id of newBrandIds) {
+  assert.equal(catalog.channels.find(c=>c.id===id).logo,'./assets/logos/'+id+'.png');
+}
+assert.equal(catalog.sports.find(c=>c.channelId==='pgatourfast').image,'golf.webp');
 const entry_rtlzwei=catalog.channels.find(c=>c.id==='rtlzwei');
 assert.equal(entry_rtlzwei.stream,'https://s6.hopslan.com/rtl2q/index.m3u8');
 assert.equal(entry_rtlzwei.sourcePage,'https://www.2ix2.com/rtl2-live/');
@@ -276,12 +286,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.13';
+  const versioned='./'+script+'?v=0.17.14';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v31"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v32"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 assert.ok(sw.includes("'skyuktennis'"),'offline shell includes channel logos');
 const appSource=readFileSync(join(root,'app.js'),'utf8');
