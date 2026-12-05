@@ -1,5 +1,10 @@
 # CODEX HANDOFF — GLOBAL TV HUB
 
+## Current candidate — v0.17.1 Kabel Eins repair, 5 December 2026
+
+- Direct in-app HLS was added from the user's freeintertv Kabel Eins lead. Its local configured player, without a DOM override, showed the Kabel 1 watermark and Hawaii Five-0 programme pictures consistent with the guide; a 103.9-second 1024×576 sample passed. Source ceiling is honestly 576p SD, not HD. This is a user-provided third-party source with operator ownership/rights-holder authorisation unverified; do not describe it as official/licensed or infer illegality. See `SOURCES.md` and `MAIN_CHANNEL_AUDIT_2026-12-05.md`.
+- Candidate: 59 entries, 25 HLS channels, two existing official embeds, 32 unconfigured; cache v19. Network probe passed 28/28 paths at 14:31 UTC (22 advertised 1080p, six below); URL/rendition counts are not a full browser playback audit. Syntax/smoke/QA/diff passed. Publication/exact deployed verification remain pending. Preserve UI, storage and no-charge rules. RTL/RTLZWEI/ZDF/Pro7 remain unconnected; provider enquiries are not implemented feeds. The older v0.17.0 published results below keep their dated counts.
+
 ## Current continuation — 5 December 2026
 
 - Current release is **v0.17.0 published** at canonical implementation merge `824a11f2e19b992f8cd8b7bd4f1922560a9c3f7e`. Feature commit `3175772594d2d126e1318839f0aa98b0de48f6e1` was merged non-destructively with automated EPG commit `3300ff9`. GitHub QA/Pages, exact public-file hashes and the deployed 59-entry browser audit passed; completed evidence is below. Historical v0.16 implementation `4f5f18f798cb584287f75ddbc79e8b767ea36700` was also published, not a local prototype.

@@ -1,5 +1,19 @@
 # Main German channels — 5 December 2026
 
+## Kabel Eins repair — v0.17.1 candidate, not yet published
+
+The user's `http://www.freeintertv.com/view/id-1656` lead supplied a stable, no-token HTTPS HLS candidate, documented in [SOURCES.md](SOURCES.md). It is now configured in the actual local app, with no DOM override or external website iframe. This is third-party/user-provided provenance; operator ownership and rights-holder authorisation remain unverified. It is not labelled official/licensed or declared illegal.
+
+- Separate Spain network context check around 14:35 UTC: ARTE's intended live-playback API identified this PC's connection as `ES`; no IP/token was logged. The diagnostic API's localhost-browser read was CORS-blocked because of the `127.0.0.1` origin, not because Kabel Eins failed. The following candidate sample uses this PC/Spain context.
+- Actual PWA-origin CORS fetch: HTTP 200. Manifest: H.264/AAC, 25 fps, a single 1024×576 rendition, about 1.15 Mbps average/1.42 Mbps peak. It is **576p SD**, not HD. No DRM/geo bypass, credentials, rotating token or forged Referer was used.
+- Final configured-player sample at `2026-12-05T14:34:05.256Z`: startup 1.4637 seconds; 103.8881 seconds of post-first-frame observation, 103.81291 seconds media advance, 1,754,877 additional audio-decoder bytes and 2,595 produced frames. Ready state 4, unpaused, 1024×576, zero dropped frames, zero post-start waiting events/stall milliseconds and no video error.
+- Two inspected pictures around 14:32:31 and 14:33:13 UTC showed the Kabel 1 watermark and Hawaii Five-0 actors, consistent with the current EPG. This establishes the dated programme/transport sample, not future uptime or rights-holder authorisation.
+- Candidate inventory: 59 entries, 25 HLS channels, two existing official embeds and 32 unconfigured. The `2026-12-05T14:31:36Z` limited network probe passed 28/28 paths; 22 paths advertised 1080p and six were below. URL/rendition counts are not full-channel playback counts. Syntax/smoke/QA/diff passed; v0.17.1/cache v19 publication and exact deployed verification remain pending.
+
+RTL, RTLZWEI, ZDF and Pro7 remain unconnected. No charge, approved-layout or user-storage change is part of this source repair. The earlier published-main-channel audit below retains its original target/time/counts.
+
+## Earlier published main-channel audit — v0.17.0
+
 Test target: the real published Global TV Hub v0.17 app, implementation `824a11f2e19b992f8cd8b7bd4f1922560a9c3f7e`. Measured at `2026-12-05T08:12:19.441Z` in Windows Chrome. Each of the five requested channel entries was selected through the app UI.
 
 - **Das Erste / ARD:** actual branded Kinder und Familie programming was visible, not a rights slate. Output was 1920×1080, ready/unpaused, with 15.13 seconds of video advance and 242,179 additional decoded-audio bytes. Its existing international HLS connection is unchanged. The prior evening's same feed showed the broadcaster's rights notice; a new URL was not required for this morning's programme.

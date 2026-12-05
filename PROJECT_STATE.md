@@ -1,5 +1,10 @@
 # Project State
 
+## Current candidate — v0.17.1, 5 December 2026
+
+- Kabel Eins is connected in the unmodified local candidate through the user's freeintertv lead, using direct HTTPS HLS in the app rather than a website iframe. Actual watermark/programme pictures matched the current Hawaii Five-0 guide; the dated 103.9-second sample sustained 1024×576 audio/video without dropped frames, post-start waiting or video errors. This is 576p SD; third-party operator ownership/rights-holder authorisation are unverified, not represented as official/licensed. Detailed evidence: `MAIN_CHANNEL_AUDIT_2026-12-05.md`; provenance: `SOURCES.md`.
+- Candidate inventory: 59 entries, 25 HLS channels, two existing official embeds, 32 unconfigured. At `2026-12-05T14:31:36Z`, 28/28 source paths passed network probes; 22 paths advertised 1080p and six were below it. Those are URL/rendition counts, not playback confirmations. Syntax/smoke/QA/diff passed; v0.17.1/cache v19 publication is pending. UI/storage and zero-cost rules are unchanged; RTL/RTLZWEI/ZDF/Pro7 remain unconnected. The published baseline is still v0.17.0 below.
+
 ## Current continuation — 5 December 2026
 
 - Current release: **v0.17.0 published**, canonical implementation merge `824a11f2e19b992f8cd8b7bd4f1922560a9c3f7e`, containing feature commit `3175772594d2d126e1318839f0aa98b0de48f6e1` and preserving automated EPG commit `3300ff9` through a non-destructive merge. GitHub QA/Pages, public-file hashes and the exact deployed 59-entry browser audit passed; the completed result is recorded below.

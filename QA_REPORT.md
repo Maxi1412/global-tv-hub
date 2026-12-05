@@ -1,5 +1,13 @@
 # Global TV Hub — QA report
 
+## v0.17.1 Kabel Eins repair — candidate, 5 December 2026
+
+- Spain network context was checked separately around 14:35 UTC: ARTE's intended live-playback API identified the PC connection as `ES`; no IP address/token was recorded. Reading that diagnostic API inside the localhost browser was CORS-blocked by the `127.0.0.1` origin, not a Kabel Eins playback error. The Kabel Eins sample below is from this PC/Spain network context.
+- Tested the actual configured local app with unmodified `data.js`, not a temporary player/DOM override. The player loaded the direct HTTPS HLS source inside the PWA, not a website iframe. Browser CORS fetch returned 200. Manifest: H.264/AAC, 25 fps, one 1024×576 rendition, about 1.15 Mbps average/1.42 Mbps peak. There was no DRM/geographic bypass, credential extraction or forged Referer.
+- Final sample at `2026-12-05T14:34:05.256Z`: startup 1.4637 seconds; 103.8881 seconds post-first-frame observation, 103.81291 seconds of media advance, 1,754,877 additional audio-decoder bytes and 2,595 produced frames. Output remained 1024×576, ready state 4 and unpaused, with zero dropped frames, zero post-start waiting events/stall milliseconds and no video error. This short dated pass is not an uptime guarantee.
+- Programme pictures inspected around 14:32:31 and 14:33:13 UTC showed the Kabel 1 watermark and Hawaii Five-0 actors, consistent with the app's current EPG. Delivered quality is **576p SD**, not native/full HD. Third-party operator ownership and rights-holder authorisation remain unverified; technical playback does not establish licensing.
+- Candidate inventory: 59 entries, 25 HLS channels, two existing official embeds and 32 unconfigured. At `2026-12-05T14:31:36Z`, 28/28 retained source paths passed the limited network probe; 22 paths advertised 1080p and six were below. Path/rendition counts are not full-channel playback counts. Syntax/smoke/QA/diff passed. v0.17.1/cache v19 publication and exact deployed verification are pending. No UI, storage or charge change; RTL/RTLZWEI/ZDF/Pro7 remain unconnected.
+
 ## Documentation follow-up — 5 December, 13:25 UTC
 
 Seven documentation files updated on top of automated EPG commit `56d91cc`; runtime/player/source files are unchanged. Syntax, smoke, QA and diff checks passed. The limited source-path probe passed 27/27 manifests/playlists/segment samples at `2026-12-05T13:25:07.330Z`; this is not a new full-channel browser playback audit. See the [dated validation and CXTv test](MAIN_CHANNEL_AUDIT_2026-12-05.md).

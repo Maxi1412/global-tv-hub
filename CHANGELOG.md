@@ -1,5 +1,11 @@
 # Global TV Hub changelog
 
+## v0.17.1 candidate — 2026-12-05
+
+- Connect Kabel Eins through direct in-app HTTPS HLS discovered from the user's freeintertv page, retaining the source-page provenance instead of framing the site. Publish its actual single-rendition 1024×576 SD ceiling; operator ownership/rights-holder authorisation are unverified, so no official/licensed claim is made.
+- Verify the actual configured local player, Kabel 1 watermark and Hawaii Five-0 pictures consistent with the current guide. The dated 103.9-second sample sustained audio/video with no dropped frames, post-start waiting or video errors; details are in [the main-channel audit](MAIN_CHANNEL_AUDIT_2026-12-05.md).
+- Candidate counts: 59 entries, 25 HLS channels, two existing official embeds, 32 unconfigured; all 28 source paths passed the limited 14:31 UTC network probe (not a full-channel playback audit). Syntax/smoke/QA/diff passed. Candidate version/cache is v0.17.1/v19; publication remains pending. Preserve UI, storage and no-charge rules. RTL/RTLZWEI/ZDF/Pro7 remain unconnected; keep earlier release counts/dates unchanged.
+
 ## v0.17.0 published — 2026-12-04
 
 - Publish canonical implementation merge `824a11f2e19b992f8cd8b7bd4f1922560a9c3f7e`, containing feature commit `3175772594d2d126e1318839f0aa98b0de48f6e1` and non-destructively preserving automated EPG commit `3300ff9`. GitHub QA/Pages, exact public-file checks and the deployed full-catalogue browser-audit gate passed; completed evidence is below.

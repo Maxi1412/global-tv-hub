@@ -1,5 +1,12 @@
 # Global TV Hub — sports, quality and source status
 
+## v0.17.1 candidate — Kabel Eins, 5 December 2026
+
+- User-supplied discovery page: `http://www.freeintertv.com/view/id-1656`; retained as source-page provenance, not loaded as a website iframe. The candidate uses the stable, no-token HTTPS HLS master `https://s6.hopslan.com/kabel1z/index.m3u8` inside the existing player. This is third-party/user-provided provenance; operator ownership and rights-holder authorisation are **unverified**. Do not label it official/licensed or infer illegality from this audit.
+- Actual PWA-origin CORS fetch returned 200. Manifest: H.264/AAC, 25 fps, one 1024×576 rendition, approximately 1.15 Mbps average/1.42 Mbps peak. No account, credential, expiring token, forged Referer, DRM or geographic-control bypass was used. Maximum delivered quality is honestly **576p SD**.
+- The unmodified configured local candidate showed the Kabel 1 watermark and Hawaii Five-0 pictures consistent with its current guide; the 14:34 UTC 103.9-second sample sustained audio/video without dropped frames, post-start waiting or video errors. See [full measured evidence](MAIN_CHANNEL_AUDIT_2026-12-05.md). This technical pass is neither a licensing determination nor a long-run guarantee.
+- Candidate inventory becomes 25 HLS channels plus two existing official embeds/32 unconfigured entries out of 59; 28/28 source paths passed the 14:31 UTC network probe (22 paths advertised 1080p, six below). These URL counts are not channel-playback counts. v0.17.1/cache v19 publication remains pending; the prior published v0.17.0 evidence below is historical. RTL/RTLZWEI/ZDF/Pro7 remain unconnected. No charge, approved-layout or user-storage change.
+
 Updated 5 December 2026. This PWA is an independent directory/player, not a broadcaster. Source URLs remain controlled by their owners and can change or restrict individual programmes. “Screened” means a dated Chrome/Windows sample through an ES network exit with decoded dimensions, advancing video and a visually inspected frame. Audio-decoder evidence is recorded where tested; it is not a long-run uptime promise, every-device guarantee or rights clearance. v0.17.0 is published; its canonical merge, GitHub QA/Pages, public-file checks and exact deployed full-catalogue browser audit passed. Older dated sections preserve their historical counts and programme observations.
 
 ## Main-channel follow-up and integration findings — 5 December 2026
