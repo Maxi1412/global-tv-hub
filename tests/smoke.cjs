@@ -47,7 +47,12 @@ assert.equal(catalog.channels.find(x=>x.id==='nrwision').preferredMaxHeight,unde
 assert.ok(Object.values(catalog.sourceAudit).filter(x=>x.resolution==='1920×1080').length>=15,'current audit records at least 15 Full HD sources');
 assert.equal(catalog.sourceAudit.zdf.result,'geo-blocked','blocked manifest is not labelled playable');
 assert.equal(catalog.sourceAudit.prosieben.result,'geo-blocked','official Joyn Spain block is recorded without inventing a stream');
-assert.equal(catalog.sourceAudit.sat1.result,'geo-blocked','official Joyn entitlement failure is recorded without inventing a stream');
+const satEntry=catalog.channels.find(c=>c.id==='sat1');
+assert.equal(satEntry.stream,'https://s6.hopslan.com/sat1z/index.m3u8','SAT.1 uses the supplied HLS on normal Play');
+assert.equal(satEntry.streams,undefined,'SAT.1 has no extra feed');
+assert.equal(satEntry.preferredMaxHeight,576);
+assert.equal(satEntry.sourcePage,'https://www.2ix2.com/sat-1/','source page is not framed');
+assert.equal(catalog.sourceAudit.sat1.result,'geo-blocked','earlier Joyn audit remains historical');
 assert.ok(catalog.sports.some(s=>s.channelId==='redbulltv'),'sports cards bind to playable channels');
 assert.ok(catalog.channels.some(x=>x.id==='skybuli' && x.stream===null),'Sky Bundesliga must never be presented as free embedded stream');
 assert.ok(catalog.channels.some(x=>x.id==='skyukfootball' && x.stream===null),'Sky UK listings require licensed access');
@@ -100,6 +105,9 @@ assert.ok(ui.innerHTML.includes('ALEX Berlin'),'direct-feeds filter');
 assert.ok(ui.innerHTML.includes('Hamburg 1'),'official embeds appear in direct-feeds list');
 assert.ok(!ui.innerHTML.includes('DF1 Sport Deutschland'),'blocked DF1 source is excluded from direct feeds');
 assert.ok(!ui.innerHTML.includes('Sky Sport 1 HD'),'direct-feeds list excludes nonplaying Sky listing');
+click('channel','sat1');
+assert.match(ui.innerHTML,/Play in app/,'SAT.1 uses the normal player');
+assert.doesNotMatch(ui.innerHTML,/Try another feed/,'SAT.1 has no extra feed control');
 click('channel','redbulltv');
 assert.match(ui.innerHTML,/Try another feed/,'multi-source channels retain the in-app fallback control');
 click('channel','hamburg1');
@@ -162,12 +170,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.4';
+  const versioned='./'+script+'?v=0.17.5';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v22"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v23"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 assert.ok(sw.includes("'skyuktennis'"),'offline shell includes channel logos');
 const appSource=readFileSync(join(root,'app.js'),'utf8');

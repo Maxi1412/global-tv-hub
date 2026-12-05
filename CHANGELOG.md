@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.5 — 2026-12-05
+
+- Connect SAT.1 to normal Play using the supplied 2ix2 page’s 576p HLS feed. The page is retained as source provenance, not loaded as an iframe. There is no built-in alternate; other channels and saved preferences are unchanged. Shell cache v23.
+
 ## v0.17.4 — 2026-12-05
 
 - Fix stale installed-app releases: version the player and catalogue script URLs, bypass the browser HTTP cache for shell updates, and refresh a controlled page when a new worker takes over. The sole built-in Das Erste source remains the supplied 576p feed. Favourites and settings are preserved. Shell cache v22.
