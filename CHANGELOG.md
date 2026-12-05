@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.12 — 2026-12-05
+
+- Connect DF1 Sport Deutschland through its Samsung TV Plus distribution, using one direct 1080p HLS source for both Live TV and Sports. Do not retry the old country-blocked broadcaster feed. Shell cache v30.
+
 ## v0.17.11 — 2026-12-05
 
 - Move FloHockey 24/7 from the stalled YouTube embed to the 1080p FloSports FAST feed, using normal Play in the Sports tab. Replace the hr-fernsehen feed that was showing a rights slate with the screened 720p source. No built-in alternate feeds. Shell cache v29.
