@@ -1,5 +1,9 @@
 # Global TV Hub changelog
 
+## v0.17.2 — 2026-12-05
+
+- Add the supplied 2ix2 Das Erste HLS source as the first alternate source. The broadcaster’s international HD stream remains the default. Select **Try another feed** to switch to the 576p feed in the existing player; the original page is retained as provenance, not framed. Operator authorisation was not independently verified. Bump the offline shell cache to v20 without changing user storage.
+
 ## v0.17.1 published — 2026-12-05
 
 - Connect Kabel Eins through direct in-app HTTPS HLS discovered from the user's freeintertv page, retaining the source-page provenance instead of framing the site. Publish its actual single-rendition 1024×576 SD ceiling; operator ownership/rights-holder authorisation are unverified, so no official/licensed claim is made.

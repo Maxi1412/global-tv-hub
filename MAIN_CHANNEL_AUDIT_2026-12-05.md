@@ -1,5 +1,9 @@
 # Main German channels — 5 December 2026
 
+## Das Erste alternate source — v0.17.2
+
+The subsequent v0.17.2 update adds the user-supplied 2ix2 source as the first alternative, keeping the official international HD feed first. **Try another feed** cycles to 2ix2 when the official feed is active. The source is not represented as official or licensed. The comparison below predates the configuration change.
+
 ## Das Erste / ARD source comparison — 5 December, 15:38 UTC
 
 - The existing Das Erste international HLS master advertised up to 1920×1080. Its playlist and current video segments were reachable. An inspected frame showed ARD’s programme-rights slate, not a transport failure, with Tagesschau listed next at 17:00 CET. The guide listed *Der Nikolaus im Haus* in the sampled window.
