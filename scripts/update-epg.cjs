@@ -26,7 +26,7 @@ const plutoChannels=Object.freeze({
 });
 
 
-const channelMap = Object.freeze({
+const knownChannelMap = Object.freeze({
   alexberlin: ['de', 'ALEXBerlin.de'],
   dokusat: ['de', 'dokusat.de'],
   hr: ['de', 'hr.de'],
@@ -106,6 +106,10 @@ const channelMap = Object.freeze({
   sport1free: ['de', 'SPORT1.de'],
   sport1: ['de', 'SPORT1.de']
 });
+const catalogueScope={window:{}};
+require('node:vm').runInNewContext(readFileSync(join(root,'data.js'),'utf8'),catalogueScope,{filename:'data.js'});
+const channelMap=Object.freeze(Object.fromEntries(catalogueScope.window.TV_DATA.channels.map(c=>[c.id,knownChannelMap[c.id]??null])));
+
 
 function decodeXml(value = '') {
   return value

@@ -7,12 +7,12 @@ assert.match(html,/<script src="\.\/data\.js\?v=\d+\.\d+\.\d+"><\/script>/,'Exte
 assert.match(html,/<script src="\.\/app\.js\?v=\d+\.\d+\.\d+" defer><\/script>/,'External app script missing');
 for(const [name,source] of [['app.js',app],['data.js',data]])new vm.Script(source,{filename:name});
 const combined=html+app+data;
-for(const text of ['Global TV Hub','Sports Hub','TV Guide','Sky Sports F1','DAZN','Hls.isSupported','capLevelToPlayerSize','serviceWorker','favorites','location.hash'])assert.ok(combined.includes(text),'Missing '+text);
+for(const text of ['Global TV Hub','Sports Hub','TV Guide','Cricket Gold','NHL FAST','Hls.isSupported','capLevelToPlayerSize','serviceWorker','favorites','location.hash'])assert.ok(combined.includes(text),'Missing '+text);
 const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));assert.equal(manifest.display,'standalone');
 for(const icon of manifest.icons)assert.ok(fs.existsSync(icon.src.replace(/^\.\//,'')),'Missing '+icon.src);
 for(const f of ['sw.js','SOURCES.md','icon.svg','.nojekyll'])assert.ok(fs.existsSync(f),'Missing '+f);
 assert.equal(epg.schemaVersion,1,'EPG schema');
-assert.ok(Object.values(epg.channels).filter(list=>list.length).length>=50,'EPG channel coverage');
+assert.ok(Object.values(epg.channels).filter(list=>list.length).length>=35,'EPG channel coverage');
 new vm.Script(fs.readFileSync('sw.js','utf8'),{filename:'sw.js'});
 assert.ok(!html.includes('http://'),'Unencrypted http link');
 console.log('PASS: external app scripts parse, PWA routes, sports providers, local favourites, manifest and offline files are present.');

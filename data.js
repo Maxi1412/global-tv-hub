@@ -1,341 +1,917 @@
-/* Global TV Hub — channel catalogue. Connections rechecked 2026-12-04; picture evidence is dated below.
-   A short browser screen is evidence for that test window, NOT an uptime or rights guarantee. */
+/* Global TV Hub public catalogue: channels shown only when in-app playback has evidence. */
 window.TV_DATA = {
-  channels: [
-    // Public free broadcaster and FAST candidates retained after the Spain browser screen below.
-    {id:'alexberlin',name:'ALEX Berlin',short:'ALEX HD',category:'German',genre:'Berlin · Community · Music · Culture',color:'#1668ab',brand:'custom',official:'https://www.alex-berlin.de/',stream:'https://alex-stream.rosebud-media.de/bounce/alexlivetv50.smil/index.m3u8',geo:'1080p video and audio sustained the fresh December browser test; automatic quality can adapt when bandwidth falls'},
-    {id:'dokusat',name:'Dokusat',short:'Dokusat',category:'Culture',genre:'German documentary TV',color:'#3769a6',brand:'custom',official:'https://www.dokusat.de/',stream:'https://muc3.iptv-playoutcenter.de/dokusat/dokusat1/playlist.m3u8',geo:'Moving 1080p video screened from Spain; availability can still change'},
-    {id:'hr',name:'hr-fernsehen',short:'hr HD',category:'German',genre:'Regional Hessen · News · Culture',color:'#1660a4',brand:'custom',official:'https://www.hr-fernsehen.de/',stream:'https://dash4.antik.sk/live/test_hr_tizen/playlist.m3u8',preferredMaxHeight:720,sourcePage:'https://1024rd.com/iptv/overseas/?country=DE',geo:'Third-party hr-fernsehen feed · 720p source maximum; availability can change'},
-    {id:'brnorth',name:'BR Fernsehen Nord',short:'BR Nord',category:'German',genre:'Bavaria · Regional television',color:'#326ea5',brand:'custom',official:'https://www.br.de/fernsehen/br-fernsehen/',stream:'https://mcdn.br.de/br/fs/bfs_nord/hls/de/master.m3u8',geo:'Latest Spain picture check showed BR’s official rights slate; availability changes by programme'},
-    {id:'terramater',name:'Terra Mater WILD (DE)',short:'Terra WILD',category:'Culture',genre:'Nature · Wildlife · Free FAST TV',color:'#235c71',brand:'custom',official:'https://www.terramater.at/',stream:'https://53ff3982.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/playlist.m3u8',geo:'Moving video screened from Spain; FAST availability can still change'},
-    // Free-to-view linear sports feeds discovered from public broadcaster/FAST listings.
-    // Current browser evidence is recorded in sourceAudit; it is not a future guarantee.
-    {id:'redbulltv',name:'Red Bull TV — Sports',short:'Red Bull TV',category:'Sports',genre:'Action sports · Motorsports · 24/7 free selection',color:'#c32244',brand:'custom',official:'https://www.redbull.tv/es_ES',stream:'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8',streams:[{url:'https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8',label:'Red Bull partner EU 1080p candidate'},{url:'https://886bd3fbc782459f8de7555d32d7e9ce.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-957-WORBLATAMESFAST-WHALETVPLUS/957/whaletvplus/hls/master/playlist.m3u8',label:'Red Bull TV ES 1080p candidate'}],geo:'Free 24/7 sports; selected events and streams vary by location. Not a Formula 1 live race feed.'},
-    {id:'morethansports',name:'More Than Sports TV',short:'MTS HD',category:'Sports',genre:'German sports · Rugby · Football · Motorsport · Free',color:'#276cba',brand:'custom',official:'https://morethansports.tv/',stream:'https://mts1.iptv-playoutcenter.de/mts/mts-web/playlist.m3u8',geo:'Moving 1080p sports video screened from Spain; rights vary by programme.'},
-    {id:'teledeporte',name:'Teledeporte (RTVE)',short:'TDP',category:'Sports',genre:'Spain · Free sports · Live events',color:'#257eac',brand:'custom',official:'https://www.rtve.es/play/videos/directo/teledeporte/',stream:'https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8',geo:'Spanish free broadcaster stream; current source tops out at 720p and individual events may be rights-restricted.'},
-    {id:'df1',name:'DF1 Sport Deutschland',short:'DF1',category:'Sports',genre:'German free sports · MotoGP · Ice hockey · Football',color:'#135da5',brand:'custom',official:'https://df1.de/live/',stream:'https://d1snch6okm0se7.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ipbqrot6z185d/playlist.m3u8',preferredMaxHeight:1080,sourcePage:'https://df1.de/wp-content/uploads/2025/05/DF1_Pressemeldung_SAMSUNG-TV-Plus.pdf',geo:'DF1 linear TV via Samsung TV Plus distribution; programme and country availability can change'},
-    {id:'motorvision',name:'Motorvision Free TV',short:'Motorvision',category:'Sports',genre:'Automotive · Racing documentaries · Selected free events',color:'#ad384a',brand:'custom',official:'https://motorvision.tv/',stream:'https://stream.ads.ottera.tv/playlist.m3u8?network_id=535',geo:'Free FAST channel; mainly documentaries and selected events, NOT premium live races.'},
-    {id:'worldfreesports',name:'World of Freesports',short:'Freesports',category:'Sports',genre:'Outdoor sports · Action sports · Free TV',color:'#3f69c4',brand:'custom',official:'https://www.worldoffreesports.com/',stream:'https://mainstreammedia-worldoffreesportsintl-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-mainstreammediafreesportsintl-rakuten/CDN/master.m3u8',geo:'Moving FAST video screened from Spain; future territory availability can change.'},
-    {id:'fifaplusfast',name:'FIFA+ German FAST',short:'FIFA+',category:'Sports',genre:'Football · Full-match replays · Highlights · Free FAST TV',color:'#3157d8',brand:'custom',official:'https://www.plus.fifa.com/',stream:'https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8',preferredMaxHeight:720,geo:'German-language free FAST feed screened from Spain at its 720p source maximum. It carries curated football, replays and selected live events, not every premium match.'},
-    {id:'tennischannel',name:'Tennis Channel International',short:'Tennis TV',category:'Sports',genre:'Tennis · Matches · Replays · News · Free FAST TV',color:'#238b5a',brand:'custom',official:'https://www.tennis.com/news/articles/an-update-on-the-tennis-channel-international-app',stream:'https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8',geo:'Free international FAST partner feed screened at 1080p. Programme and event rights vary by territory; this is not the US subscription channel.'},
-    {id:'billiardtv',name:'Billiard TV',short:'Billiard TV',category:'Sports',genre:'Billiards · Pool · Matches · Instruction · Free FAST TV',color:'#76652b',brand:'custom',official:'https://www.watchbilliard.tv/live',stream:'https://bbb-billi-streamstak.otteravision.com/bbb/billi/billi.m3u8',geo:'Owner-published free 24/7 feed; branded billiards programming screened at 1080p with decoded audio.'},
-    {id:'flohockey',name:'FloHockey 24/7',short:'FloHockey',category:'Sports',genre:'Ice hockey · Selected games · Replays · Free FAST TV',color:'#b93840',brand:'custom',official:'https://www.flohockey.tv/live/213946-flohockey-24-7',stream:'https://amg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv/playlist.m3u8',preferredMaxHeight:1080,sourcePage:'https://invisiblenetwork.ai/live/FloHockey.us',geo:'Public FloSports FAST feed · selected games and replays; availability can change'},
-    {id:'ard',name:'Das Erste',short:'ARD 1',category:'German',genre:'Public TV · News · Entertainment',color:'#0961e6',official:'https://www.ardmediathek.de/LIVE',stream:'https://s6.hopslan.com/ardz/index.m3u8',preferredMaxHeight:576,sourcePage:'https://www.2ix2.com/ard-de/',geo:'User-supplied third-party feed · 576p source maximum; availability can change',brand:'ard'},
-    {id:'zdf',name:'ZDF',short:'ZDF',category:'German',genre:'Public TV · News · Documentary',color:'#f58218',official:'https://www.zdf.de/live-tv',stream:'https://s6.hopslan.com/zdfX1/index.m3u8',preferredMaxHeight:576,sourcePage:'https://www.2ix2.com/zdf-de/',geo:'Third-party feed · 576p source maximum; availability can change',brand:'zdf'},
-    {id:'rtl',name:'RTL',short:'RTL',category:'German',genre:'Entertainment · Series',color:'#513fc6',official:'https://plus.rtl.de/rtlde-rtl',stream:'https://s6.hopslan.com/rtltz1/index.m3u8',preferredMaxHeight:576,sourcePage:'https://www.2ix2.com/rtl-live/',geo:'User-supplied third-party feed · 576p source maximum; availability can change',brand:'rtl'},
-    {id:'prosieben',name:'ProSieben',short:'ProSieben',category:'German',genre:'Entertainment · Movies',color:'#c12246',official:'https://www.joyn.de/live-tv/prosieben',stream:'https://dash4.antik.sk/live/test_pro_sieben_tizen/playlist.m3u8',preferredMaxHeight:1080,sourcePage:'https://www.cxtvlive.com/live-tv/prosieben',geo:'User-supplied third-party feed · 1080p source maximum; availability can change',brand:'prosieben'},
-    {id:'sat1',name:'SAT.1',short:'SAT.1',category:'German',genre:'Shows · Series',color:'#8846da',official:'https://www.joyn.de/live-tv/sat1',stream:'https://s6.hopslan.com/sat1z/index.m3u8',preferredMaxHeight:576,sourcePage:'https://www.2ix2.com/sat-1/',geo:'User-supplied third-party feed · 576p source maximum; availability can change',brand:'sat1'},
-    {id:'kabeleins',name:'Kabel Eins',short:'Kabel 1',category:'German',genre:'Movies · Documentary',color:'#dc591d',official:'https://www.joyn.de/live-tv/kabel-eins',stream:'https://s6.hopslan.com/kabel1z/index.m3u8',preferredMaxHeight:576,sourcePage:'http://www.freeintertv.com/view/id-1656',geo:'User-supplied third-party feed · 576p source maximum; availability can change',brand:'kabel'},
-    {id:'arte',name:'ARTE',short:'ARTE',category:'Culture',genre:'Documentaries · Art',color:'#fa552e',official:'https://www.arte.tv/de/live/',stream:'https://dash4.antik.sk/live/test_arte_avc_25p/playlist.m3u8',preferredMaxHeight:720,sourcePage:'https://github.com/iptv-org/iptv/issues/30170',geo:'Third-party feed · 720p source maximum; availability can change',brand:'arte'},
-    {id:'3sat',name:'3sat',short:'3sat',category:'Culture',genre:'Culture · Documentary',color:'#e61f46',official:'https://www.zdf.de/live-tv',stream:'https://dash4.antik.sk/live/test_drei_sat_tizen/playlist.m3u8',preferredMaxHeight:720,sourcePage:'https://github.com/iptv-org/iptv/blob/master/streams/de.m3u',geo:'Third-party feed · 720p source maximum; availability can change',brand:'3sat'},
-    {id:'zdfinfo',name:'ZDFinfo',short:'ZDFinfo',category:'News',genre:'History · Investigations',color:'#e47818',official:'https://www.zdf.de/live-tv',stream:'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfinfo/live.livx/playlist.m3u8',preferredMaxHeight:720,sourcePage:'https://github.com/iptv-org/iptv/blob/master/streams/de.m3u',geo:'Third-party feed · 720p source maximum; availability can change',brand:'zdf'},
-    {id:'zdfneo',name:'ZDFneo',short:'ZDFneo',category:'German',genre:'Series · Entertainment',color:'#e87d18',official:'https://www.zdf.de/live-tv',stream:'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfneo/live.livx/playlist.m3u8',preferredMaxHeight:720,sourcePage:'https://github.com/iptv-org/iptv/blob/master/streams/de.m3u',geo:'Third-party feed · 720p source maximum; availability can change',brand:'zdf'},
-    {id:'tagesschau24',name:'tagesschau24',short:'tagesschau24',category:'News',genre:'News · Politics',color:'#135db3',official:'https://www.ardmediathek.de/tagesschau24/live/Y3JpZDovL2Rhc2Vyc3RlLmRlL3RhZ2Vzc2NoYXUvbGl2ZXN0cmVhbQ',stream:'https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8',geo:'ARD international news offer exists, with programme-specific rights restrictions',brand:'tagesschau'},
-    {id:'phoenix',name:'phoenix',short:'phoenix',category:'News',genre:'News · Current Affairs · Politics',color:'#3678a6',official:'https://www.ardmediathek.de/live/phoenix/Y3JpZDovL3dkci5kZS9CZWl0cmFnLTE3YTg4ZDdmLWI5NTAtNDcyNy05M2E0LWE3NzI3YjkxNjVkZQ',stream:null,geo:'Availability may vary abroad',brand:'custom'},
-    {id:'one',name:'ONE',short:'ONE',category:'German',genre:'Series · Entertainment · ARD',color:'#405cc1',official:'https://www.ardmediathek.de/live/one/Y3JpZDovL3dkci5kZS9CZWl0cmFnLTkxOWU4MzNlLWYxYTktNDdmYi1iNmYwLTNmMTllNjVkMDBkMQ',stream:null,geo:'ARD notes possible geoblocking outside Germany',brand:'custom'},
-    {id:'kika',name:'KiKA',short:'KiKA',category:'German',genre:'Children · Public Television',color:'#4694aa',official:'https://www.ardmediathek.de/live/kika/Y3JpZDovL2tpa2EuZGUvTGl2ZXN0cmVhbS1LaUth',stream:'https://dash4.antik.sk/live/test_kika_tizen/playlist.m3u8',preferredMaxHeight:720,sourcePage:'https://publiciptv.com/countries/de/m3u',geo:'Third-party feed · 720p source maximum; availability can change',brand:'custom'},
-    // Publicly listed broadcaster/CDN feeds with short Spain browser results in sourceAudit.
-    {id:'ndrworld',name:'NDR International',short:'NDR Welt',category:'German',genre:'Regional TV · International feed',color:'#2259ac',official:'https://www.ndr.de/fernsehen/livestream/ndr-fernsehen-weltweiter-livestream,livestreamndrweltweit-100.html',stream:'https://ndrint.akamaized.net/hls/live/2020766/ndr_int/index.m3u8',geo:'NDR confirms an international feed; individual broadcasts can still differ',brand:'custom'},
-    {id:'wdr',name:'WDR Fernsehen',short:'WDR',category:'German',genre:'Regional television · NRW',color:'#1463a5',official:'https://www.ardmediathek.de/wdr/live',stream:'https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8',geo:'Some broadcasts may be unavailable outside Germany',brand:'custom'},
-    {id:'hamburg1',name:'Hamburg 1',short:'Hamburg 1',category:'German',genre:'Regional TV · Hamburg',color:'#367bcc',official:'https://www.hamburg1.de/livestream/',stream:null,embed:'https://www.youtube-nocookie.com/embed/RUI1kYyr5Bg?autoplay=1&playsinline=1&rel=0',embedLabel:'Official Hamburg 1 YouTube live player',geo:'Official embedded player supports 1080p and showed Hamburg programming. Auto previously selected 480p; use the embedded quality menu when needed.',brand:'custom'},
-    {id:'nrwision',name:'NRWision',short:'NRWision',category:'German',genre:'Independent regional television',color:'#3684af',official:'https://www.nrwision.de/',stream:'https://fms.nrwision.de/live/livestreamHD.stream_1080p/playlist.m3u8',streams:[{url:'https://fms.nrwision.de/live/livestreamHD.stream_360p/playlist.m3u8',label:'Official 360p fallback'}],preferredMaxHeight:720,geo:'Official direct feed · up to 720p. Programme availability can change.',brand:'custom'},
-    {id:'qvc',name:'QVC Deutschland',short:'QVC',category:'German',genre:'German shopping channel',color:'#2e81d5',official:'https://www.qvc.de/',stream:'https://qvcde-live.akamaized.net/hls/live/2097104/qvc/master.m3u8',geo:'Moving video screened from Spain; current source tops out at 960×540',brand:'custom'},
-    {id:'dw',name:'Deutsche Welle',short:'DW English',category:'News',genre:'International News · English',color:'#2686c7',official:'https://corporate.dw.com/de/livestream/a-2514651',stream:'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8',geo:'Availability varies by feed',brand:'dw'},
-    {id:'dwes',name:'DW Español',short:'DW ES',category:'News',genre:'International News · Spanish',color:'#277ab2',official:'https://www.dw.com/es/',stream:'https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8',geo:'International feed with moving video screened from Spain',brand:'dw'},
-    {id:'ardalpha',name:'ARD-alpha',short:'ARD α',category:'Culture',genre:'Education · Knowledge',color:'#1649a6',official:'https://www.ardalpha.de/',stream:'https://mcdn.br.de/br/fs/ard_alpha/hls/de/master.m3u8',geo:'Broadcast rights may vary abroad',brand:'ard'},
-    {id:'brsouth',name:'BR Fernsehen Süd',short:'BR Süd',category:'German',genre:'Bavaria · News · Regional TV',color:'#376fa2',official:'https://www.br.de/fernsehen/br-fernsehen/',stream:'https://mcdn.br.de/br/fs/bfs_sued/hls/de/master.m3u8',geo:'Latest Spain picture check showed BR’s official rights slate; availability changes by programme',brand:'custom'},
-    {id:'rtlzwei',name:'RTLZWEI',short:'RTLZWEI',category:'German',genre:'Entertainment · Series',color:'#ed345c',official:'https://plus.rtl.de/rtlde-rtlzwei',stream:'https://s6.hopslan.com/rtl2q/index.m3u8',preferredMaxHeight:576,sourcePage:'https://www.2ix2.com/rtl2-live/',geo:'Third-party feed · 576p source maximum; availability can change',brand:'rtl'},
-    {id:'ntv',name:'ntv',short:'ntv',category:'News',genre:'German News · Business',color:'#e73752',official:'https://www.n-tv.de/mediathek/livestream/24-Stunden-ntv-Livestream-article9511936.html',stream:'https://s6.hopslan.com/ntvX/index.m3u8',preferredMaxHeight:576,sourcePage:'https://www.2ix2.com/n-tv-live/',geo:'Third-party feed · 576p source maximum; availability can change',brand:'ntv'},
-    {id:'vox',name:'VOX',short:'VOX',category:'German',genre:'Lifestyle · Entertainment',color:'#e75b32',official:'https://plus.rtl.de/rtlplus-root/live-tv-f_127',stream:'https://s6.hopslan.com/voxz/index.m3u8',preferredMaxHeight:576,sourcePage:'https://www.2ix2.com/vox/',geo:'Third-party feed · 576p source maximum; availability can change',brand:'vox'},
-    // BEGIN EXPANSION_TV
-    {"id":"superrtl","name":"SUPER RTL","short":"SUPER RTL","category":"German","genre":"Kids · Family · Entertainment","color":"#ed3857","official":"https://plus.rtl.de/","stream":"https://s6.hopslan.com/superX/index.m3u8","preferredMaxHeight":576,"sourcePage":"https://www.2ix2.com/super-rtl-live/","geo":"Public direct feed. Availability can change.","streams":[{"url":"https://dash4.antik.sk/live/test_super_rtl_tizen/playlist.m3u8","label":"SUPER RTL backup feed"}]},
-    {"id":"nitro","name":"NITRO","short":"NITRO","category":"German","genre":"Series · Entertainment · Sports","color":"#899a32","official":"https://plus.rtl.de/","stream":"https://dash4.antik.sk/live/test_rtl_nitro_tizen/playlist.m3u8","preferredMaxHeight":576,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Public direct feed. Availability can change."},
-    {"id":"rtlup","name":"RTLup","short":"RTLup","category":"German","genre":"Reality · Classic TV","color":"#6b4cbe","official":"https://plus.rtl.de/","stream":"https://s6.hopslan.com/rtltupz/index.m3u8","preferredMaxHeight":576,"sourcePage":"https://www.2ix2.com/rtlup/","geo":"Public direct feed. Availability can change."},
-    {"id":"voxup","name":"VOXup","short":"VOXup","category":"German","genre":"Series · Lifestyle","color":"#dd4339","official":"https://plus.rtl.de/","stream":"https://s6.hopslan.com/voxupz/index.m3u8","preferredMaxHeight":576,"sourcePage":"https://www.2ix2.com/voxup/","geo":"Public direct feed. Availability can change."},
-    {"id":"dmax","name":"DMAX","short":"DMAX","category":"German","genre":"Motors · Adventure · Documentary","color":"#b04f19","official":"https://dmax.de/","stream":"https://s6.hopslan.com/dmaxX/index.m3u8","preferredMaxHeight":576,"sourcePage":"https://www.2ix2.com/dmax/","geo":"Public direct feed. Availability can change."},
-    {"id":"tlc","name":"TLC","short":"TLC","category":"German","genre":"Lifestyle · Reality","color":"#c2153e","official":"https://tlc.de/","stream":"https://s6.hopslan.com/tlcX/index.m3u8","preferredMaxHeight":576,"sourcePage":"https://www.2ix2.com/tlc/","geo":"Public direct feed. Availability can change."},
-    {"id":"kabeleinsdoku","name":"kabel eins Doku","short":"Kabel Doku","category":"Culture","genre":"Documentary · History","color":"#a07c29","official":"https://www.kabeleinsdoku.de/","stream":"https://s6.hopslan.com/dokuX/index.m3u8","preferredMaxHeight":576,"sourcePage":"https://www.2ix2.com/kabel-1-doku/","geo":"Public direct feed. Availability can change."},
-    {"id":"prosiebenmaxx","name":"ProSieben MAXX","short":"Pro7 MAXX","category":"German","genre":"Series · Anime · Sports","color":"#3d9b40","official":"https://www.prosiebenmaxx.de/","stream":"https://s6.hopslan.com/pro7maxxX/index.m3u8","preferredMaxHeight":576,"sourcePage":"https://www.2ix2.com/prosieben-maxx-tv/","geo":"Public direct feed. Availability can change."},
-    {"id":"swrbw","name":"SWR Fernsehen BW","short":"SWR BW","category":"German","genre":"Baden-Württemberg · Regional TV","color":"#325a95","official":"https://www.swr.de/fernsehen/","stream":"https://dash4.antik.sk/live/test_swr_tizen/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Public direct feed. Availability can change."},
-    {"id":"welt","name":"WELT","short":"WELT","category":"News","genre":"German News · Current affairs","color":"#36719e","official":"https://www.welt.de/tv-programm-live-stream/","stream":"https://dash4.antik.sk/live/test_welt_tizen/playlist.m3u8","preferredMaxHeight":576,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Public direct feed. Availability can change."},
-    {"id":"disneyde","name":"Disney Channel Deutschland","short":"Disney Channel","category":"German","genre":"Family · Animation","color":"#4054c6","official":"https://www.disney.de/disney-channel","stream":"https://s6.hopslan.com/disneyX/index.m3u8","preferredMaxHeight":576,"sourcePage":"https://www.2ix2.com/disney-channel/","geo":"Public direct feed. Availability can change."},
-    {"id":"nickde","name":"Nickelodeon Deutschland","short":"Nickelodeon","category":"German","genre":"Kids · Animation · Comedy Central +1 in the evening","color":"#e76b0d","official":"https://www.nick.de/","stream":"https://ma.anixa.tv/clips/stream/nickelodeon/playlist.php","preferredMaxHeight":720,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Public direct feed. Availability can change."},
-    // END EXPANSION_TV
-    // BEGIN EXPANSION_SPORTS
-    {"id":"beinxtraes","name":"beIN SPORTS XTRA en Español","short":"beIN XTRA","category":"Sports","genre":"Spanish-language multisport · Football, basketball and more","color":"#27559f","official":"https://www.beinsportsxtra.com/es/beinxtraespanol","stream":"https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8","preferredMaxHeight":1080,"sourcePage":"https://www.beinsportsxtra.com/es/beinxtraespanol","geo":"Free linear channel. Schedules and territorial availability can change."},
-    {"id":"pgatourfast","name":"PGA TOUR","short":"PGA TOUR","category":"Sports","genre":"Golf highlights, tournament replays and originals","color":"#27559f","official":"https://www.pgatour.com/products/fast-channels","stream":"https://d11k1mnrgfposz.cloudfront.net/playlist.m3u8","preferredMaxHeight":1080,"sourcePage":"https://www.pgatour.com/products/fast-channels","geo":"Free linear channel. Schedules and territorial availability can change."},
-    {"id":"rallyfast","name":"Rally.TV FAST+","short":"Rally.TV","category":"Sports","genre":"Rally coverage, highlights and archive programmes; not the subscription feed","color":"#27559f","official":"https://www.wrc.com/en/misc/broadcast-guide","stream":"https://di4fb7mbsq3nf.cloudfront.net/playlist.m3u8","preferredMaxHeight":1080,"sourcePage":"https://www.wrc.com/en/misc/broadcast-guide","geo":"Free linear channel. Schedules and territorial availability can change."},
-    {"id":"fifapluses","name":"FIFA+ (Spain)","short":"FIFA+ ES","category":"Sports","genre":"Football replays and highlights on the Spain feed","color":"#27559f","official":"https://www.fifa.com/en/tournaments/mens/worldcup/articles/stream-best-world-cup-marathon-free-matches","stream":"https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://www.fifa.com/en/tournaments/mens/worldcup/articles/stream-best-world-cup-marathon-free-matches","geo":"Free linear channel. Schedules and territorial availability can change."},
-    // END EXPANSION_SPORTS
-    // Licensed subscription services below are official launchers, NOT embeddable feeds.
-    {id:'skyde1',name:'Sky Sport 1 HD (DE)',short:'Sky 1 HD',category:'Sports',genre:'Germany · Premier League · Tennis · Golf · Paid',color:'#157ce4',official:'https://www.sky.de/sender/sky-sport',stream:null,geo:'German subscription required; not confirmed accessible from Spain',brand:'custom'},
-    {id:'skyde2',name:'Sky Sport 2 HD (DE)',short:'Sky 2 HD',category:'Sports',genre:'Germany · Premier League · DFB-Pokal · Paid',color:'#1769c2',official:'https://www.sky.de/sender/sky-sport',stream:null,geo:'German subscription required; not confirmed accessible from Spain',brand:'custom'},
-    {id:'skydef1',name:'Sky Sport F1 HD (DE)',short:'Sky F1 HD',category:'Sports',genre:'Germany · Formula 1 · Paid',color:'#d44053',official:'https://www.wowtv.de/live-sport',stream:null,geo:'WOW/Sky Germany subscription; geographic restrictions may apply',brand:'custom'},
-    {id:'skydepl',name:'Sky Sport Premier League (DE)',short:'Sky PL',category:'Sports',genre:'Germany · English football · Paid',color:'#613bdb',official:'https://www.wowtv.de/live-sport',stream:null,geo:'German market subscription; geographic restrictions may apply',brand:'custom'},
-    {id:'skyukmain',name:'Sky Sports Main Event (UK)',short:'Sky Main',category:'Sports',genre:'UK · Multi-sport · Paid',color:'#255dba',official:'https://www.nowtv.com/membership/watch-sky-sports',stream:null,geo:'UK NOW membership, likely unavailable to subscribe or watch from Spain',brand:'custom'},
-    {id:'skyukf1',name:'Sky Sports F1 (UK)',short:'Sky UK F1',category:'Sports',genre:'UK · Formula 1 · Paid',color:'#da3b3b',official:'https://www.nowtv.com/membership/watch-sky-sports',stream:null,geo:'UK membership and region requirements; not an open HD feed',brand:'custom'},
-    {id:'skyukpl',name:'Sky Sports Premier League (UK)',short:'Sky UK PL',category:'Sports',genre:'UK · Premier League · Paid',color:'#593fd6',official:'https://www.nowtv.com/membership/watch-sky-sports/football/premier-league',stream:null,geo:'UK membership; provider states it may refuse access from other countries',brand:'custom'},
-    {id:'eurosportde',name:'Eurosport (DE)',short:'Eurosport',category:'Sports',genre:'Germany · Cycling · Tennis · Winter sports',color:'#234b9a',official:'https://www.eurosport.de/',stream:null,geo:'Live coverage is subscription-, event- and country-dependent',brand:'custom'},
-    {id:'eurosportes',name:'Eurosport (ES)',short:'Eurosport ES',category:'Sports',genre:'Spain · Tennis · Cycling · Multi-sport',color:'#175eaa',official:'https://www.eurosport.es/',stream:null,geo:'Some content requires a subscription; event rights vary',brand:'custom'},
-    // Premium broadcaster entries represent channel identities; they do not imply free HD streams.
-    {id:'skybuli',name:'Sky Sport Bundesliga HD (DE)',short:'Sky BuLi',category:'Sports',genre:'Germany · Bundesliga · 2. Bundesliga · Paid',color:'#2c64bb',official:'https://www.sky.de/sport',stream:null,geo:'German Sky/WOW subscription; streaming in Spain depends on entitlement',brand:'custom'},
-    {id:'skytop',name:'Sky Sport Top Event HD (DE)',short:'Sky Top',category:'Sports',genre:'Germany · premium multisport · Paid',color:'#2675c0',official:'https://www.sky.de/sport',stream:null,geo:'German Sky subscription required',brand:'custom'},
-    {id:'skymix',name:'Sky Sport Mix HD (DE)',short:'Sky Mix',category:'Sports',genre:'Germany · multi-sport · Paid',color:'#3256c3',official:'https://www.sky.de/sport',stream:null,geo:'German Sky subscription required',brand:'custom'},
-    {id:'skyukfootball',name:'Sky Sports Football (UK)',short:'Sky Football',category:'Sports',genre:'United Kingdom · Football · Paid',color:'#246bb0',official:'https://www.nowtv.com/membership/watch-sky-sports',stream:null,geo:'UK subscription; streaming from Spain not confirmed',brand:'custom'},
-    {id:'skyukcricket',name:'Sky Sports Cricket (UK)',short:'Sky Cricket',category:'Sports',genre:'United Kingdom · Cricket · Paid',color:'#2872b8',official:'https://www.nowtv.com/membership/watch-sky-sports',stream:null,geo:'UK subscription; region restrictions',brand:'custom'},
-    {id:'skyuktennis',name:'Sky Sports Tennis (UK)',short:'Sky Tennis',category:'Sports',genre:'United Kingdom · Tennis · Paid',color:'#4572bd',official:'https://www.nowtv.com/membership/watch-sky-sports',stream:null,geo:'UK subscription; region restrictions',brand:'custom'},
-    {id:'daznf1es',name:'DAZN F1 (Spain)',short:'DAZN F1',category:'Sports',genre:'Spain · Formula 1 live · Paid',color:'#193a67',official:'https://www.dazn.com/es-ES/home',stream:null,geo:'DAZN subscription in Spain; player access controlled by DAZN',brand:'custom'},
-    {id:'sport1free',name:'SPORT1 Free TV (DE)',short:'SPORT1',category:'Sports',genre:'Germany · Free-to-air events and sports news',color:'#ce3434',official:'https://www.sport1.de/tv-video/tv',stream:'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/sport1/live.livx/playlist.m3u8',preferredMaxHeight:540,sourcePage:'https://github.com/iptv-org/iptv/blob/master/streams/de.m3u',geo:'Third-party feed · 540p source maximum; availability can change',brand:'sport1'},
-    {id:'sport1',name:'SPORT1',short:'SPORT1',category:'Sports',genre:'Sports · News · Highlights',color:'#df3c32',official:'https://www.sport1.de/tv-video/tv',stream:'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/sport1/live.livx/playlist.m3u8',preferredMaxHeight:540,sourcePage:'https://github.com/iptv-org/iptv/blob/master/streams/de.m3u',geo:'Third-party feed · 540p source maximum; availability can change',brand:'sport1'},
+  channels:[
+    {"id":"alexberlin","name":"ALEX Berlin","short":"ALEX HD","category":"German","genre":"Berlin · Community · Music · Culture","color":"#1668ab","brand":"custom","official":"https://www.alex-berlin.de/","stream":"https://alex-stream.rosebud-media.de/bounce/alexlivetv50.smil/index.m3u8","geo":"1080p video and audio sustained the fresh December browser test; automatic quality can adapt when bandwidth falls","logo":"./assets/logos/alexberlin.png"},
+    {"id":"dokusat","name":"Dokusat","short":"Dokusat","category":"Culture","genre":"German documentary TV","color":"#3769a6","brand":"custom","official":"https://www.dokusat.de/","stream":"https://muc3.iptv-playoutcenter.de/dokusat/dokusat1/playlist.m3u8","geo":"Moving 1080p video screened from Spain; availability can still change","logo":"./assets/logos/dokusat.png"},
+    {"id":"hr","name":"hr-fernsehen","short":"hr HD","category":"German","genre":"Regional Hessen · News · Culture","color":"#1660a4","brand":"custom","official":"https://www.hr-fernsehen.de/","stream":"https://dash4.antik.sk/live/test_hr_tizen/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://1024rd.com/iptv/overseas/?country=DE","geo":"Third-party hr-fernsehen feed · 720p source maximum; availability can change","logo":"./assets/logos/hr.png"},
+    {"id":"brnorth","name":"BR Fernsehen Nord","short":"BR Nord","category":"German","genre":"Bavaria · Regional television","color":"#326ea5","brand":"custom","official":"https://www.br.de/fernsehen/br-fernsehen/","stream":"https://mcdn.br.de/br/fs/bfs_nord/hls/de/master.m3u8","geo":"Latest Spain picture check showed BR’s official rights slate; availability changes by programme","logo":"./assets/logos/br.png"},
+    {"id":"terramater","name":"Terra Mater WILD (DE)","short":"Terra WILD","category":"Culture","genre":"Nature · Wildlife · Free FAST TV","color":"#235c71","brand":"custom","official":"https://www.terramater.at/","stream":"https://53ff3982.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/playlist.m3u8","geo":"Moving video screened from Spain; FAST availability can still change","logo":"./assets/logos/terramater.png"},
+    {"id":"redbulltv","name":"Red Bull TV — Sports","short":"Red Bull TV","category":"Sports","genre":"Action sports · Motorsports · 24/7 free selection","color":"#c32244","brand":"custom","official":"https://www.redbull.tv/es_ES","stream":"https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8","streams":[{"url":"https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8","label":"Red Bull partner EU 1080p candidate"},{"url":"https://886bd3fbc782459f8de7555d32d7e9ce.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-957-WORBLATAMESFAST-WHALETVPLUS/957/whaletvplus/hls/master/playlist.m3u8","label":"Red Bull TV ES 1080p candidate"}],"geo":"Free 24/7 sports; selected events and streams vary by location. Not a Formula 1 live race feed.","logo":"./assets/logos/redbulltv.png"},
+    {"id":"morethansports","name":"More Than Sports TV","short":"MTS HD","category":"Sports","genre":"German sports · Rugby · Football · Motorsport · Free","color":"#276cba","brand":"custom","official":"https://morethansports.tv/","stream":"https://mts1.iptv-playoutcenter.de/mts/mts-web/playlist.m3u8","geo":"Moving 1080p sports video screened from Spain; rights vary by programme.","logo":"./assets/logos/morethansports.png"},
+    {"id":"teledeporte","name":"Teledeporte (RTVE)","short":"TDP","category":"Sports","genre":"Spain · Free sports · Live events","color":"#257eac","brand":"custom","official":"https://www.rtve.es/play/videos/directo/teledeporte/","stream":"https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8","geo":"Spanish free broadcaster stream; current source tops out at 720p and individual events may be rights-restricted.","logo":"./assets/logos/teledeporte.png"},
+    {"id":"df1","name":"DF1 Sport Deutschland","short":"DF1","category":"Sports","genre":"German free sports · MotoGP · Ice hockey · Football","color":"#135da5","brand":"custom","official":"https://df1.de/live/","stream":"https://d1snch6okm0se7.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ipbqrot6z185d/playlist.m3u8","preferredMaxHeight":1080,"sourcePage":"https://df1.de/wp-content/uploads/2025/05/DF1_Pressemeldung_SAMSUNG-TV-Plus.pdf","geo":"DF1 linear TV via Samsung TV Plus distribution; programme and country availability can change","logo":"./assets/logos/df1.png"},
+    {"id":"motorvision","name":"Motorvision Free TV","short":"Motorvision","category":"Sports","genre":"Automotive · Racing documentaries · Selected free events","color":"#ad384a","brand":"custom","official":"https://motorvision.tv/","stream":"https://mvg-mv.otteravision.com/mvg/mv/mv_1080p.m3u8","geo":"Programme availability and regional rights can change.","logo":"./assets/logos/motorvision.png","sourcePage":"https://motorvision.tv/"},
+    {"id":"worldfreesports","name":"World of Freesports","short":"Freesports","category":"Sports","genre":"Outdoor sports · Action sports · Free TV","color":"#3f69c4","brand":"custom","official":"https://www.worldoffreesports.com/","stream":"https://mainstreammedia-worldoffreesportsintl-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-mainstreammediafreesportsintl-rakuten/CDN/master.m3u8","geo":"Moving FAST video screened from Spain; future territory availability can change.","logo":"./assets/logos/worldfreesports.png"},
+    {"id":"fifaplusfast","name":"FIFA+ German FAST","short":"FIFA+","category":"Sports","genre":"Football · Full-match replays · Highlights · Free FAST TV","color":"#3157d8","brand":"custom","official":"https://www.plus.fifa.com/","stream":"https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8","preferredMaxHeight":720,"geo":"German-language free FAST feed screened from Spain at its 720p source maximum. It carries curated football, replays and selected live events, not every premium match.","logo":"./assets/logos/fifaplus.png"},
+    {"id":"tennischannel","name":"Tennis Channel International","short":"Tennis TV","category":"Sports","genre":"Tennis · Matches · Replays · News · Free FAST TV","color":"#238b5a","brand":"custom","official":"https://www.tennis.com/news/articles/an-update-on-the-tennis-channel-international-app","stream":"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8","geo":"Free international FAST partner feed screened at 1080p. Programme and event rights vary by territory; this is not the US subscription channel.","logo":"./assets/logos/tennischannel.png"},
+    {"id":"billiardtv","name":"Billiard TV","short":"Billiard TV","category":"Sports","genre":"Billiards · Pool · Matches · Instruction · Free FAST TV","color":"#76652b","brand":"custom","official":"https://www.watchbilliard.tv/live","stream":"https://bbb-billi-streamstak.otteravision.com/bbb/billi/billi.m3u8","geo":"Owner-published free 24/7 feed; branded billiards programming screened at 1080p with decoded audio.","logo":"./assets/logos/billiardtv.png"},
+    {"id":"flohockey","name":"FloHockey 24/7","short":"FloHockey","category":"Sports","genre":"Ice hockey · Selected games · Replays · Free FAST TV","color":"#b93840","brand":"custom","official":"https://www.flohockey.tv/live/213946-flohockey-24-7","stream":"https://amg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv/playlist.m3u8","preferredMaxHeight":1080,"sourcePage":"https://invisiblenetwork.ai/live/FloHockey.us","geo":"Public FloSports FAST feed · selected games and replays; availability can change","logo":"./assets/logos/flohockey.png"},
+    {"id":"ard","name":"Das Erste","short":"ARD 1","category":"German","genre":"Public TV · News · Entertainment","color":"#0961e6","official":"https://www.ardmediathek.de/LIVE","stream":"https://daserste-live.ard-mcdn.de/daserste/live/hls/int/master.m3u8","sourcePage":"https://www.ardmediathek.de/LIVE","geo":"Official international feed · individual programmes can be rights-blocked.","brand":"ard","logo":"./assets/logos/ard.png"},
+    {"id":"zdf","name":"ZDF","short":"ZDF","category":"German","genre":"Public TV · News · Documentary","color":"#f58218","official":"https://www.zdf.de/live-tv","stream":"https://dash4.antik.sk/live/test_zdf_avc_25p/playlist.m3u8","sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Programme availability and regional rights can change.","brand":"zdf","logo":"./assets/logos/zdf.png"},
+    {"id":"rtl","name":"RTL","short":"RTL","category":"German","genre":"Entertainment · Series","color":"#513fc6","official":"https://plus.rtl.de/rtlde-rtl","stream":"https://dash4.antik.sk/live/test_rtl_ger_tizen/playlist.m3u8","sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Programme availability and regional rights can change.","brand":"rtl","logo":"./assets/logos/rtl.png"},
+    {"id":"prosieben","name":"ProSieben","short":"ProSieben","category":"German","genre":"Entertainment · Movies","color":"#c12246","official":"https://www.joyn.de/live-tv/prosieben","stream":"https://dash4.antik.sk/live/test_pro_sieben_tizen/playlist.m3u8","preferredMaxHeight":1080,"sourcePage":"https://www.cxtvlive.com/live-tv/prosieben","geo":"User-supplied third-party feed · 1080p source maximum; availability can change","brand":"prosieben","logo":"./assets/logos/prosieben.png"},
+    {"id":"sat1","name":"SAT.1","short":"SAT.1","category":"German","genre":"Shows · Series","color":"#8846da","official":"https://www.joyn.de/live-tv/sat1","stream":"https://dash4.antik.sk/live/test_sat_eins_tizen/playlist.m3u8","sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Programme availability and regional rights can change.","brand":"sat1","logo":"./assets/logos/sat1.png"},
+    {"id":"kabeleins","name":"Kabel Eins","short":"Kabel 1","category":"German","genre":"Movies · Documentary","color":"#dc591d","official":"https://www.joyn.de/live-tv/kabel-eins","stream":"https://dash4.antik.sk/live/test_kabel_eins_tizen/playlist.m3u8","sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Programme availability and regional rights can change.","brand":"kabel","logo":"./assets/logos/kabeleins.png"},
+    {"id":"arte","name":"ARTE","short":"ARTE","category":"Culture","genre":"Documentaries · Art","color":"#fa552e","official":"https://www.arte.tv/de/live/","stream":"https://dash4.antik.sk/live/test_arte_avc_25p/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://github.com/iptv-org/iptv/issues/30170","geo":"Third-party feed · 720p source maximum; availability can change","brand":"arte","logo":"./assets/logos/arte.png"},
+    {"id":"3sat","name":"3sat","short":"3sat","category":"Culture","genre":"Culture · Documentary","color":"#e61f46","official":"https://www.zdf.de/live-tv","stream":"https://dash4.antik.sk/live/test_drei_sat_tizen/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Third-party feed · 720p source maximum; availability can change","brand":"3sat","logo":"./assets/logos/3sat.png"},
+    {"id":"zdfinfo","name":"ZDFinfo","short":"ZDFinfo","category":"News","genre":"History · Investigations","color":"#e47818","official":"https://www.zdf.de/live-tv","stream":"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfinfo/live.livx/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Third-party feed · 720p source maximum; availability can change","brand":"zdf","logo":"./assets/logos/zdfinfo.png"},
+    {"id":"zdfneo","name":"ZDFneo","short":"ZDFneo","category":"German","genre":"Series · Entertainment","color":"#e87d18","official":"https://www.zdf.de/live-tv","stream":"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfneo/live.livx/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Third-party feed · 720p source maximum; availability can change","brand":"zdf","logo":"./assets/logos/zdfneo.png"},
+    {"id":"tagesschau24","name":"tagesschau24","short":"tagesschau24","category":"News","genre":"News · Politics","color":"#135db3","official":"https://www.ardmediathek.de/tagesschau24/live/Y3JpZDovL2Rhc2Vyc3RlLmRlL3RhZ2Vzc2NoYXUvbGl2ZXN0cmVhbQ","stream":"https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8","geo":"ARD international news offer exists, with programme-specific rights restrictions","brand":"tagesschau","logo":"./assets/logos/tagesschau24.png"},
+    {"id":"kika","name":"KiKA","short":"KiKA","category":"German","genre":"Children · Public Television","color":"#4694aa","official":"https://www.ardmediathek.de/live/kika/Y3JpZDovL2tpa2EuZGUvTGl2ZXN0cmVhbS1LaUth","stream":"https://dash4.antik.sk/live/test_kika_tizen/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://publiciptv.com/countries/de/m3u","geo":"Third-party feed · 720p source maximum; availability can change","brand":"custom","logo":"./assets/logos/kika.png"},
+    {"id":"ndrworld","name":"NDR International","short":"NDR Welt","category":"German","genre":"Regional TV · International feed","color":"#2259ac","official":"https://www.ndr.de/fernsehen/livestream/ndr-fernsehen-weltweiter-livestream,livestreamndrweltweit-100.html","stream":"https://ndrint.akamaized.net/hls/live/2020766/ndr_int/index.m3u8","geo":"NDR confirms an international feed; individual broadcasts can still differ","brand":"custom","logo":"./assets/logos/ndr.png"},
+    {"id":"wdr","name":"WDR Fernsehen","short":"WDR","category":"German","genre":"Regional television · NRW","color":"#1463a5","official":"https://www.ardmediathek.de/wdr/live","stream":"https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8","geo":"Some broadcasts may be unavailable outside Germany","brand":"custom","logo":"./assets/logos/wdr.png"},
+    {"id":"nrwision","name":"NRWision","short":"NRWision","category":"German","genre":"Independent regional television","color":"#3684af","official":"https://www.nrwision.de/","stream":"https://fms.nrwision.de/live/livestreamHD.stream_1080p/playlist.m3u8","streams":[{"url":"https://fms.nrwision.de/live/livestreamHD.stream_360p/playlist.m3u8","label":"Official 360p fallback"}],"preferredMaxHeight":720,"geo":"Official direct feed · up to 720p. Programme availability can change.","brand":"custom","logo":"./assets/logos/nrwision.png"},
+    {"id":"qvc","name":"QVC Deutschland","short":"QVC","category":"German","genre":"German shopping channel","color":"#2e81d5","official":"https://www.qvc.de/","stream":"https://qvcde-live.akamaized.net/hls/live/2097104/qvc/master.m3u8","geo":"Moving video screened from Spain; current source tops out at 960×540","brand":"custom","logo":"./assets/logos/qvc.png"},
+    {"id":"dw","name":"Deutsche Welle","short":"DW English","category":"News","genre":"International News · English","color":"#2686c7","official":"https://corporate.dw.com/de/livestream/a-2514651","stream":"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8","geo":"Availability varies by feed","brand":"dw","logo":"./assets/logos/dw.png"},
+    {"id":"dwes","name":"DW Español","short":"DW ES","category":"News","genre":"International News · Spanish","color":"#277ab2","official":"https://www.dw.com/es/","stream":"https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8","geo":"International feed with moving video screened from Spain","brand":"dw","logo":"./assets/logos/dw.png"},
+    {"id":"ardalpha","name":"ARD-alpha","short":"ARD α","category":"Culture","genre":"Education · Knowledge","color":"#1649a6","official":"https://www.ardalpha.de/","stream":"https://mcdn.br.de/br/fs/ard_alpha/hls/int/master.m3u8","geo":"Official international feed · individual programmes can be rights-blocked.","brand":"ard","logo":"./assets/logos/ardalpha.png","sourcePage":"https://www.ardalpha.de/"},
+    {"id":"brsouth","name":"BR Fernsehen Süd","short":"BR Süd","category":"German","genre":"Bavaria · News · Regional TV","color":"#376fa2","official":"https://www.br.de/fernsehen/br-fernsehen/","stream":"https://mcdn.br.de/br/fs/bfs_sued/hls/de/master.m3u8","geo":"Latest Spain picture check showed BR’s official rights slate; availability changes by programme","brand":"custom","logo":"./assets/logos/br.png"},
+    {"id":"rtlzwei","name":"RTLZWEI","short":"RTLZWEI","category":"German","genre":"Entertainment · Series","color":"#ed345c","official":"https://plus.rtl.de/rtlde-rtlzwei","stream":"https://dash4.antik.sk/live/test_rtl_zwei_tizen/playlist.m3u8","sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Programme availability and regional rights can change.","brand":"rtl","logo":"./assets/logos/rtlzwei.png"},
+    {"id":"ntv","name":"ntv","short":"ntv","category":"News","genre":"German News · Business","color":"#e73752","official":"https://www.n-tv.de/mediathek/livestream/24-Stunden-ntv-Livestream-article9511936.html","stream":"https://dash4.antik.sk/live/test_ntv_tizen/playlist.m3u8","sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Programme availability and regional rights can change.","brand":"ntv","logo":"./assets/logos/ntv.png"},
+    {"id":"vox","name":"VOX","short":"VOX","category":"German","genre":"Lifestyle · Entertainment","color":"#e75b32","official":"https://plus.rtl.de/rtlplus-root/live-tv-f_127","stream":"https://dash4.antik.sk/live/test_vox_tizen/playlist.m3u8","sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Programme availability and regional rights can change.","brand":"vox","logo":"./assets/logos/vox.png"},
+    {"id":"superrtl","name":"SUPER RTL","short":"SUPER RTL","category":"German","genre":"Kids · Family · Entertainment","color":"#ed3857","official":"https://plus.rtl.de/","stream":"https://dash4.antik.sk/live/test_super_rtl_tizen/playlist.m3u8","sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Programme availability and regional rights can change.","logo":"./assets/logos/superrtl.png"},
+    {"id":"nitro","name":"NITRO","short":"NITRO","category":"German","genre":"Series · Entertainment · Sports","color":"#899a32","official":"https://plus.rtl.de/","stream":"https://dash4.antik.sk/live/test_rtl_nitro_tizen/playlist.m3u8","preferredMaxHeight":576,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Public direct feed. Availability can change.","logo":"./assets/logos/nitro.png"},
+    {"id":"swrbw","name":"SWR Fernsehen BW","short":"SWR BW","category":"German","genre":"Baden-Württemberg · Regional TV","color":"#325a95","official":"https://www.swr.de/fernsehen/","stream":"https://dash4.antik.sk/live/test_swr_tizen/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Public direct feed. Availability can change.","logo":"./assets/logos/swrbw.png"},
+    {"id":"welt","name":"WELT","short":"WELT","category":"News","genre":"German News · Current affairs","color":"#36719e","official":"https://www.welt.de/tv-programm-live-stream/","stream":"https://dash4.antik.sk/live/test_welt_tizen/playlist.m3u8","preferredMaxHeight":576,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Public direct feed. Availability can change.","logo":"./assets/logos/welt.png"},
+    {"id":"nickde","name":"Nickelodeon Deutschland","short":"Nickelodeon","category":"German","genre":"Kids · Animation · Comedy Central +1 in the evening","color":"#e76b0d","official":"https://www.nick.de/","stream":"https://ma.anixa.tv/clips/stream/nickelodeon/playlist.php","preferredMaxHeight":720,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Public direct feed. Availability can change.","logo":"./assets/logos/nickde.png"},
+    {"id":"beinxtraes","name":"beIN SPORTS XTRA en Español","short":"beIN XTRA","category":"Sports","genre":"Spanish-language multisport · Football, basketball and more","color":"#27559f","official":"https://www.beinsportsxtra.com/es/beinxtraespanol","stream":"https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8","preferredMaxHeight":1080,"sourcePage":"https://www.beinsportsxtra.com/es/beinxtraespanol","geo":"Free linear channel. Schedules and territorial availability can change.","logo":"./assets/logos/beinxtraes.png"},
+    {"id":"pgatourfast","name":"PGA TOUR","short":"PGA TOUR","category":"Sports","genre":"Golf highlights, tournament replays and originals","color":"#27559f","official":"https://www.pgatour.com/products/fast-channels","stream":"https://d11k1mnrgfposz.cloudfront.net/playlist.m3u8","preferredMaxHeight":1080,"sourcePage":"https://www.pgatour.com/products/fast-channels","geo":"Free linear channel. Schedules and territorial availability can change.","logo":"./assets/logos/pgatourfast.png"},
+    {"id":"rallyfast","name":"Rally.TV FAST+","short":"Rally.TV","category":"Sports","genre":"Rally coverage, highlights and archive programmes; not the subscription feed","color":"#27559f","official":"https://www.wrc.com/en/misc/broadcast-guide","stream":"https://di4fb7mbsq3nf.cloudfront.net/playlist.m3u8","preferredMaxHeight":1080,"sourcePage":"https://www.wrc.com/en/misc/broadcast-guide","geo":"Free linear channel. Schedules and territorial availability can change.","logo":"./assets/logos/rallyfast.png"},
+    {"id":"fifapluses","name":"FIFA+ (Spain)","short":"FIFA+ ES","category":"Sports","genre":"Football replays and highlights on the Spain feed","color":"#27559f","official":"https://www.fifa.com/en/tournaments/mens/worldcup/articles/stream-best-world-cup-marathon-free-matches","stream":"https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8","preferredMaxHeight":720,"sourcePage":"https://www.fifa.com/en/tournaments/mens/worldcup/articles/stream-best-world-cup-marathon-free-matches","geo":"Free linear channel. Schedules and territorial availability can change.","logo":"./assets/logos/fifapluses.png"},
+    {"id":"sport1","name":"SPORT1","short":"SPORT1","category":"Sports","genre":"Sports · News · Highlights","color":"#df3c32","official":"https://www.sport1.de/tv-video/tv","stream":"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/sport1/live.livx/playlist.m3u8","preferredMaxHeight":540,"sourcePage":"https://github.com/iptv-org/iptv/blob/master/streams/de.m3u","geo":"Third-party feed · 540p source maximum; availability can change","brand":"sport1","logo":"./assets/logos/sport1.png"},
+    {"id":"cricketgold","name":"Cricket Gold","short":"Cricket Gold","category":"Sports","genre":"English · Classic Tests, ODIs and T20s","color":"#2a6090","official":"https://www.cricket.com.au/cricket-gold","stream":"https://d382r3rgbxdixq.cloudfront.net/scheduler/scheduleMaster/418.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/cricketgold.png"},
+    {"id":"rugbyfast","name":"RugbyPass TV FAST","short":"RugbyPass TV FAST","category":"Sports","genre":"English · Rugby games and classic matches","color":"#2a6090","official":"https://rugbypass.tv/home","stream":"https://97bf7b92.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9SdWdieVBhc3NUVl9ITFM/playlist.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/rugbyfast.png"},
+    {"id":"afterfoot","name":"After Foot TV","short":"After Foot TV","category":"Sports","genre":"French · Football discussion and analysis, not a match feed","color":"#2a6090","official":"https://rmcsport.bfmtv.com/football/","stream":"https://d278gam2ft6q08.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-0ic4hqa502el6/AfterfootTV_FR.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/afterfoot.png"},
+    {"id":"sportitalia","name":"Sportitalia","short":"Sportitalia","category":"Sports","genre":"Italian · Selected live sport, football and analysis","color":"#2a6090","official":"https://www.sportitalia.com/","stream":"https://distribution.sportitalialive.it/sportitalia/sihd_abr2/playlist.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/sportitalia.png"},
+    {"id":"solocalcio","name":"Sportitalia SoloCalcio","short":"Sportitalia SoloCal","category":"Sports","genre":"Italian · Football coverage and selected matches","color":"#2a6090","official":"https://www.sportitalia.com/","stream":"https://distribution.sportitalialive.it/sportitalia/sisolocalcio_abr/playlist.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/solocalcio.png"},
+    {"id":"nhlfast","name":"NHL FAST","short":"NHL FAST","category":"Sports","genre":"English · Classic games and NHL highlights","color":"#2a6090","official":"https://www.nhl.com/news/nhl-fast-channel-on-roku-338231668","stream":"https://nhl-firetv.amagi.tv/playlist1080p.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/nhlfast.png"},
+    {"id":"golfkingdom","name":"30A Golf Kingdom","short":"30A Golf Kingdom","category":"Sports","genre":"English · Golf features and instruction","color":"#2a6090","official":"https://30a-tv.com/","stream":"https://30a-tv.com/feeds/vidaa/golf.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/golfkingdom.png"},
+    {"id":"gloryfast","name":"GLORY Kickboxing","short":"GLORY Kickboxing","category":"Sports","genre":"English · Kickboxing bouts, archive and highlights","color":"#2a6090","official":"https://glorykickboxing.com/news/glory-kickboxing-teams-up-with-sportstribal","stream":"https://6f972d29.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0dsb3J5S2lja2JveGluZ19ITFM/playlist.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/gloryfast.png"},
+    {"id":"pflfast","name":"PFL MMA","short":"PFL MMA","category":"Sports","genre":"English · MMA fight library and originals","color":"#2a6090","official":"https://pflmma.com/news/professional-fighters-league-launches-247-fast-channel","stream":"https://a883593c.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X1BGTE1NQV9ITFM/playlist.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/pflfast.png"},
+    {"id":"fitefast","name":"TrillerTV 24/7","short":"TrillerTV 24/7","category":"Sports","genre":"English · Combat sports, replays and selected events","color":"#2a6090","official":"https://www.trillertv.com/","stream":"https://d3d85c7qkywguj.cloudfront.net/scheduler/scheduleMaster/263.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/fitefast.png"},
+    {"id":"fifawomen","name":"FIFA+ Women","short":"FIFA+ Women","category":"Sports","genre":"English · Women’s international football matches and replays","color":"#2a6090","official":"https://www.plus.fifa.com/","stream":"https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/fifawomen.png"},
+    {"id":"tennisplus2","name":"Tennis Channel 2","short":"Tennis Channel 2","category":"Sports","genre":"Tennis matches and magazine programmes","color":"#2a6090","official":"https://www.tennischannel.com/","stream":"https://mumbai-edge.smartplaytv.in/Tennis2/index.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/tennisplus2.png"},
+    {"id":"accdn","name":"ACC Digital Network","short":"ACC Digital Network","category":"Sports","genre":"English · College basketball and football replays, highlights and analysis","color":"#2a6090","official":"https://theacc.com/","stream":"https://raycom-accdn-firetv.amagi.tv/playlist.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/accdn.png"},
+    {"id":"golfcz","name":"Golf Channel Czechia","short":"Golf Channel Czechi","category":"Sports","genre":"Czech · Tournament coverage, replays and golf features","color":"#2a6090","official":"https://www.golfchannel.cz/","stream":"https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8","geo":"Public HTTPS sports feed · programme rights may vary","brand":"custom","logo":"./assets/logos/golfcz.png"}
   ],
-  sports: [
-    // BEGIN EXPANSION_CARDS
-    {"id":"beinxtraes-tv","name":"beIN SPORTS XTRA en Español","channelId":"beinxtraes","category":"Other Sports","tags":["Football","Basketball"],"icon":"⚽","description":"Spanish-language multisport · Football, basketball and more","provider":"beIN SPORTS","url":"https://www.beinsportsxtra.com/es/beinxtraespanol","access":"Free in-app channel; programme availability can change","accessTier":"Play in app","quality":"1080p checked","region":"Territorial availability can change","image":"football.webp"},
-    {"id":"pgatourfast-tv","name":"PGA TOUR","channelId":"pgatourfast","category":"Golf","icon":"⛳","description":"Golf highlights, tournament replays and originals","provider":"PGA TOUR FAST","url":"https://www.pgatour.com/products/fast-channels","access":"Free in-app channel; programme availability can change","accessTier":"Play in app","quality":"1080p checked","region":"Territorial availability can change","image":"golf.webp"},
-    {"id":"rallyfast-tv","name":"Rally.TV FAST+","channelId":"rallyfast","category":"Motorsport","icon":"🏁","description":"Rally coverage, highlights and archive programmes; not the subscription feed","provider":"Rally.TV FAST+","url":"https://www.wrc.com/en/misc/broadcast-guide","access":"Free in-app channel; programme availability can change","accessTier":"Play in app","quality":"1080p checked","region":"Territorial availability can change","image":"motogp.webp"},
-    {"id":"fifapluses-tv","name":"FIFA+ (Spain)","channelId":"fifapluses","category":"Football","icon":"⚽","description":"Football replays and highlights on the Spain feed","provider":"FIFA+ / Rakuten TV","url":"https://www.fifa.com/en/tournaments/mens/worldcup/articles/stream-best-world-cup-marathon-free-matches","access":"Free in-app channel; programme availability can change","accessTier":"Play in app","quality":"720p checked","region":"Territorial availability can change","image":"fifa-football.webp"},
-    // END EXPANSION_CARDS
-    {id:'mts-tv',name:'More Than Sports TV',category:'Football',icon:'⚽',description:'Direct German sports television · rugby, football, fighting and motorsport',image:'football.webp',provider:'More Than Sports TV',url:'https://morethansports.tv/',access:'Free in-app HLS · programme rights vary',accessTier:'Play in app',quality:'1080p verified',region:'German / rights dependent',channelId:'morethansports'},
-    {id:'teledeporte-tv',name:'Teledeporte',category:'Other Sports',icon:'🏟️',description:'Spanish free sports television · event-specific coverage',image:'tennis.webp',provider:'RTVE Spain',url:'https://www.rtve.es/play/videos/directo/teledeporte/',access:'Free in-app HLS · event rights vary',accessTier:'Play in app',quality:'720p source maximum',region:'Spain',channelId:'teledeporte'},
-    {id:'motorvision-tv',name:'Motorvision Free TV',category:'Motorsport',icon:'🏎️',description:'Free FAST channel · motoring, racing history and selected events',image:'formula-hero.webp',provider:'Motorvision',url:'https://motorvision.tv/',access:'Free in-app HLS · not premium Formula 1',accessTier:'Play in app',quality:'1080p verified',region:'International / rights dependent',channelId:'motorvision'},
-    {id:'freesports-tv',name:'World of Freesports',category:'Other Sports',icon:'🏂',description:'Outdoor, adventure and action sports on free FAST television',image:'motogp.webp',provider:'World of Freesports',url:'https://www.worldoffreesports.com/',access:'Free in-app HLS · schedule varies',accessTier:'Play in app',quality:'1080p verified',region:'International / rights dependent',channelId:'worldfreesports'},
-    {id:'redbulltv',channelId:'redbulltv',name:'Red Bull TV',category:'Motorsport',icon:'🚵',description:'Action sports, selected live events, replays and highlights',image:'motogp.webp',provider:'Red Bull TV',url:'https://www.redbull.tv/events',access:'Free in-app channel · event rights vary',accessTier:'Play in app',quality:'1080p verified',region:'International'},
-    {id:'fifaplus-fast-tv',channelId:'fifaplusfast',name:'FIFA+ German FAST',category:'Football',icon:'⚽',description:'Football archive, full-match replays, highlights and selected live events',image:'football.webp',provider:'FIFA+ FAST partner feed',url:'https://www.plus.fifa.com/',access:'Free in-app HLS · schedule and event rights vary',accessTier:'Play in app',quality:'720p source maximum',region:'Germany / available in Spain test'},
-    {id:'tennis-channel-fast-tv',channelId:'tennischannel',name:'Tennis Channel International',category:'Tennis',icon:'🎾',description:'Tennis matches, replays, news and continuous FAST programming',image:'tennis.webp',provider:'Tennis Channel FAST partner feed',url:'https://www.tennischannel.com/',access:'Free in-app HLS · event rights vary',accessTier:'Play in app',quality:'1080p verified',region:'International / rights dependent'},
-    {id:'billiard-tv',channelId:'billiardtv',name:'Billiard TV',category:'Billiards',icon:'🎱',description:'Free 24/7 pool matches, billiards instruction and replay programming',provider:'Billiard TV / Triple B Media',url:'https://www.watchbilliard.tv/live',access:'Owner-published in-app HLS',accessTier:'Play in app',quality:'1080p verified',region:'International / rights dependent'},
-    {id:'flohockey-tv',channelId:'flohockey',name:'FloHockey 24/7',category:'Ice Hockey',icon:'🏒',description:'Selected live and delayed hockey games, replays and original shows',provider:'FloSports FAST',url:'https://www.flohockey.tv/live/213946-flohockey-24-7',access:'Public FAST feed in the normal app player',accessTier:'Play in app',quality:'1080p verified',region:'Worldwide / selected games'},
-    {id:'df1-tv',name:'DF1 Germany',category:'Motorsport',icon:'🏍️',description:'German sports · selected MotoGP, ice hockey and football',image:'motogp.webp',provider:'DF1 / Samsung TV Plus',url:'https://df1.de/live/',access:'DF1 linear channel; programme and country availability can change',accessTier:'Play in app',quality:'1080p source maximum',channelId:'df1',region:'Availability varies'},
-    {id:'f1',name:'Formula 1',category:'Motorsport',icon:'🏁',description:'Grand Prix · Practice · Qualifying · Sprint',image:'formula1.webp',provider:'DAZN Spain',url:'https://www.dazn.com/es-ES/home',access:'Paid complete coverage in Spain; no licensed PWA embed',accessTier:'Subscription',region:'Spain'},
-    {id:'bundesliga',name:'Bundesliga',category:'Football',icon:'⚽',description:'German top-flight football',image:'bundesliga.webp',provider:'DAZN / authorised broadcasters',url:'https://www.dazn.com/es-ES/home',access:'Rights and subscription depend on country',accessTier:'Subscription',region:'Spain / Germany'},
-    {id:'champions',name:'Champions League',category:'Football',icon:'⭐',description:'UEFA European club football',image:'champions.webp',provider:'Movistar Plus+',url:'https://www.movistarplus.es/futbol/champions-league',access:'Paid Spain coverage; no licensed PWA embed',accessTier:'Subscription',region:'Spain'},
-    {id:'premier',name:'Premier League',category:'Football',icon:'⚽',description:'English top-flight football',image:'football.webp',provider:'DAZN Spain',url:'https://www.dazn.com/es-ES/home',access:'Subscription required; no licensed PWA embed',accessTier:'Subscription',region:'Spain'},
-    {id:'tennis',name:'Tennis',category:'Tennis',icon:'🎾',description:'Tour events · Grand Slams · Highlights',image:'tennis.webp',provider:'Eurosport / authorised broadcasters',url:'https://www.eurosport.es/tenis/',access:'Event, subscription and territory dependent',accessTier:'Subscription',region:'Spain'},
-    {id:'motogp',name:'MotoGP',category:'Motorsport',icon:'🏍️',description:'Grand Prix · Qualifying · Practice',image:'motogp.webp',provider:'DAZN Spain',url:'https://www.dazn.com/es-ES/home',access:'Paid coverage in Spain; no licensed PWA embed',accessTier:'Subscription',region:'Spain'},
-    {id:'sportschau',name:'ARD Sportschau',category:'Football',icon:'⚽',description:'Selected ARD sports streams, Bundesliga highlights and coverage',image:'football.webp',provider:'ARD Mediathek',url:'https://www.sportschau.de/streams/',access:'Free official events; geographic rights vary',accessTier:'Free official',region:'Germany / rights dependent'},
-    {id:'zdfsport',name:'ZDF Sport',category:'Other Sports',icon:'🏟️',description:'Selected free events, studio programmes and highlights',image:'tennis.webp',provider:'ZDF',url:'https://www.zdf.de/sport',access:'Free official events; 24/7 ZDF channels are blocked in Spain',accessTier:'Free official',region:'Germany / rights dependent'},
-    {id:'skyde',name:'Sky Sport Germany',category:'Other Sports',icon:'📺',description:'F1, football, tennis, golf, NBA, NHL and other premium channels',image:'formula-hero.webp',provider:'Sky / WOW Germany',url:'https://www.wowtv.de/live-sport',access:'Paid German provider; no licensed PWA embed',accessTier:'Subscription',region:'Germany'},
-    {id:'skyuk',name:'Sky Sports UK',category:'Other Sports',icon:'📺',description:'Main Event, F1, football, tennis, golf and cricket',image:'football.webp',provider:'Sky Sports / NOW UK',url:'https://www.nowtv.com/membership/watch-sky-sports',access:'Paid UK provider; territory restrictions apply',accessTier:'Subscription',region:'United Kingdom'},
-    {id:'eurosport',name:'Eurosport',category:'Tennis',icon:'🚴',description:'Tennis, cycling, snooker and winter sports',image:'tennis.webp',provider:'Eurosport Spain',url:'https://www.eurosport.es/',access:'Subscription and event rights vary',accessTier:'Subscription',region:'Spain'},
-    {id:'fifaplus',name:'FIFA+ on DAZN',category:'Football',icon:'⚽',description:'Selected international football, replays and highlights',image:'football.webp',provider:'FIFA+ on DAZN',url:'https://www.dazn.com/fifaplus',access:'Free account selection; fixtures and territory vary',accessTier:'Free official',region:'Global / rights dependent'},
-    {id:'uefatv',name:'UEFA.tv',category:'Football',icon:'⚽',description:'Selected women, youth and futsal matches plus highlights',image:'champions.webp',provider:'UEFA.tv',url:'https://www.uefa.tv/',access:'Free account selection; competition rights vary',accessTier:'Free official',region:'Europe / rights dependent'},
-    {id:'servus',name:'ServusTV On',category:'Motorsport',icon:'🏁',description:'Selected Formula 1, MotoGP, football and motorsport events',image:'formula-hero.webp',provider:'ServusTV On',url:'https://www.servustv.com/de/content/seite/sport-livestreams-bei-servustv-on',access:'Free official events mainly licensed for Austria',accessTier:'Free official',region:'Austria / rights dependent'},
-    {id:'rtlf1',name:'RTL Formula 1',category:'Motorsport',icon:'🏁',description:'Selected 2026 Formula 1 races and qualifying on German free TV',image:'formula1.webp',provider:'RTL Germany',url:'https://www.rtl.de/sport/formel-1/diese-formel-1-rennen-zeigt-rtl-im-free-tv-id30995197.html',access:'Free-TV selection in Germany; no Spain-licensed stream',accessTier:'Free official',region:'Germany'},
-    {id:'skybundesliga',name:'Sky Sport Bundesliga',category:'Football',icon:'⚽',description:'Bundesliga Friday and Saturday plus 2. Bundesliga',image:'bundesliga.webp',provider:'Sky / WOW Germany',url:'https://www.wowtv.de/live-sport',access:'Subscription; proprietary provider player',accessTier:'Subscription',region:'Germany'},
-    {id:'skyf1',name:'Sky Sport F1 Germany',category:'Motorsport',icon:'🏁',description:'Formula 1 practices, qualifying, sprints and races',image:'formula1.webp',provider:'Sky / WOW Germany',url:'https://www.wowtv.de/live-sport',access:'Subscription; no third-party browser feed supplied',accessTier:'Subscription',region:'Germany'},
-    {id:'skypremier',name:'Sky Sports Premier League',category:'Football',icon:'⚽',description:'Selected UK Premier League matches and coverage',image:'football.webp',provider:'Sky Sports / NOW UK',url:'https://www.nowtv.com/membership/watch-sky-sports',access:'UK subscription and territorial restrictions',accessTier:'Subscription',region:'United Kingdom'},
-    {id:'sport1',name:'SPORT1 Free TV',category:'Other Sports',icon:'🏟️',description:'Selected free-to-air events, sports news and highlights',image:'formula-hero.webp',provider:'SPORT1',url:'https://www.sport1.de/tv-video/tv',access:'Third-party feed for the free-to-air SPORT1 channel; availability can change',accessTier:'Play in app',quality:'540p verified',channelId:'sport1free',region:'Availability varies'},
-    {id:'iihftv',name:'IIHF TV',category:'Ice Hockey',icon:'🏒',description:'International ice-hockey tournaments live and on demand',provider:'International Ice Hockey Federation',url:'https://iihf.tv/',access:'Official subscription service; event blackouts can apply',accessTier:'Subscription',region:'Spain / rights dependent'},
-    {id:'nhltv',name:'NHL.TV on DAZN',category:'Ice Hockey',icon:'🏒',description:'NHL live games and on-demand coverage',provider:'NHL.TV / DAZN',url:'https://www.dazn.com/es-ES/help',access:'Official paid service; provider login and DRM required',accessTier:'Subscription',region:'Spain'},
-    {id:'courtside1891',name:'BasketballTV (formerly Courtside 1891)',category:'Basketball',icon:'🏀',description:'FIBA national-team and club basketball live and on demand',provider:'BasketballTV / FIBA / DAZN',url:'https://www.dazn.com/en-US/help/articles/16720013918493-basketballtv-on-dazn',access:'Standalone subscription on DAZN; blackouts can apply',accessTier:'Subscription',region:'Spain / rights dependent'},
-    {id:'nba-league-pass',name:'NBA League Pass',category:'Basketball',icon:'🏀',description:'NBA live games, replays and alternate broadcasts',provider:'NBA',url:'https://www.nba.com/watch/league-pass-stream',access:'Official subscription; provider login and restrictions apply',accessTier:'Subscription',region:'Spain'},
-    {id:'movistar-golf',name:'Golf on Movistar Plus+',category:'Golf',icon:'⛳',description:'PGA Tour, majors, DP World Tour, LPGA, LIV and more',provider:'Movistar Plus+',url:'https://www.movistarplus.es/deportes/golf',access:'Official paid Spain coverage; no licensed PWA embed',accessTier:'Subscription',region:'Spain'},
-    {id:'sky-golf',name:'Sky Sport Golf Germany',category:'Golf',icon:'⛳',description:'Majors, LIV Golf, Asian Tour, LPGA and selected tournaments',provider:'Sky / WOW Germany',url:'https://www.sky.de/sport/golf',access:'Official German subscription; no licensed PWA embed',accessTier:'Subscription',region:'Germany'},
-    {id:'icctv',name:'ICC.tv Cricket',category:'Cricket',icon:'🏏',description:'Selected international cricket tournaments, series and matches',provider:'International Cricket Council',url:'https://www.icc-cricket.com/icc-tv',access:'Free official account selection; live availability varies by region',accessTier:'Free official',region:'Spain / rights dependent'},
-    {id:'rugbypass',name:'RugbyPass TV',category:'Rugby',icon:'🏉',description:'Selected international rugby competitions live and on demand',provider:'World Rugby',url:'https://rugbypass.tv/home',access:'Free official selection; event-specific geo restrictions apply',accessTier:'Free official',region:'Spain / rights dependent'},
-    {id:'ehftv',name:'EHFTV Handball',category:'Handball',icon:'🤾',description:'EHF club, national-team, youth and beach handball',provider:'European Handball Federation',url:'https://ehftv.com/',access:'Official service; subscription and match-specific geo restrictions apply',accessTier:'Official service',region:'Spain / rights dependent'},
-    {id:'nfl-game-pass',name:'NFL Game Pass',category:'American Football',icon:'🏈',description:'NFL live games, RedZone, replays and documentaries',provider:'NFL / DAZN',url:'https://www.dazn.com/es-ES/help/articles/16310468908957-dazn-y-nfl-game-pass-la-experiencia-definitiva-de-futbol-americano',access:'Official standalone subscription; provider login and DRM required',accessTier:'Subscription',region:'Spain'},
-    {id:'world-athletics',name:'World Athletics+',category:'Athletics',icon:'🏃',description:'Selected World Athletics events and championship streams',provider:'World Athletics',url:'https://worldathletics.org/watch/live',access:'Free official selection; event-specific geo restrictions apply',accessTier:'Free official',region:'Spain / rights dependent'},
-    {id:'olympic-channel',name:'Olympic Channel',category:'Other Sports',icon:'🏅',description:'Olympic sports events, replays, highlights and original programmes',provider:'International Olympic Committee',url:'https://olympics.com/en/olympic-channel',access:'Free official selection; live schedule and rights vary',accessTier:'Free official',region:'Global / rights dependent'},
-    {id:'laligaplus',name:'LALIGA+ Multi-sport',category:'Other Sports',icon:'➕',description:'Spanish basketball, handball, futsal, volleyball and other competitions',provider:'LALIGA+',url:'https://www.laligaplus.laliga.com/',access:'Official service with free and paid content; account may be required',accessTier:'Official service',region:'Spain'}
+  sports:[
+    {"id":"beinxtraes-tv","name":"beIN SPORTS XTRA en Español","channelId":"beinxtraes","category":"Other Sports","tags":["Football","Basketball"],"icon":"⚽","description":"Spanish-language multisport · Football, basketball and more","provider":"beIN SPORTS","url":"https://www.beinsportsxtra.com/es/beinxtraespanol","access":"Free in-app channel; programme availability can change","accessTier":"Play in app","quality":"1080p checked","region":"Territorial availability can change","image":"football.webp","coverage":"Spanish · Selected live events and replays"},
+    {"id":"pgatourfast-tv","name":"PGA TOUR","channelId":"pgatourfast","category":"Golf","icon":"⛳","description":"Golf highlights, tournament replays and originals","provider":"PGA TOUR FAST","url":"https://www.pgatour.com/products/fast-channels","access":"Free in-app channel; programme availability can change","accessTier":"Play in app","quality":"1080p checked","region":"Territorial availability can change","image":"golf.webp","coverage":"English · Tournament replays and features","tags":[]},
+    {"id":"rallyfast-tv","name":"Rally.TV FAST+","channelId":"rallyfast","category":"Motorsport","icon":"🏁","description":"Rally coverage, highlights and archive programmes; not the subscription feed","provider":"Rally.TV FAST+","url":"https://www.wrc.com/en/misc/broadcast-guide","access":"Free in-app channel; programme availability can change","accessTier":"Play in app","quality":"1080p checked","region":"Territorial availability can change","image":"motogp.webp","coverage":"Rally stages, replays and highlights","tags":[]},
+    {"id":"fifapluses-tv","name":"FIFA+ (Spain)","channelId":"fifapluses","category":"Football","icon":"⚽","description":"Football replays and highlights on the Spain feed","provider":"FIFA+ / Rakuten TV","url":"https://www.fifa.com/en/tournaments/mens/worldcup/articles/stream-best-world-cup-marathon-free-matches","access":"Free in-app channel; programme availability can change","accessTier":"Play in app","quality":"720p checked","region":"Territorial availability can change","image":"fifa-football.webp","coverage":"Spanish · Football replays and highlights","tags":[]},
+    {"id":"mts-tv","name":"More Than Sports TV","category":"Football","icon":"⚽","description":"Direct German sports television · rugby, football, fighting and motorsport","image":"football.webp","provider":"More Than Sports TV","url":"https://morethansports.tv/","access":"Free in-app HLS · programme rights vary","accessTier":"Play in app","quality":"1080p verified","region":"German / rights dependent","channelId":"morethansports","coverage":"Selected live sport and replays","tags":["Rugby","Combat Sports","Motorsport"]},
+    {"id":"teledeporte-tv","name":"Teledeporte","category":"Other Sports","icon":"🏟️","description":"Spanish free sports television · event-specific coverage","image":"tennis.webp","provider":"RTVE Spain","url":"https://www.rtve.es/play/videos/directo/teledeporte/","access":"Free in-app HLS · event rights vary","accessTier":"Play in app","quality":"720p source maximum","region":"Spain","channelId":"teledeporte","coverage":"Spanish · Selected live events and replays","tags":["Handball","Athletics"]},
+    {"id":"motorvision-tv","name":"Motorvision Free TV","category":"Motorsport","icon":"🏎️","description":"Free FAST channel · motoring, racing history and selected events","image":"formula-hero.webp","provider":"Motorvision","url":"https://motorvision.tv/","access":"Free in-app HLS · not premium Formula 1","accessTier":"Play in app","quality":"1080p verified","region":"International / rights dependent","channelId":"motorvision","coverage":"Motor racing, replays and motoring features","tags":[]},
+    {"id":"freesports-tv","name":"World of Freesports","category":"Other Sports","icon":"🏂","description":"Outdoor, adventure and action sports on free FAST television","image":"motogp.webp","provider":"World of Freesports","url":"https://www.worldoffreesports.com/","access":"Free in-app HLS · schedule varies","accessTier":"Play in app","quality":"1080p verified","region":"International / rights dependent","channelId":"worldfreesports","coverage":"Outdoor sport, features and replays","tags":[]},
+    {"id":"redbulltv","channelId":"redbulltv","name":"Red Bull TV","category":"Motorsport","icon":"🚵","description":"Action sports, selected live events, replays and highlights","image":"motogp.webp","provider":"Red Bull TV","url":"https://www.redbull.tv/events","access":"Free in-app channel · event rights vary","accessTier":"Play in app","quality":"1080p verified","region":"International","coverage":"Action sports, selected live events and replays","tags":[]},
+    {"id":"fifaplus-fast-tv","channelId":"fifaplusfast","name":"FIFA+ German FAST","category":"Football","icon":"⚽","description":"Football archive, full-match replays, highlights and selected live events","image":"football.webp","provider":"FIFA+ FAST partner feed","url":"https://www.plus.fifa.com/","access":"Free in-app HLS · schedule and event rights vary","accessTier":"Play in app","quality":"720p source maximum","region":"Germany / available in Spain test","coverage":"German · Football replays and highlights","tags":[]},
+    {"id":"tennis-channel-fast-tv","channelId":"tennischannel","name":"Tennis Channel International","category":"Tennis","icon":"🎾","description":"Tennis matches, replays, news and continuous FAST programming","image":"tennis.webp","provider":"Tennis Channel FAST partner feed","url":"https://www.tennischannel.com/","access":"Free in-app HLS · event rights vary","accessTier":"Play in app","quality":"1080p verified","region":"International / rights dependent","coverage":"Tennis coverage, replays and features","tags":[]},
+    {"id":"billiard-tv","channelId":"billiardtv","name":"Billiard TV","category":"Billiards","icon":"🎱","description":"Free 24/7 pool matches, billiards instruction and replay programming","provider":"Billiard TV / Triple B Media","url":"https://www.watchbilliard.tv/live","access":"Owner-published in-app HLS","accessTier":"Play in app","quality":"1080p verified","region":"International / rights dependent","coverage":"Pool matches and instruction","tags":[]},
+    {"id":"flohockey-tv","channelId":"flohockey","name":"FloHockey 24/7","category":"Ice Hockey","icon":"🏒","description":"Selected live and delayed hockey games, replays and original shows","provider":"FloSports FAST","url":"https://www.flohockey.tv/live/213946-flohockey-24-7","access":"Public FAST feed in the normal app player","accessTier":"Play in app","quality":"1080p verified","region":"Worldwide / selected games","coverage":"English · Selected hockey games and replays","tags":[]},
+    {"id":"df1-tv","name":"DF1 Germany","category":"Motorsport","icon":"🏍️","description":"German sports · selected MotoGP, ice hockey and football","image":"motogp.webp","provider":"DF1 / Samsung TV Plus","url":"https://df1.de/live/","access":"DF1 linear channel; programme and country availability can change","accessTier":"Play in app","quality":"1080p source maximum","channelId":"df1","region":"Availability varies","coverage":"German · Selected live sport and replays","tags":[]},
+    {"id":"sport1","name":"SPORT1 Free TV","category":"Other Sports","icon":"🏟️","description":"Selected free-to-air events, sports news and highlights","image":"formula-hero.webp","provider":"SPORT1","url":"https://www.sport1.de/tv-video/tv","access":"Third-party feed for the free-to-air SPORT1 channel; availability can change","accessTier":"Play in app","quality":"540p verified","channelId":"sport1","region":"Availability varies","coverage":"German · Selected live sport and highlights","tags":[]},
+    {"id":"cricketgold-tv","channelId":"cricketgold","name":"Cricket Gold","category":"Cricket","icon":"🏏","description":"English · Classic Tests, ODIs and T20s","provider":"Cricket Australia","url":"https://www.cricket.com.au/cricket-gold","coverage":"Classic Tests, ODIs and T20s","accessTier":"Play in app","quality":"1080p measured"},
+    {"id":"rugbyfast-tv","channelId":"rugbyfast","name":"RugbyPass TV FAST","category":"Rugby","icon":"🏉","description":"English · Rugby games and classic matches","provider":"World Rugby","url":"https://rugbypass.tv/home","coverage":"Rugby games and classic matches","accessTier":"Play in app","quality":"720p measured"},
+    {"id":"afterfoot-tv","channelId":"afterfoot","name":"After Foot TV","category":"Football","icon":"⚽","description":"French · Football discussion and analysis, not a match feed","provider":"RMC","url":"https://rmcsport.bfmtv.com/football/","coverage":"Football discussion and analysis, not a match feed","accessTier":"Play in app","quality":"1080p measured"},
+    {"id":"sportitalia-tv","channelId":"sportitalia","name":"Sportitalia","category":"Football","icon":"⚽","description":"Italian · Selected live sport, football and analysis","provider":"Sportitalia","url":"https://www.sportitalia.com/","coverage":"Selected live sport, football and analysis","accessTier":"Play in app","quality":"1080p measured"},
+    {"id":"solocalcio-tv","channelId":"solocalcio","name":"Sportitalia SoloCalcio","category":"Football","icon":"⚽","description":"Italian · Football coverage and selected matches","provider":"Sportitalia","url":"https://www.sportitalia.com/","coverage":"Football coverage and selected matches","accessTier":"Play in app","quality":"1080p measured"},
+    {"id":"nhlfast-tv","channelId":"nhlfast","name":"NHL FAST","category":"Ice Hockey","icon":"🏒","description":"English · Classic games and NHL highlights","provider":"NHL","url":"https://www.nhl.com/news/nhl-fast-channel-on-roku-338231668","coverage":"Classic games and NHL highlights","accessTier":"Play in app","quality":"1080p measured"},
+    {"id":"golfkingdom-tv","channelId":"golfkingdom","name":"30A Golf Kingdom","category":"Golf","icon":"⛳","description":"English · Golf features and instruction","provider":"30A TV","url":"https://30a-tv.com/","coverage":"Golf features and instruction","accessTier":"Play in app","quality":"720p measured"},
+    {"id":"gloryfast-tv","channelId":"gloryfast","name":"GLORY Kickboxing","category":"Combat Sports","icon":"🥊","description":"English · Kickboxing bouts, archive and highlights","provider":"GLORY","url":"https://glorykickboxing.com/news/glory-kickboxing-teams-up-with-sportstribal","coverage":"Kickboxing bouts, archive and highlights","accessTier":"Play in app","quality":"720p measured"},
+    {"id":"pflfast-tv","channelId":"pflfast","name":"PFL MMA","category":"Combat Sports","icon":"🥊","description":"English · MMA fight library and originals","provider":"Professional Fighters League","url":"https://pflmma.com/news/professional-fighters-league-launches-247-fast-channel","coverage":"MMA fight library and originals","accessTier":"Play in app","quality":"720p measured"},
+    {"id":"fitefast-tv","channelId":"fitefast","name":"TrillerTV 24/7","category":"Combat Sports","icon":"🥊","description":"English · Combat sports, replays and selected events","provider":"TrillerTV","url":"https://www.trillertv.com/","coverage":"Combat sports, replays and selected events","accessTier":"Play in app","quality":"1080p measured"},
+    {"id":"fifawomen-tv","channelId":"fifawomen","name":"FIFA+ Women","category":"Football","icon":"⚽","description":"English · Women’s international football matches and replays","provider":"FIFA+","url":"https://www.plus.fifa.com/","coverage":"Women’s international football matches and replays","accessTier":"Play in app","quality":"720p measured"},
+    {"id":"tennisplus2-tv","channelId":"tennisplus2","name":"Tennis Channel 2","category":"Tennis","icon":"🎾","description":"Tennis matches and magazine programmes","provider":"Tennis Channel","url":"https://www.tennischannel.com/","coverage":"Tennis matches and magazine programmes","accessTier":"Play in app","quality":"1080p measured"},
+    {"id":"accdn-tv","channelId":"accdn","name":"ACC Digital Network","category":"Basketball","icon":"🏀","description":"English · College basketball and football replays, highlights and analysis","provider":"Atlantic Coast Conference","url":"https://theacc.com/","coverage":"College basketball and football replays, highlights and analysis","accessTier":"Play in app","quality":"1080p measured","tags":["American Football"]},
+    {"id":"golfcz-tv","channelId":"golfcz","name":"Golf Channel Czechia","category":"Golf","icon":"⛳","description":"Czech · Tournament coverage, replays and golf features","provider":"Golf Channel Czechia","url":"https://www.golfchannel.cz/","coverage":"Tournament coverage, replays and golf features","accessTier":"Play in app","quality":"720p measured"}
   ],
-  sourceAudit: {
-    alexberlin:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'The December manual 1080p recheck sustained 30 seconds of video/audio with zero dropped frames. The historical 720p cap is removed; Auto remains adaptive.'},
-    dokusat:{result:'playback-screened',testedAt:'2026-12-04T22:44:02Z',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'The later deployed-app picture showed actual Dokusat-branded programming at 1080p after earlier samples captured only its linear advertising. Advertising availability alone was not counted as programme proof.'},
-    hr:{result:'programme-blackout',sourceChanged:true,resolution:'1280×720',engine:'HLS.js plus visual frame review',note:'The prior broadcaster feed showed a programme rights warning. That sample predates the current source.'},
-    brnorth:{result:'programme-blackout',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'The feed decoded and advanced at 1080p, but BR’s visible picture said the current programme was unavailable for legal reasons.'},
-    terramater:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js',note:'Moving picture observed at the forced highest rendition.'},
-    redbulltv:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js',note:'Moving picture observed; selected programming is not premium live F1.'},
-    morethansports:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js',note:'Moving sports picture observed from Spain.'},
-    teledeporte:{result:'playback-screened',resolution:'1280×720',engine:'HLS.js',note:'Moving sports picture observed at the highest advertised rendition.'},
-    df1:{result:'geo-blocked',resolution:null,engine:'official CDN',sourceChanged:true,note:'Old source no longer resolves; current official CDN returns an explicit country block in Spain.'},
-    motorvision:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js',note:'Moving picture observed at the forced highest rendition.'},
-    worldfreesports:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js',note:'Moving picture observed at the forced highest rendition.'},
-    fifaplusfast:{result:'playback-screened',resolution:'1280×720',engine:'HLS.js plus visual frame review',note:'The partner-hosted German FIFA+ FAST feed decoded with audio and showed an actual football match replay. 720p is its highest advertised rendition.'},
-    tennischannel:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'Replaced the Rakuten master after its CORS header disappeared. The international LG partner feed started in about four seconds, sustained audio/video and showed a tennis programme at 1080p.'},
-    billiardtv:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'The feed published by Billiard TV’s own player sustained video/audio and showed branded billiards instruction at 1080p.'},
-    flohockey:{result:'official-embed',resolution:'1920×1080',engine:'Official standard YouTube embed plus visual frame review',note:'The December privacy-host player went black after about 60 seconds and did not recover during 211 seconds. The standard official host restored actual ECHL hockey for 90 seconds at 480p Auto. A fresh configured-player test then sustained 1080p video/audio for 15 seconds after selecting the official quality menu. This does not guarantee future uptime.'},
-    ard:{result:'playback-screened',testedAt:'2026-12-05T08:12:19.441Z',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'The 5 December public-app test showed the real Kinder und Familie programme at 1080p with 15.13 seconds of advancing video and decoded audio. The 4 December evening sample showed a legal-rights slate; availability changes by programme, not just by URL.'},
-    kabeleins:{result:'playback-screened',testedAt:'2026-12-05T14:34:05.256Z',resolution:'1024×576',engine:'PWA HLS.js plus two-frame visual review',note:'The feed from the user-supplied FreeInterTV page played inside the PWA with the Kabel Eins watermark and actual programming. The configured build started in 1.46 seconds and advanced 103.813 seconds over 103.888 seconds with 1,754,877 additional audio bytes, 2,595 frames, zero new dropped frames, zero post-start buffering events and no video error. The source offers 576p only; no HD claim or rights-holder partnership is implied.'},
-    zdf:{result:'geo-blocked',resolution:null,engine:'browser request',note:'Manifest request blocked in Spain; ZDF states its 24/7 channel is Germany-only.'},
-    prosieben:{result:'geo-blocked',resolution:null,engine:'official Joyn player',note:'The consumer player returned CODE: GEO_BLOCKED in Spain. Joyn also restricts framing to its own domains.'},
-    sat1:{result:'geo-blocked',resolution:null,engine:'official Joyn player',note:'The consumer player made no video element and its entitlement-token request returned HTTP 400 in Spain. Joyn restricts framing to its own domains.'},
-    arte:{result:'geo-blocked',resolution:null,engine:'official player',note:'Direct HLS returned 403/ORB and the official embed reported the programme unavailable in Spain.'},
-    '3sat':{result:'geo-blocked',resolution:null,engine:'browser request',note:'Manifest request blocked in Spain.'},
-    zdfinfo:{result:'geo-blocked',resolution:null,engine:'browser request',note:'Manifest request blocked in Spain.'},
-    zdfneo:{result:'geo-blocked',resolution:null,engine:'browser request',note:'Manifest request blocked in Spain.'},
-    tagesschau24:{result:'playback-screened',resolution:'1280×720',engine:'HLS.js',note:'Moving picture observed at the highest advertised rendition.'},
-    kika:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'KiKA’s branded Bernd overnight loop was visible in the December sample. It is the channel’s overnight programming, not a new live event.'},
-    ndrworld:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js',note:'Moving picture observed at the forced highest rendition.'},
-    wdr:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js',note:'Moving picture observed at the forced highest rendition.'},
-    hamburg1:{result:'official-embed',resolution:'1920×1080',engine:'Official YouTube embed plus visual frame review',note:'The December Auto sample rendered 480p teleshopping. An October manual-quality sample sustained 1080p. The official embedded player, not this PWA, controls its available quality and advertising.'},
-    nrwision:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'The December manual 1080p recheck sustained 30 seconds of video/audio, with four dropped frames out of 752 and no stalls. The historical 720p cap is removed; Auto remains adaptive.'},
-    qvc:{result:'playback-screened',resolution:'960×540',engine:'HLS.js',note:'Moving picture observed from Spain.'},
-    dw:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js',note:'Moving picture and advancing playback observed from Spain.'},
-    dwes:{result:'playback-screened',resolution:'1920×1080',engine:'HLS.js',note:'Moving picture observed at the forced highest rendition.'},
-    ardalpha:{result:'programme-blackout',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'The current picture is ARD-alpha’s official legal-rights slate. Its next programme time is shown by the broadcaster; transport alone is not programme availability.'},
-    brsouth:{result:'programme-blackout',resolution:'1920×1080',engine:'HLS.js plus visual frame review',note:'The feed decoded and advanced at 1080p, but BR’s visible picture said the current programme was unavailable for legal reasons.'}
+  sourceAudit:{
+  "alexberlin": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The December manual 1080p recheck sustained 30 seconds of video/audio with zero dropped frames. The historical 720p cap is removed; Auto remains adaptive."
   },
-  sourceAuditMeta:{testedAt:'2026-12-04T22:51:00.509Z',region:'ES',browser:'Chrome 158 on Windows on the user PC; December full catalogue and visible-picture review',sampleWindowSeconds:'10-second HLS stability audit; 30-second manual and 15-second Auto Full HD rechecks',meaning:'All 59 entries selected: 24 HLS transports and two official embeds advanced; 33 entries remain without a supported player. The 4 December picture review found rights notices on Das Erste, hr, BR Nord, BR Süd and ARD-alpha. Newer per-channel dates supersede individual picture findings. ALEX and NRWision now sustain adaptive 1080p. FloHockey standard-host playback recovered actual hockey and its configured player sustained manual 1080p. ARTE’s intended playback API identified this connection as ES. Decoder resolution does not establish original archive-footage quality or live-event rights; these dated samples do not promise uptime.'},
-  // BEGIN RELEASE_AUDIT
+  "dokusat": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-04T22:44:02Z",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The later deployed-app picture showed actual Dokusat-branded programming at 1080p after earlier samples captured only its linear advertising. Advertising availability alone was not counted as programme proof."
+  },
+  "hr": {
+    "result": "programme-blackout",
+    "sourceChanged": true,
+    "resolution": "1280×720",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The prior broadcaster feed showed a programme rights warning. That sample predates the current source."
+  },
+  "brnorth": {
+    "result": "programme-blackout",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The feed decoded and advanced at 1080p, but BR’s visible picture said the current programme was unavailable for legal reasons."
+  },
+  "terramater": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js",
+    "note": "Moving picture observed at the forced highest rendition."
+  },
+  "redbulltv": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js",
+    "note": "Moving picture observed; selected programming is not premium live F1."
+  },
+  "morethansports": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js",
+    "note": "Moving sports picture observed from Spain."
+  },
+  "teledeporte": {
+    "result": "playback-screened",
+    "resolution": "1280×720",
+    "engine": "HLS.js",
+    "note": "Moving sports picture observed at the highest advertised rendition."
+  },
+  "df1": {
+    "result": "geo-blocked",
+    "resolution": null,
+    "engine": "official CDN",
+    "sourceChanged": true,
+    "note": "Old source no longer resolves; current official CDN returns an explicit country block in Spain."
+  },
+  "motorvision": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js",
+    "note": "Moving picture observed at the forced highest rendition."
+  },
+  "worldfreesports": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js",
+    "note": "Moving picture observed at the forced highest rendition."
+  },
+  "fifaplusfast": {
+    "result": "playback-screened",
+    "resolution": "1280×720",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The partner-hosted German FIFA+ FAST feed decoded with audio and showed an actual football match replay. 720p is its highest advertised rendition."
+  },
+  "tennischannel": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "Replaced the Rakuten master after its CORS header disappeared. The international LG partner feed started in about four seconds, sustained audio/video and showed a tennis programme at 1080p."
+  },
+  "billiardtv": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The feed published by Billiard TV’s own player sustained video/audio and showed branded billiards instruction at 1080p."
+  },
+  "flohockey": {
+    "result": "official-embed",
+    "resolution": "1920×1080",
+    "engine": "Official standard YouTube embed plus visual frame review",
+    "note": "The December privacy-host player went black after about 60 seconds and did not recover during 211 seconds. The standard official host restored actual ECHL hockey for 90 seconds at 480p Auto. A fresh configured-player test then sustained 1080p video/audio for 15 seconds after selecting the official quality menu. This does not guarantee future uptime."
+  },
+  "ard": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-05T08:12:19.441Z",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The 5 December public-app test showed the real Kinder und Familie programme at 1080p with 15.13 seconds of advancing video and decoded audio. The 4 December evening sample showed a legal-rights slate; availability changes by programme, not just by URL."
+  },
+  "kabeleins": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-05T14:34:05.256Z",
+    "resolution": "1024×576",
+    "engine": "PWA HLS.js plus two-frame visual review",
+    "note": "The feed from the user-supplied FreeInterTV page played inside the PWA with the Kabel Eins watermark and actual programming. The configured build started in 1.46 seconds and advanced 103.813 seconds over 103.888 seconds with 1,754,877 additional audio bytes, 2,595 frames, zero new dropped frames, zero post-start buffering events and no video error. The source offers 576p only; no HD claim or rights-holder partnership is implied."
+  },
+  "zdf": {
+    "result": "geo-blocked",
+    "resolution": null,
+    "engine": "browser request",
+    "note": "Manifest request blocked in Spain; ZDF states its 24/7 channel is Germany-only."
+  },
+  "prosieben": {
+    "result": "geo-blocked",
+    "resolution": null,
+    "engine": "official Joyn player",
+    "note": "The consumer player returned CODE: GEO_BLOCKED in Spain. Joyn also restricts framing to its own domains."
+  },
+  "sat1": {
+    "result": "geo-blocked",
+    "resolution": null,
+    "engine": "official Joyn player",
+    "note": "The consumer player made no video element and its entitlement-token request returned HTTP 400 in Spain. Joyn restricts framing to its own domains."
+  },
+  "arte": {
+    "result": "geo-blocked",
+    "resolution": null,
+    "engine": "official player",
+    "note": "Direct HLS returned 403/ORB and the official embed reported the programme unavailable in Spain."
+  },
+  "3sat": {
+    "result": "geo-blocked",
+    "resolution": null,
+    "engine": "browser request",
+    "note": "Manifest request blocked in Spain."
+  },
+  "zdfinfo": {
+    "result": "geo-blocked",
+    "resolution": null,
+    "engine": "browser request",
+    "note": "Manifest request blocked in Spain."
+  },
+  "zdfneo": {
+    "result": "geo-blocked",
+    "resolution": null,
+    "engine": "browser request",
+    "note": "Manifest request blocked in Spain."
+  },
+  "tagesschau24": {
+    "result": "playback-screened",
+    "resolution": "1280×720",
+    "engine": "HLS.js",
+    "note": "Moving picture observed at the highest advertised rendition."
+  },
+  "kika": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "KiKA’s branded Bernd overnight loop was visible in the December sample. It is the channel’s overnight programming, not a new live event."
+  },
+  "ndrworld": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js",
+    "note": "Moving picture observed at the forced highest rendition."
+  },
+  "wdr": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js",
+    "note": "Moving picture observed at the forced highest rendition."
+  },
+  "nrwision": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The December manual 1080p recheck sustained 30 seconds of video/audio, with four dropped frames out of 752 and no stalls. The historical 720p cap is removed; Auto remains adaptive."
+  },
+  "qvc": {
+    "result": "playback-screened",
+    "resolution": "960×540",
+    "engine": "HLS.js",
+    "note": "Moving picture observed from Spain."
+  },
+  "dw": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js",
+    "note": "Moving picture and advancing playback observed from Spain."
+  },
+  "dwes": {
+    "result": "playback-screened",
+    "resolution": "1920×1080",
+    "engine": "HLS.js",
+    "note": "Moving picture observed at the forced highest rendition."
+  },
+  "ardalpha": {
+    "result": "programme-blackout",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The current picture is ARD-alpha’s official legal-rights slate. Its next programme time is shown by the broadcaster; transport alone is not programme availability."
+  },
+  "brsouth": {
+    "result": "programme-blackout",
+    "resolution": "1920×1080",
+    "engine": "HLS.js plus visual frame review",
+    "note": "The feed decoded and advanced at 1080p, but BR’s visible picture said the current programme was unavailable for legal reasons."
+  }
+},
+  sourceAuditMeta:{
+  "testedAt": "2026-12-04T22:51:00.509Z",
+  "region": "ES",
+  "browser": "Chrome 158 on Windows on the user PC; December full catalogue and visible-picture review",
+  "sampleWindowSeconds": "10-second HLS stability audit; 30-second manual and 15-second Auto Full HD rechecks",
+  "meaning": "All 59 entries selected: 24 HLS transports and two official embeds advanced; 33 entries remain without a supported player. The 4 December picture review found rights notices on Das Erste, hr, BR Nord, BR Süd and ARD-alpha. Newer per-channel dates supersede individual picture findings. ALEX and NRWision now sustain adaptive 1080p. FloHockey standard-host playback recovered actual hockey and its configured player sustained manual 1080p. ARTE’s intended playback API identified this connection as ES. Decoder resolution does not establish original archive-footage quality or live-event rights; these dated samples do not promise uptime."
+},
   releaseAudit:{
-    "alexberlin":{"result":"playback-screened","testedAt":"2026-12-06T09:33:42.221Z","sourceUrl":"https://alex-stream.rosebud-media.de/bounce/alexlivetv50.smil/index.m3u8","resolution":"1920×1080","note":"ALEX watermark and studio programme. 30.2 seconds of advancing video with an increase in decoded audio."},
-    "dokusat":{"result":"ads-only","testedAt":"2026-12-06T09:33:42.174Z","sourceUrl":"https://muc3.iptv-playoutcenter.de/dokusat/dokusat1/playlist.m3u8","resolution":"1920×1080","note":"Both images showed shopping advertisements, not a Dokusat programme. 27.5 seconds of advancing video with an increase in decoded audio.","lastVerified":{"testedAt":"2026-12-04T22:44:02Z","sourceUrl":"https://muc3.iptv-playoutcenter.de/dokusat/dokusat1/playlist.m3u8","resolution":"1920×1080"}},
-    "hr":{"result":"playback-screened","testedAt":"2026-12-06T09:33:42.114Z","sourceUrl":"https://dash4.antik.sk/live/test_hr_tizen/playlist.m3u8","resolution":"1280×720","note":"hr watermark and German factual programme. 23.0 seconds of advancing video with an increase in decoded audio."},
-    "brnorth":{"result":"playback-screened","testedAt":"2026-12-06T09:31:31.864Z","sourceUrl":"https://mcdn.br.de/br/fs/bfs_nord/hls/de/master.m3u8","resolution":"1920×1080","note":"BR Live watermark and a church service. 11.7 seconds of advancing video with an increase in decoded audio."},
-    "terramater":{"result":"ads-only","testedAt":"2026-12-06T09:33:42.142Z","sourceUrl":"https://53ff3982.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/playlist.m3u8","resolution":"1920×1080","note":"The Terra Mater WILD watermark and branded break countdown identified the feed, but not a full programme in the latest capture. 64.4 seconds of advancing video with an increase in decoded audio.","lastVerified":{"testedAt":"2026-12-05","sourceUrl":"https://53ff3982.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/playlist.m3u8","resolution":"1920×1080"}},
-    "redbulltv":{"result":"playback-screened","testedAt":"2026-12-06T09:33:42.032Z","sourceUrl":"https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8","resolution":"1920×1080","note":"Red Bull TV logo and actual motorsport. 24.4 seconds of advancing video with an increase in decoded audio."},
-    "morethansports":{"result":"playback-screened","testedAt":"2026-12-06T09:32:01.926Z","sourceUrl":"https://mts1.iptv-playoutcenter.de/mts/mts-web/playlist.m3u8","resolution":"1920×1080","note":"More Than Sports TV watermark and live-action racket sport. 11.7 seconds of advancing video with an increase in decoded audio."},
-    "teledeporte":{"result":"playback-screened","testedAt":"2026-12-06T09:37:43.597Z","sourceUrl":"https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8","resolution":"1280×720","note":"Teledeporte watermark and live marathon coverage. 70.3 seconds of advancing video with an increase in decoded audio."},
-    "df1":{"result":"ads-only","testedAt":"2026-12-06T09:36:50.305Z","sourceUrl":"https://d1snch6okm0se7.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ipbqrot6z185d/playlist.m3u8","resolution":"1920×1080","note":"The recheck decoded the teleshopping block; the earlier same-feed DF1 programme check is retained. 29.3 seconds of advancing video with an increase in decoded audio.","lastVerified":{"testedAt":"2026-12-05","sourceUrl":"https://d1snch6okm0se7.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ipbqrot6z185d/playlist.m3u8","resolution":"1920×1080"}},
-    "motorvision":{"result":"playback-screened","testedAt":"2026-12-06T09:34:43.204Z","sourceUrl":"https://stream.ads.ottera.tv/playlist.m3u8?network_id=535","resolution":"1920×1080","note":"Visible moving motoring footage featuring a classic car, not a slate. 18.4 seconds of advancing video with an increase in decoded audio."},
-    "worldfreesports":{"result":"ads-only","testedAt":"2026-12-06T09:34:43.166Z","sourceUrl":"https://mainstreammedia-worldoffreesportsintl-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-mainstreammediafreesportsintl-rakuten/CDN/master.m3u8","resolution":"1920×1080","note":"World of Freesports logo and sports highlights with a break countdown, not a full programme. 18.4 seconds of advancing video with an increase in decoded audio.","lastVerified":{"testedAt":"2026-12-05","sourceUrl":"https://mainstreammedia-worldoffreesportsintl-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-mainstreammediafreesportsintl-rakuten/CDN/master.m3u8","resolution":"1920×1080"}},
-    "fifaplusfast":{"result":"playback-screened","testedAt":"2026-12-06T09:34:42.043Z","sourceUrl":"https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8","resolution":"1280×720","note":"FIFA+ watermark and a Brazil–Serbia match replay on the German feed. 30.1 seconds of advancing video with an increase in decoded audio."},
-    "tennischannel":{"result":"ads-only","testedAt":"2026-12-06T09:35:35.131Z","sourceUrl":"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8","resolution":"1920×1080","note":"The Tennis Channel’s multilingual break screen was visible in the reviewed frames. 10.7 seconds of advancing video with an increase in decoded audio.","lastVerified":{"testedAt":"2026-12-05","sourceUrl":"https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8","resolution":"1920×1080"}},
-    "billiardtv":{"result":"playback-screened","testedAt":"2026-12-06T09:36:42.720Z","sourceUrl":"https://bbb-billi-streamstak.otteravision.com/bbb/billi/billi.m3u8","resolution":"1920×1080","note":"Billiard TV watermark, pool match and changing player position. 70.6 seconds of advancing video with an increase in decoded audio."},
-    "flohockey":{"result":"playback-screened","testedAt":"2026-12-06T09:36:42.676Z","sourceUrl":"https://amg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv/playlist.m3u8","resolution":"1920×1080","note":"ECHL game with Flo branding, advancing scoreboard clock and play. 76.7 seconds of advancing video with an increase in decoded audio."},
-    "ard":{"result":"playback-screened","testedAt":"2026-12-06T09:35:35.273Z","sourceUrl":"https://s6.hopslan.com/ardz/index.m3u8","resolution":"1024×576","note":"Das Erste watermark and actual costume drama, not a rights slate. 9.6 seconds of advancing video with an increase in decoded audio."},
-    "zdf":{"result":"playback-screened","testedAt":"2026-12-06T09:35:35.190Z","sourceUrl":"https://s6.hopslan.com/zdfX1/index.m3u8","resolution":"1024×576","note":"ZDF watermark and alpine skiing coverage. 9.5 seconds of advancing video with an increase in decoded audio."},
-    "rtl":{"result":"playback-screened","testedAt":"2026-12-06T09:35:35.256Z","sourceUrl":"https://s6.hopslan.com/rtltz1/index.m3u8","resolution":"1024×576","note":"RTL watermark and Ehrlich Brothers stage programme. 9.5 seconds of advancing video with an increase in decoded audio."},
-    "prosieben":{"result":"playback-screened","testedAt":"2026-12-06T09:36:24.478Z","sourceUrl":"https://dash4.antik.sk/live/test_pro_sieben_tizen/playlist.m3u8","resolution":"1920×1080","note":"ProSieben watermark and the German 911 programme. 13.1 seconds of advancing video with an increase in decoded audio."},
-    "sat1":{"result":"playback-screened","testedAt":"2026-12-06T09:36:24.613Z","sourceUrl":"https://s6.hopslan.com/sat1z/index.m3u8","resolution":"1024×576","note":"SAT.1 breakfast-show watermark and parcel-delivery studio segment. 13.2 seconds of advancing video with an increase in decoded audio."},
-    "kabeleins":{"result":"ads-only","testedAt":"2026-12-06T09:37:00.030Z","sourceUrl":"https://s6.hopslan.com/kabel1z/index.m3u8","resolution":"1024×576","note":"The visual review caught a commercial break; the exact feed’s earlier programme check is retained. 9.3 seconds of advancing video with an increase in decoded audio.","lastVerified":{"testedAt":"2026-12-05T14:34:05.256Z","sourceUrl":"https://s6.hopslan.com/kabel1z/index.m3u8","resolution":"1024×576"}},
-    "arte":{"result":"playback-screened","testedAt":"2026-12-06T09:36:24.292Z","sourceUrl":"https://dash4.antik.sk/live/test_arte_avc_25p/playlist.m3u8","resolution":"1280×720","note":"ARTE watermark and Tracks magazine segment. 13.1 seconds of advancing video with an increase in decoded audio."},
-    "3sat":{"result":"playback-screened","testedAt":"2026-12-06T09:36:24.538Z","sourceUrl":"https://dash4.antik.sk/live/test_drei_sat_tizen/playlist.m3u8","resolution":"1280×720","note":"3sat watermark and regional feature with an on-screen interview caption. 13.1 seconds of advancing video with an increase in decoded audio."},
-    "zdfinfo":{"result":"playback-screened","testedAt":"2026-12-06T09:36:24.849Z","sourceUrl":"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfinfo/live.livx/playlist.m3u8","resolution":"1280×720","note":"ZDFinfo watermark and a factual segment comparing popcorn products. 13.3 seconds of advancing video with an increase in decoded audio."},
-    "zdfneo":{"result":"transport-confirmed","testedAt":"2026-12-06T09:33:22.383Z","sourceUrl":"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfneo/live.livx/playlist.m3u8","resolution":"1280×720","note":"Advancing video and decoded audio; no separate programme identification in this sample. 11.6 seconds of advancing video with an increase in decoded audio.","lastVerified":{"testedAt":"2026-12-05","sourceUrl":"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfneo/live.livx/playlist.m3u8","resolution":"1280×720"}},
-    "tagesschau24":{"result":"playback-screened","testedAt":"2026-12-06T09:37:18.119Z","sourceUrl":"https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8","resolution":"1280×720","note":"tagesschau24 watermark, news interview and running ticker, not a rights slate. 10.3 seconds of advancing video with an increase in decoded audio."},
-    "phoenix":{"result":"no-source","testedAt":"2026-12-06T09:36:25.017Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "one":{"result":"no-source","testedAt":"2026-12-06T09:36:25.102Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "kika":{"result":"playback-screened","testedAt":"2026-12-06T09:37:18.313Z","sourceUrl":"https://dash4.antik.sk/live/test_kika_tizen/playlist.m3u8","resolution":"1280×720","note":"KiKA watermark and actual Christmas animation. 10.4 seconds of advancing video with an increase in decoded audio."},
-    "ndrworld":{"result":"playback-screened","testedAt":"2026-12-06T09:37:18.364Z","sourceUrl":"https://ndrint.akamaized.net/hls/live/2020766/ndr_int/index.m3u8","resolution":"1280×720","note":"NDR watermark and regional buten un binnen programme. 10.5 seconds of advancing video with an increase in decoded audio."},
-    "wdr":{"result":"playback-screened","testedAt":"2026-12-06T09:37:18.222Z","sourceUrl":"https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8","resolution":"1920×1080","note":"WDR watermark and the Kölner Treff talk programme. 10.3 seconds of advancing video with an increase in decoded audio."},
-    "hamburg1":{"result":"embed-only","testedAt":"2026-12-06T09:36:50.620Z","sourceUrl":"https://www.youtube-nocookie.com/embed/RUI1kYyr5Bg?autoplay=1&playsinline=1&rel=0","resolution":null,"note":"Official embedded player checked, but programme playback and resolution were not confirmed in the cloud browser."},
-    "nrwision":{"result":"playback-screened","testedAt":"2026-12-06T09:37:37.278Z","sourceUrl":"https://fms.nrwision.de/live/livestreamHD.stream_1080p/playlist.m3u8","resolution":"1280×720","note":"Kanal 21 identification and a music feature on the NRWision community feed. 10.7 seconds of advancing video with an increase in decoded audio."},
-    "qvc":{"result":"playback-screened","testedAt":"2026-12-06T09:37:45.607Z","sourceUrl":"https://qvcde-live.akamaized.net/hls/live/2097104/qvc/master.m3u8","resolution":"960×540","note":"QVC Deutschland’s Jubi-Knaller studio shopping programme on its official feed. 39.0 seconds of advancing video with an increase in decoded audio."},
-    "dw":{"result":"playback-screened","testedAt":"2026-12-06T09:37:43.798Z","sourceUrl":"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8","resolution":"960×540","note":"DW watermark and an English-language news feature and ticker. 13.0 seconds of advancing video with an increase in decoded audio."},
-    "dwes":{"result":"playback-screened","testedAt":"2026-12-06T09:37:45.311Z","sourceUrl":"https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8","resolution":"1920×1080","note":"DW watermark and the Spanish-language ¡Escápate! programme. 8.2 seconds of advancing video with an increase in decoded audio."},
-    "ardalpha":{"result":"programme-blackout","testedAt":"2026-12-06T09:37:45.394Z","sourceUrl":"https://mcdn.br.de/br/fs/ard_alpha/hls/de/master.m3u8","resolution":"1920×1080","note":"The broadcaster’s orange rights screen showed that the current programme was unavailable. The same channel showed a real programme on December 5. 8.3 seconds of advancing video with an increase in decoded audio.","lastVerified":{"testedAt":"2026-12-05T20:55:30Z","sourceUrl":"https://mcdn.br.de/br/fs/ard_alpha/hls/de/master.m3u8","resolution":"1920×1080"}},
-    "brsouth":{"result":"playback-screened","testedAt":"2026-12-06T09:37:45.431Z","sourceUrl":"https://mcdn.br.de/br/fs/bfs_sued/hls/de/master.m3u8","resolution":"1920×1080","note":"BR Live watermark and a church service on the Süd feed. 8.3 seconds of advancing video with an increase in decoded audio."},
-    "rtlzwei":{"result":"playback-screened","testedAt":"2026-12-06T09:37:50.500Z","sourceUrl":"https://s6.hopslan.com/rtl2q/index.m3u8","resolution":"1024×576","note":"RTLZWEI watermark and a film. 10.0 seconds of advancing video with an increase in decoded audio."},
-    "ntv":{"result":"playback-screened","testedAt":"2026-12-06T09:37:50.477Z","sourceUrl":"https://s6.hopslan.com/ntvX/index.m3u8","resolution":"1024×576","note":"ntv watermark, news correspondent and running ticker. 9.9 seconds of advancing video with an increase in decoded audio."},
-    "vox":{"result":"playback-screened","testedAt":"2026-12-06T09:37:53.251Z","sourceUrl":"https://s6.hopslan.com/voxz/index.m3u8","resolution":"1024×576","note":"VOX watermark and a programme scene in the repeat after an earlier promo break. 7.7 seconds of advancing video with an increase in decoded audio."},
-    "superrtl":{"result":"playback-screened","testedAt":"2026-12-06T09:38:00.575Z","sourceUrl":"https://s6.hopslan.com/superX/index.m3u8","resolution":"1024×576","note":"TOGGO watermark and actual children’s animation on the SUPER RTL daytime feed. 7.9 seconds of advancing video with an increase in decoded audio."},
-    "nitro":{"result":"playback-screened","testedAt":"2026-12-06T09:37:57.519Z","sourceUrl":"https://dash4.antik.sk/live/test_rtl_nitro_tizen/playlist.m3u8","resolution":"785×576","note":"NITRO watermark and drama programming. 9.8 seconds of advancing video with an increase in decoded audio."},
-    "rtlup":{"result":"playback-screened","testedAt":"2026-12-06T09:37:59.272Z","sourceUrl":"https://s6.hopslan.com/rtltupz/index.m3u8","resolution":"1024×576","note":"RTLup watermark and a field programme in a vineyard. 8.6 seconds of advancing video with an increase in decoded audio."},
-    "voxup":{"result":"playback-screened","testedAt":"2026-12-06T09:38:00.604Z","sourceUrl":"https://s6.hopslan.com/voxupz/index.m3u8","resolution":"1024×576","note":"The repeat showed VOXup reality programming after an earlier RTL+ promotion. 7.9 seconds of advancing video with an increase in decoded audio."},
-    "dmax":{"result":"playback-screened","testedAt":"2026-12-06T09:38:00.608Z","sourceUrl":"https://s6.hopslan.com/dmaxX/index.m3u8","resolution":"1024×576","note":"DMAX watermark and wilderness programming. 7.9 seconds of advancing video with an increase in decoded audio."},
-    "tlc":{"result":"playback-screened","testedAt":"2026-12-06T09:38:07.663Z","sourceUrl":"https://s6.hopslan.com/tlcX/index.m3u8","resolution":"1024×576","note":"TLC watermark and family reality programme. 8.2 seconds of advancing video with an increase in decoded audio."},
-    "kabeleinsdoku":{"result":"playback-screened","testedAt":"2026-12-06T09:38:07.694Z","sourceUrl":"https://s6.hopslan.com/dokuX/index.m3u8","resolution":"1024×576","note":"kabel eins Doku watermark and documentary interview. 7.9 seconds of advancing video with an increase in decoded audio."},
-    "prosiebenmaxx":{"result":"playback-screened","testedAt":"2026-12-06T09:38:08.729Z","sourceUrl":"https://s6.hopslan.com/pro7maxxX/index.m3u8","resolution":"1024×576","note":"ProSieben MAXX watermark and cooking programme. 7.8 seconds of advancing video with an increase in decoded audio."},
-    "swrbw":{"result":"playback-screened","testedAt":"2026-12-06T09:38:18.619Z","sourceUrl":"https://dash4.antik.sk/live/test_swr_tizen/playlist.m3u8","resolution":"1280×720","note":"SWR watermark and Democracy Forum programme. 13.1 seconds of advancing video with an increase in decoded audio."},
-    "welt":{"result":"playback-screened","testedAt":"2026-12-06T09:38:18.638Z","sourceUrl":"https://dash4.antik.sk/live/test_welt_tizen/playlist.m3u8","resolution":"1024×576","note":"WELT Newsroom captions, ticker and branded reporter microphone. 13.0 seconds of advancing video with an increase in decoded audio."},
-    "disneyde":{"result":"playback-screened","testedAt":"2026-12-06T09:38:18.597Z","sourceUrl":"https://s6.hopslan.com/disneyX/index.m3u8","resolution":"1024×576","note":"German Disney Channel watermark and animated programme. 13.1 seconds of advancing video with an increase in decoded audio."},
-    "nickde":{"result":"playback-screened","testedAt":"2026-12-06T09:35:14.189Z","sourceUrl":"https://ma.anixa.tv/clips/stream/nickelodeon/playlist.php","resolution":"640×360","note":"Nickelodeon logo and PAW Patrol on the German daytime feed. 11.7 seconds of advancing video with an increase in decoded audio."},
-    "beinxtraes":{"result":"playback-screened","testedAt":"2026-12-06T09:38:28.958Z","sourceUrl":"https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8","resolution":"1920×1080","note":"beIN SPORTS XTRA en Español watermark and a Copa Sudamericana match. 10.2 seconds of advancing video with an increase in decoded audio."},
-    "pgatourfast":{"result":"playback-screened","testedAt":"2026-12-06T09:38:29.216Z","sourceUrl":"https://d11k1mnrgfposz.cloudfront.net/playlist.m3u8","resolution":"1920×1080","note":"PGA TOUR footage with Hero World Challenge scoreboard and a golfer playing a shot. 7.9 seconds of advancing video with an increase in decoded audio."},
-    "rallyfast":{"result":"playback-screened","testedAt":"2026-12-06T09:38:44.134Z","sourceUrl":"https://di4fb7mbsq3nf.cloudfront.net/playlist.m3u8","resolution":"1920×1080","note":"Rally.TV watermark and actual rally-stage footage. 13.0 seconds of advancing video with an increase in decoded audio."},
-    "fifapluses":{"result":"playback-screened","testedAt":"2026-12-06T09:38:44.442Z","sourceUrl":"https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8","resolution":"1280×720","note":"FIFA+ watermark and France–Spain match replay, distinct from the German feed. 7.9 seconds of advancing video with an increase in decoded audio."},
-    "skyde1":{"result":"no-source","testedAt":"2026-12-06T09:38:19.401Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skyde2":{"result":"no-source","testedAt":"2026-12-06T09:38:19.575Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skydef1":{"result":"no-source","testedAt":"2026-12-06T09:38:19.721Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skydepl":{"result":"no-source","testedAt":"2026-12-06T09:38:19.829Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skyukmain":{"result":"no-source","testedAt":"2026-12-06T09:38:19.902Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skyukf1":{"result":"no-source","testedAt":"2026-12-06T09:38:20.169Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skyukpl":{"result":"no-source","testedAt":"2026-12-06T09:38:20.421Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "eurosportde":{"result":"no-source","testedAt":"2026-12-06T09:38:20.671Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "eurosportes":{"result":"no-source","testedAt":"2026-12-06T09:38:20.851Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skybuli":{"result":"no-source","testedAt":"2026-12-06T09:38:21.295Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skytop":{"result":"no-source","testedAt":"2026-12-06T09:38:21.628Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skymix":{"result":"no-source","testedAt":"2026-12-06T09:38:21.749Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skyukfootball":{"result":"no-source","testedAt":"2026-12-06T09:38:22.094Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skyukcricket":{"result":"no-source","testedAt":"2026-12-06T09:38:22.193Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "skyuktennis":{"result":"no-source","testedAt":"2026-12-06T09:37:43.725Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "daznf1es":{"result":"no-source","testedAt":"2026-12-06T09:37:43.794Z","sourceUrl":null,"resolution":null,"note":"Listed in the catalogue; no supported in-app feed is configured."},
-    "sport1free":{"result":"playback-screened","testedAt":"2026-12-06T09:38:51.412Z","sourceUrl":"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/sport1/live.livx/playlist.m3u8","resolution":"960×540","note":"SPORT1 watermark and football programme on the shared SPORT1 feed. 10.1 seconds of advancing video with an increase in decoded audio."},
-    "sport1":{"result":"playback-screened","testedAt":"2026-12-06T09:38:51.234Z","sourceUrl":"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/sport1/live.livx/playlist.m3u8","resolution":"960×540","note":"SPORT1 watermark and football programme on the shared SPORT1 feed. 11.7 seconds of advancing video with an increase in decoded audio."}
+  "alexberlin": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:40:06.783Z",
+    "sourceUrl": "https://alex-stream.rosebud-media.de/bounce/alexlivetv50.smil/index.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:33:42.221Z",
+      "sourceUrl": "https://alex-stream.rosebud-media.de/bounce/alexlivetv50.smil/index.m3u8",
+      "resolution": "1920×1080"
+    }
   },
-  // END RELEASE_AUDIT
-  logoSourceMeta:{reviewedAt:'2026-12-05',note:'Locally stored broadcaster marks matched through broadcaster media pages, Wikimedia Commons and the IPTV-org logo index. New Billiard TV and FloHockey logos come from owner-published assets. Marks belong to their respective owners.'},
-  researchDate:'5 December 2026 · v0.17.14 artwork and NRWision playback recheck'
+  "dokusat": {
+    "result": "ads-only",
+    "testedAt": "2026-12-06T22:40:06.766Z",
+    "sourceUrl": "https://muc3.iptv-playoutcenter.de/dokusat/dokusat1/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "Current check caught only the shopping ad block. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-04T22:44:02Z",
+      "sourceUrl": "https://muc3.iptv-playoutcenter.de/dokusat/dokusat1/playlist.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "hr": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:40:06.646Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_hr_tizen/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.1 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:33:42.114Z",
+      "sourceUrl": "https://dash4.antik.sk/live/test_hr_tizen/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "brnorth": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:40:06.430Z",
+    "sourceUrl": "https://mcdn.br.de/br/fs/bfs_nord/hls/de/master.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:31:31.864Z",
+      "sourceUrl": "https://mcdn.br.de/br/fs/bfs_nord/hls/de/master.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "terramater": {
+    "result": "ads-only",
+    "testedAt": "2026-12-06T22:40:06.272Z",
+    "sourceUrl": "https://53ff3982.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "Branded wildlife-channel break countdown. 7.3 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-05",
+      "sourceUrl": "https://53ff3982.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/playlist.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "redbulltv": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:40:06.326Z",
+    "sourceUrl": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.3 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:33:42.032Z",
+      "sourceUrl": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "morethansports": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:40:37.346Z",
+    "sourceUrl": "https://mts1.iptv-playoutcenter.de/mts/mts-web/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:32:01.926Z",
+      "sourceUrl": "https://mts1.iptv-playoutcenter.de/mts/mts-web/playlist.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "teledeporte": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:40:36.886Z",
+    "sourceUrl": "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:43.597Z",
+      "sourceUrl": "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "df1": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:40:37.339Z",
+    "sourceUrl": "https://d1snch6okm0se7.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ipbqrot6z185d/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "DF1 HD watermark and actual outdoor feature. 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "motorvision": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:42:51.214Z",
+    "sourceUrl": "https://mvg-mv.otteravision.com/mvg/mv/mv_1080p.m3u8",
+    "resolution": "1920×1080",
+    "note": "Motoring footage on the Motorvision FAST distribution 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "worldfreesports": {
+    "result": "ads-only",
+    "testedAt": "2026-12-06T22:40:37.386Z",
+    "sourceUrl": "https://mainstreammedia-worldoffreesportsintl-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-mainstreammediafreesportsintl-rakuten/CDN/master.m3u8",
+    "resolution": "1920×1080",
+    "note": "Branded sports footage with an intermission countdown. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-05",
+      "sourceUrl": "https://mainstreammedia-worldoffreesportsintl-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-mainstreammediafreesportsintl-rakuten/CDN/master.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "fifaplusfast": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:40:37.056Z",
+    "sourceUrl": "https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:34:42.043Z",
+      "sourceUrl": "https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "tennischannel": {
+    "result": "ads-only",
+    "testedAt": "2026-12-06T22:41:05.175Z",
+    "sourceUrl": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "Branded Tennis Channel break screen. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-05",
+      "sourceUrl": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "billiardtv": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:41:04.781Z",
+    "sourceUrl": "https://bbb-billi-streamstak.otteravision.com/bbb/billi/billi.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:36:42.720Z",
+      "sourceUrl": "https://bbb-billi-streamstak.otteravision.com/bbb/billi/billi.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "flohockey": {
+    "result": "ads-only",
+    "testedAt": "2026-12-06T22:41:04.734Z",
+    "sourceUrl": "https://amg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "Branded FloHockey intermission; the earlier same-feed ECHL game check is retained. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:36:42.676Z",
+      "sourceUrl": "https://amg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv/playlist.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "ard": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:42:51.231Z",
+    "sourceUrl": "https://daserste-live.ard-mcdn.de/daserste/live/hls/int/master.m3u8",
+    "resolution": "960×540",
+    "note": "Das Erste watermark and correspondent at the Green Party conference on its official international feed; programme rights vary 7.3 seconds of advancing video and increasing decoded audio."
+  },
+  "zdf": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:42:51.274Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_zdf_avc_25p/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "ZDF watermark and drama programming 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "rtl": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:45:56.590Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_rtl_ger_tizen/playlist.m3u8",
+    "resolution": "1047×576",
+    "note": "RTL watermark and identifiable German programme 7.1 seconds of advancing video and increasing decoded audio."
+  },
+  "prosieben": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:41:43.746Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_pro_sieben_tizen/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:36:24.478Z",
+      "sourceUrl": "https://dash4.antik.sk/live/test_pro_sieben_tizen/playlist.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "sat1": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:43:05.278Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_sat_eins_tizen/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "SAT.1 HD watermark and Office Christmas Party 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "kabeleins": {
+    "result": "ads-only",
+    "testedAt": "2026-12-06T22:45:24.641Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_kabel_eins_tizen/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "Only advertising in the test window; the exact public Kabel Eins HD feed carried advancing audio and video 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "arte": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:41:44.165Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_arte_avc_25p/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.1 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:36:24.292Z",
+      "sourceUrl": "https://dash4.antik.sk/live/test_arte_avc_25p/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "3sat": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:41:44.190Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_drei_sat_tizen/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.1 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:36:24.538Z",
+      "sourceUrl": "https://dash4.antik.sk/live/test_drei_sat_tizen/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "zdfinfo": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:13.925Z",
+    "sourceUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfinfo/live.livx/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:36:24.849Z",
+      "sourceUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfinfo/live.livx/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "zdfneo": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:43.138Z",
+    "sourceUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfneo/live.livx/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-05",
+      "sourceUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/zdfneo/live.livx/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "tagesschau24": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:42:14.415Z",
+    "sourceUrl": "https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8",
+    "resolution": "1280×720",
+    "note": "Actual documentary and news ticker, not a rights slate. 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "kika": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:14.325Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_kika_tizen/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.1 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:18.313Z",
+      "sourceUrl": "https://dash4.antik.sk/live/test_kika_tizen/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "ndrworld": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:14.459Z",
+    "sourceUrl": "https://ndrint.akamaized.net/hls/live/2020766/ndr_int/index.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:18.364Z",
+      "sourceUrl": "https://ndrint.akamaized.net/hls/live/2020766/ndr_int/index.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "wdr": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:14.389Z",
+    "sourceUrl": "https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.1 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:18.222Z",
+      "sourceUrl": "https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "nrwision": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:56.767Z",
+    "sourceUrl": "https://fms.nrwision.de/live/livestreamHD.stream_1080p/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:37.278Z",
+      "sourceUrl": "https://fms.nrwision.de/live/livestreamHD.stream_1080p/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "qvc": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:56.817Z",
+    "sourceUrl": "https://qvcde-live.akamaized.net/hls/live/2097104/qvc/master.m3u8",
+    "resolution": "960×540",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:45.607Z",
+      "sourceUrl": "https://qvcde-live.akamaized.net/hls/live/2097104/qvc/master.m3u8",
+      "resolution": "960×540"
+    }
+  },
+  "dw": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:43.700Z",
+    "sourceUrl": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:43.798Z",
+      "sourceUrl": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8",
+      "resolution": "960×540"
+    }
+  },
+  "dwes": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:56.813Z",
+    "sourceUrl": "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:45.311Z",
+      "sourceUrl": "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "ardalpha": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:42:50.754Z",
+    "sourceUrl": "https://mcdn.br.de/br/fs/ard_alpha/hls/int/master.m3u8",
+    "resolution": "1920×1080",
+    "note": "ARD-alpha archival documentary on the official international feed; individual programmes may be restricted 7.1 seconds of advancing video and increasing decoded audio."
+  },
+  "brsouth": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:42:57.240Z",
+    "sourceUrl": "https://mcdn.br.de/br/fs/bfs_sued/hls/de/master.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:45.431Z",
+      "sourceUrl": "https://mcdn.br.de/br/fs/bfs_sued/hls/de/master.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "rtlzwei": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:43:47.747Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_rtl_zwei_tizen/playlist.m3u8",
+    "resolution": "1047×576",
+    "note": "RTLZWEI logo and programme 7.3 seconds of advancing video and increasing decoded audio."
+  },
+  "ntv": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:43:47.280Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_ntv_tizen/playlist.m3u8",
+    "resolution": "1024×576",
+    "note": "ntv logo and news programming 7.3 seconds of advancing video and increasing decoded audio."
+  },
+  "vox": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:43:47.749Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_vox_tizen/playlist.m3u8",
+    "resolution": "1024×576",
+    "note": "VOX logo and programme 7.3 seconds of advancing video and increasing decoded audio."
+  },
+  "superrtl": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:43:05.277Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_super_rtl_tizen/playlist.m3u8",
+    "resolution": "1047×576",
+    "note": "RTL SUPER watermark and Christmas film 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "nitro": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:43:31.953Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_rtl_nitro_tizen/playlist.m3u8",
+    "resolution": "1047×576",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:37:57.519Z",
+      "sourceUrl": "https://dash4.antik.sk/live/test_rtl_nitro_tizen/playlist.m3u8",
+      "resolution": "785×576"
+    }
+  },
+  "swrbw": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:44:25.711Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_swr_tizen/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:38:18.619Z",
+      "sourceUrl": "https://dash4.antik.sk/live/test_swr_tizen/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "welt": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:44:25.674Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_welt_tizen/playlist.m3u8",
+    "resolution": "1024×576",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:38:18.638Z",
+      "sourceUrl": "https://dash4.antik.sk/live/test_welt_tizen/playlist.m3u8",
+      "resolution": "1024×576"
+    }
+  },
+  "nickde": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:45:37.426Z",
+    "sourceUrl": "https://ma.anixa.tv/clips/stream/nickelodeon/playlist.php",
+    "resolution": "640×360",
+    "note": "Comedy Central +1 night block, with South Park. 7.1 seconds of advancing video and increasing decoded audio."
+  },
+  "beinxtraes": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:45:37.248Z",
+    "sourceUrl": "https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8",
+    "resolution": "1920×1080",
+    "note": "beIN match coverage and recognisable scoreboard. 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "pgatourfast": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:45:37.359Z",
+    "sourceUrl": "https://d11k1mnrgfposz.cloudfront.net/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "Hero World Challenge golf footage and scoreboard. 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "rallyfast": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:45:37.327Z",
+    "sourceUrl": "https://di4fb7mbsq3nf.cloudfront.net/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:38:44.134Z",
+      "sourceUrl": "https://di4fb7mbsq3nf.cloudfront.net/playlist.m3u8",
+      "resolution": "1920×1080"
+    }
+  },
+  "fifapluses": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:44:47.941Z",
+    "sourceUrl": "https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 7.1 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:38:44.442Z",
+      "sourceUrl": "https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8",
+      "resolution": "1280×720"
+    }
+  },
+  "sport1": {
+    "result": "transport-confirmed",
+    "testedAt": "2026-12-06T22:46:13.144Z",
+    "sourceUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/sport1/live.livx/playlist.m3u8",
+    "resolution": "960×540",
+    "note": "The current browser sample confirmed advancing video and decoded audio. 12.2 seconds of advancing video and increasing decoded audio.",
+    "lastVerified": {
+      "testedAt": "2026-12-06T09:38:51.234Z",
+      "sourceUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/sport1/live.livx/playlist.m3u8",
+      "resolution": "960×540"
+    }
+  },
+  "cricketgold": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:41:06.430Z",
+    "sourceUrl": "https://d382r3rgbxdixq.cloudfront.net/scheduler/scheduleMaster/418.m3u8",
+    "resolution": "1920×1080",
+    "note": "Archive cricket bowling and match footage. 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "rugbyfast": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:41:07.536Z",
+    "sourceUrl": "https://97bf7b92.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9SdWdieVBhc3NUVl9ITFM/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "RugbyPass-branded match with live-action players and scoreboard. 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "afterfoot": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:41:07.858Z",
+    "sourceUrl": "https://d278gam2ft6q08.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-0ic4hqa502el6/AfterfootTV_FR.m3u8",
+    "resolution": "1920×1080",
+    "note": "RMC After Foot-branded studio analysis. 7.0 seconds of advancing video and increasing decoded audio."
+  },
+  "sportitalia": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:41:15.985Z",
+    "sourceUrl": "https://distribution.sportitalialive.it/sportitalia/sihd_abr2/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "Italian football match, with Sportitalia branding and match graphics. 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "solocalcio": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:41:29.063Z",
+    "sourceUrl": "https://distribution.sportitalialive.it/sportitalia/sisolocalcio_abr/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "Football match and scoreboard on the official SoloCalcio distribution. 7.1 seconds of advancing video and increasing decoded audio."
+  },
+  "nhlfast": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:41:23.174Z",
+    "sourceUrl": "https://nhl-firetv.amagi.tv/playlist1080p.m3u8",
+    "resolution": "1920×1080",
+    "note": "NHL Rangers–Flyers game footage; archive channel, not a promise of live NHL. 7.0 seconds of advancing video and increasing decoded audio."
+  },
+  "golfkingdom": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:43:35.886Z",
+    "sourceUrl": "https://30a-tv.com/feeds/vidaa/golf.m3u8",
+    "resolution": "1280×720",
+    "note": "Golf Kingdom logo and golf instruction in a labelled studio. 7.0 seconds of advancing video and increasing decoded audio."
+  },
+  "gloryfast": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:41:52.116Z",
+    "sourceUrl": "https://6f972d29.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0dsb3J5S2lja2JveGluZ19ITFM/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "GLORY fight programming, not a blank frame. 7.1 seconds of advancing video and increasing decoded audio."
+  },
+  "pflfast": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:41:53.732Z",
+    "sourceUrl": "https://a883593c.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X1BGTE1NQV9ITFM/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "PFL-branded MMA bout with scoreboard. 7.1 seconds of advancing video and increasing decoded audio."
+  },
+  "fitefast": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:42:06.689Z",
+    "sourceUrl": "https://d3d85c7qkywguj.cloudfront.net/scheduler/scheduleMaster/263.m3u8",
+    "resolution": "1920×1080",
+    "note": "SENSHI kickboxing bout on the TrillerTV 24/7 feed. 7.1 seconds of advancing video and increasing decoded audio."
+  },
+  "fifawomen": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:42:06.979Z",
+    "sourceUrl": "https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "FIFA+ Women watermark and Germany–Argentina match footage. 7.4 seconds of advancing video and increasing decoded audio."
+  },
+  "tennisplus2": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:42:17.147Z",
+    "sourceUrl": "https://mumbai-edge.smartplaytv.in/Tennis2/index.m3u8",
+    "resolution": "1920×1080",
+    "note": "T2 Tennis Channel watermark and Shelton–Alcaraz match footage. 7.0 seconds of advancing video and increasing decoded audio."
+  },
+  "accdn": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:43:30.161Z",
+    "sourceUrl": "https://raycom-accdn-firetv.amagi.tv/playlist.m3u8",
+    "resolution": "1920×1080",
+    "note": "ACCDN-branded college sports broadcast with running scores. 7.2 seconds of advancing video and increasing decoded audio."
+  },
+  "golfcz": {
+    "result": "playback-screened",
+    "testedAt": "2026-12-06T22:43:30.050Z",
+    "sourceUrl": "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
+    "resolution": "1280×720",
+    "note": "Golf Channel Czechia watermark and feature programming. 7.2 seconds of advancing video and increasing decoded audio."
+  }
+},
+  logoSourceMeta:{
+  "reviewedAt": "2026-12-05",
+  "note": "Locally stored broadcaster marks matched through broadcaster media pages, Wikimedia Commons and the IPTV-org logo index. New Billiard TV and FloHockey logos come from owner-published assets. Marks belong to their respective owners."
+},
+  researchDate:"2026-12-06"
 };
-
-/* Local copies prevent channel cards from depending on third-party image hosts at runtime. */
-const CHANNEL_LOGOS = Object.freeze({
-  superrtl:'./assets/logos/superrtl.png',
-  nitro:'./assets/logos/nitro.png',
-  rtlup:'./assets/logos/rtlup.png',
-  voxup:'./assets/logos/voxup.png',
-  dmax:'./assets/logos/dmax.png',
-  tlc:'./assets/logos/tlc.png',
-  kabeleinsdoku:'./assets/logos/kabeleinsdoku.png',
-  prosiebenmaxx:'./assets/logos/prosiebenmaxx.png',
-  swrbw:'./assets/logos/swrbw.png',
-  welt:'./assets/logos/welt.png',
-  disneyde:'./assets/logos/disneyde.png',
-  nickde:'./assets/logos/nickde.png',
-  beinxtraes:'./assets/logos/beinxtraes.png',
-  pgatourfast:'./assets/logos/pgatourfast.png',
-  rallyfast:'./assets/logos/rallyfast.png',
-  fifapluses:'./assets/logos/fifapluses.png',
-
-  alexberlin:'./assets/logos/alexberlin.png',
-  dokusat:'./assets/logos/dokusat.png',
-  hr:'./assets/logos/hr.png',
-  brnorth:'./assets/logos/br.png',
-  terramater:'./assets/logos/terramater.png',
-  redbulltv:'./assets/logos/redbulltv.png',
-  morethansports:'./assets/logos/morethansports.png',
-  teledeporte:'./assets/logos/teledeporte.png',
-  df1:'./assets/logos/df1.png',
-  motorvision:'./assets/logos/motorvision.png',
-  worldfreesports:'./assets/logos/worldfreesports.png',
-  fifaplusfast:'./assets/logos/fifaplus.png',
-  tennischannel:'./assets/logos/tennischannel.png',
-  billiardtv:'./assets/logos/billiardtv.png',
-  flohockey:'./assets/logos/flohockey.png',
-  ard:'./assets/logos/ard.png',
-  zdf:'./assets/logos/zdf.png',
-  rtl:'./assets/logos/rtl.png',
-  prosieben:'./assets/logos/prosieben.png',
-  sat1:'./assets/logos/sat1.png',
-  kabeleins:'./assets/logos/kabeleins.png',
-  arte:'./assets/logos/arte.png',
-  '3sat':'./assets/logos/3sat.png',
-  zdfinfo:'./assets/logos/zdfinfo.png',
-  zdfneo:'./assets/logos/zdfneo.png',
-  tagesschau24:'./assets/logos/tagesschau24.png',
-  phoenix:'./assets/logos/phoenix.png',
-  one:'./assets/logos/one.png',
-  kika:'./assets/logos/kika.png',
-  ndrworld:'./assets/logos/ndr.png',
-  wdr:'./assets/logos/wdr.png',
-  hamburg1:'./assets/logos/hamburg1.png',
-  nrwision:'./assets/logos/nrwision.png',
-  qvc:'./assets/logos/qvc.png',
-  dw:'./assets/logos/dw.png',
-  dwes:'./assets/logos/dw.png',
-  ardalpha:'./assets/logos/ardalpha.png',
-  brsouth:'./assets/logos/br.png',
-  rtlzwei:'./assets/logos/rtlzwei.png',
-  ntv:'./assets/logos/ntv.png',
-  vox:'./assets/logos/vox.png',
-  skyde1:'./assets/logos/skyde1.png',
-  skyde2:'./assets/logos/skyde2.png',
-  skydef1:'./assets/logos/skydef1.png',
-  skydepl:'./assets/logos/skydepl.png',
-  skyukmain:'./assets/logos/skyukmain.png',
-  skyukf1:'./assets/logos/skyukf1.png',
-  skyukpl:'./assets/logos/skyukpl.png',
-  eurosportde:'./assets/logos/eurosport.png',
-  eurosportes:'./assets/logos/eurosport.png',
-  skybuli:'./assets/logos/skybuli.png',
-  skytop:'./assets/logos/skytop.png',
-  skymix:'./assets/logos/skymix.png',
-  skyukfootball:'./assets/logos/skyukfootball.png',
-  skyukcricket:'./assets/logos/skyukcricket.png',
-  skyuktennis:'./assets/logos/skyuktennis.png',
-  daznf1es:'./assets/logos/daznf1.png',
-  sport1free:'./assets/logos/sport1.png',
-  sport1:'./assets/logos/sport1.png'
-});
-for (const channel of window.TV_DATA.channels) channel.logo = CHANNEL_LOGOS[channel.id];

@@ -171,3 +171,9 @@
 .playback-audit-badge{border:1px solid #42607a;background:#13243b;color:#b8cce1;border-radius:20px;font-size:10px;font-weight:700;line-height:1.35;padding:3px 8px}
 .playback-audit-badge.good{color:#92edb1;border-color:#427b64;background:#112c27ed}
 .playback-audit-badge.warning{color:#ffd698;border-color:#7c603b;background:#2c2319eb}
+
+.sport-brand{font-size:0!important;background:radial-gradient(ellipse at center,#1d4264,#0f2035 70%);display:flex;align-items:center;justify-content:center}
+.sport-brand .sport-channel-logo{width:72%;height:78%;max-height:105px;background:none;border:0}
+.sport-brand .sport-channel-logo img{width:100%;height:100%;object-fit:contain}
+.sport-brand .sport-channel-logo .channel-logo-fallback{font-size:17px}
+.sport-content>span:not(.sport-tier){font-size:11px;line-height:1.35}

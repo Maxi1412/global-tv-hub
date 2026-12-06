@@ -1,5 +1,11 @@
 # Global TV Hub changelog
 
+## v0.17.18 — 2026-12-06
+
+- Rechecked the lineup through normal Play, repaired available German sources, and removed channels and provider-only cards that could not play in the app.
+- Added international cricket, rugby, golf, football, ice hockey, college sports, combat and tennis feeds. Sports categories now contain direct-play cards only.
+- Existing matched programme guides and on-device favourites are retained; unmatched guides stay blank. See the [lineup audit](PLAYBACK_AUDIT_2026-12-06-LINEUP.md). Shell cache v36.
+
 ## v0.17.17 — 2026-12-06
 
 - Recheck normal playback across all 75 catalogue channels and publish the [channel-by-channel audit](PLAYBACK_AUDIT_2026-12-06.md).

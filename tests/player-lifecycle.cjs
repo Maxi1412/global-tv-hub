@@ -69,7 +69,7 @@ assert.notEqual(reload.api.channelBadge(reload.api.lookup('ard')).text,'PROGRAMM
 saved['gtvh-streamHealth']=JSON.stringify({ard:{status:'Signal decoded',detail:'1920×1080',at:'2026-10-23T00:00:00Z'}});
 const later=boot();
 assert.doesNotMatch(later.api.channelBadge(later.api.lookup('ard')).text,/^PLAYING/,'old persisted success must not become current proof');
-assert.equal(later.api.channelBadge(later.api.lookup('phoenix')).text,'NO IN-APP FEED');
+assert.notEqual(later.api.lookup('phoenix').id,'phoenix','retired stations do not resolve from the catalogue');
 const publicAudit=later.window.TV_DATA.releaseAudit.redbulltv;
 const redbull=later.api.lookup('redbulltv');
 later.window.TV_DATA.releaseAudit.redbulltv={...publicAudit,result:'playback-screened',sourceUrl:redbull.streams[0].url,resolution:'1280×720'};
