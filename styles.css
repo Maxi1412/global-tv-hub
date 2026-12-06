@@ -158,3 +158,16 @@
 .home-layout .sport-content .sport-tier{margin-top:auto;max-width:100%;white-space:normal}
 .home-layout .sport-content>span:not(.sport-tier){margin-bottom:5px}
 .home-layout .sports-grid{grid-auto-rows:1fr}
+
+.sport-tier.good{border-color:#427b64;color:#92edb1!important;background:#112c27ed}
+.sport-tier.warning{border-color:#7c603b;color:#ffd698!important;background:#2c2319eb}
+.sport-tier.blue{border-color:#148ee5;color:#9edbff!important;background:#063a66e6}
+
+.live-resolution{margin:8px 0 0;font-size:13px;font-weight:700;color:#a6e5ff}
+.live-resolution[hidden]{display:none}
+
+.playback-summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.playback-summary .live-resolution{margin:0}
+.playback-audit-badge{border:1px solid #42607a;background:#13243b;color:#b8cce1;border-radius:20px;font-size:10px;font-weight:700;line-height:1.35;padding:3px 8px}
+.playback-audit-badge.good{color:#92edb1;border-color:#427b64;background:#112c27ed}
+.playback-audit-badge.warning{color:#ffd698;border-color:#7c603b;background:#2c2319eb}

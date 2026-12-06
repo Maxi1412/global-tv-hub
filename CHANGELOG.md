@@ -1,5 +1,11 @@
 # Global TV Hub changelog
 
+## v0.17.17 — 2026-12-06
+
+- Recheck normal playback across all 75 catalogue channels and publish the [channel-by-channel audit](PLAYBACK_AUDIT_2026-12-06.md).
+- Show the same verification badge and measured resolution in TV and Sports, and show current pixel dimensions alongside the live player.
+- Keep prior same-feed programme checks available when a new sample catches only a break. Rights notices, unchecked embeds, and listings without an in-app feed stay distinct. Shell cache v35.
+
 ## v0.17.16 — 2026-12-05
 
 - Fetch the newest public programme guide snapshot from the same GitHub repository on the published app. A scheduled guide update no longer has to wait for a website rebuild to reach viewers.
