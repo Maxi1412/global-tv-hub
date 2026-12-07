@@ -67,6 +67,7 @@ try {
  }
  // With the real playback engine and no Cast stub, verify the receiver link selects a channel and Play advances.
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+ await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (Linux; Android 15; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36'});
  await send('Page.navigate',{url:start+'?mockcast=none#live?channel=ard'});
  await wait('document.querySelector("#device-panel")');
  await ev('document.querySelector("#device-panel summary").click()');
@@ -74,11 +75,16 @@ try {
  await ev('document.querySelector("[data-device=cast]").click()');
  await wait('document.querySelector("[data-device=cast]").textContent==="Check for Google Cast"');
  assert.equal(await ev('window.chooserCalls||0'),0,'known no-device state must not open Android chooser');
- assert(await ev('document.querySelector("#device-panel a")?.href.endsWith("tv.html")'));
+ assert(await ev('Array.from(document.querySelectorAll("#device-panel a")).some(a=>a.href.endsWith("tv.html"))'));
+ assert.equal(await ev('document.querySelector("#android-mirror")?.getAttribute("href")'),'intent:#Intent;action=android.settings.CAST_SETTINGS;category=android.intent.category.BROWSABLE;end');
+ assert(await ev('document.querySelector("#android-mirror").getBoundingClientRect().height>=44'));
+ await ev(`(()=>{const video=document.querySelector('video');window.mirrorInitialVideo=video;document.querySelector('#android-mirror').addEventListener('click',e=>e.preventDefault(),{once:true});document.querySelector('#android-mirror').click()})()`);
+ assert(await ev('document.querySelector("video")===window.mirrorInitialVideo && (window.chooserCalls||0)===0'),'screen mirroring must not replace the player or call Google Cast');
  const mobileBox=await ev('(()=>{let p=document.querySelector("#device-panel");p.scrollIntoView();let b=p.getBoundingClientRect();return {x:b.x,y:b.y+scrollY,width:b.width,height:b.height,scale:1}})()');
  const mobileShot=await send('Page.captureScreenshot',{format:'png',clip:mobileBox,captureBeyondViewport:true});
  await fs.writeFile(path.resolve('..','TV Hub No Cast.png'),Buffer.from(mobileShot.data,'base64'));
  await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+ await send('Emulation.setUserAgentOverride',{userAgent:''});
  await send('Page.navigate',{url:start+'tv.html#live?channel=ard'});
  await wait('document.body.classList.contains("tv-mode")&&document.activeElement?.matches(".player-actions [data-attempt]")');
  assert(await ev('document.querySelector("#player-status").textContent.includes("Das Erste") && !document.querySelector("#device-panel")'));

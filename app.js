@@ -5,7 +5,7 @@ const catalog = window.TV_DATA;
 const fixedChannels = catalog.channels;
 const tvMode=document.body?.classList?.contains('tv-mode')===true;
 const sports = catalog.sports;
-const APP_VERSION='0.17.20';
+const APP_VERSION='0.17.21';
 const ICONS={
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   tv:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="m8 2 4 3 4-3M8 22h8"/>',
@@ -289,11 +289,15 @@ function updateChannelList(){
 }
 let castContext=null,castName='',castBusy=false,castLoadSerial=0,castMessage='';
 function castPublic(c){return !!window.TV_CAST&&fixedChannels.includes(c);}
+function androidMirroring(){return navigator.userAgentData?.platform==='Android'||/\bAndroid\b/i.test(navigator.userAgent);}
+// A user-tapped Android intent opens the system settings where the OS exposes a browsable Cast screen.
+const ANDROID_CAST_SETTINGS='intent:#Intent;action=android.settings.CAST_SETTINGS;category=android.intent.category.BROWSABLE;end';
 function castMarkup(c){
  const publicChannel=castPublic(c), candidate=publicChannel&&!linkedSource(c.id)&&window.TV_CAST.publicCandidate(c,activeSourceUrl);
  const tvLink=publicChannel?window.TV_CAST.tvLink(location.href,c.id):'';
  const baseLink=publicChannel?window.TV_CAST.tvLink(location.href):'';
- return `<details class="device-panel" id="device-panel"><summary>${icon('tv')} Watch on another screen</summary><div class="device-body"><div class="quick-actions">${candidate?'<button class="btn small primary" type="button" data-device="cast">Cast to TV</button>':''}<button class="btn small" type="button" data-device="airplay" hidden>AirPlay</button><button class="btn small" type="button" data-device="disconnect" hidden>Stop casting</button>${tvLink?'<button class="btn small" type="button" data-device="copy">Copy channel link</button>':''}</div><p id="device-status" class="small-text" role="status">${esc(castMessage)}</p>${tvLink?`<label class="small-text" for="device-link"><strong>LG browser or PC</strong></label><p class="small-text">Open <a href="${esc(baseLink)}" target="_blank" rel="noopener">TV mode</a> in the LG browser. Choose a channel with the remote and press Play. The link below opens the same channel on a TV or PC without pairing.</p><input id="device-link" type="text" value="${esc(tvLink)}" readonly aria-label="Channel link for another device" spellcheck="false">`:'<p class="small-text">Custom streams stay on this device. Use your device’s screen mirroring if supported.</p>'}<p class="small-text">${candidate?'For Cast, use Chrome and put both devices on the same Wi-Fi. ':''}No Cast on your LG? Try LG Screen Share with your phone’s mirroring feature, or Win + K from Windows.</p>${publicChannel&&!candidate?'<p class="small-text">Direct Cast is not available for this player or a locally linked source. The channel link opens the public feed, never your private URL.</p>':''}</div></details>`;
+ const mirror=androidMirroring();
+ return `<details class="device-panel" id="device-panel"><summary>${icon('tv')} Connect to another device</summary><div class="device-body"><div class="quick-actions">${mirror?`<a class="btn small primary" id="android-mirror" href="${ANDROID_CAST_SETTINGS}" aria-describedby="android-mirror-help">Mirror to LG / TV</a>`:''}${candidate?`<button class="btn small ${mirror?'':'primary'}" type="button" data-device="cast">Google Cast</button>`:''}<button class="btn small" type="button" data-device="airplay" hidden>AirPlay</button><button class="btn small" type="button" data-device="disconnect" hidden>Stop casting</button>${tvLink?'<button class="btn small" type="button" data-device="copy">Copy channel link</button>':''}</div>${mirror?'<p class="small-text" id="android-mirror-help">For an LG with Screen Share, open it on the TV if needed. Tap Mirror to open Android Cast settings, select your TV, accept on the TV if asked, then return to the playing channel. If settings do not open, use the Cast or Screen Mirroring shortcut.</p>':''}<p id="device-status" class="small-text" role="status">${esc(castMessage)}</p>${tvLink?`<label class="small-text" for="device-link"><strong>LG browser or PC</strong></label><p class="small-text">Open <a href="${esc(baseLink)}" target="_blank" rel="noopener">TV mode</a> in the LG browser. Choose a channel with the remote and press Play. The link below opens the same channel on a TV or PC without pairing.</p><input id="device-link" type="text" value="${esc(tvLink)}" readonly aria-label="Channel link for another device" spellcheck="false">`:'<p class="small-text">Custom streams stay on this device. Use your device’s screen mirroring if supported.</p>'}<p class="small-text">${candidate?'For Cast, use Chrome and put both devices on the same Wi-Fi. ':''}No Cast on your LG? Try LG Screen Share with your phone’s mirroring feature, or Win + K from Windows.</p>${publicChannel&&!candidate?'<p class="small-text">Direct Cast is not available for this player or a locally linked source. The channel link opens the public feed, never your private URL.</p>':''}</div></details>`;
 }
 function setDeviceStatus(message){
  castMessage=message;const el=document.getElementById('device-status');if(el)el.textContent=message;
@@ -306,7 +310,7 @@ function syncDevicePanel(){
  if(stop)stop.hidden=!castContext?.getCurrentSession();
  if(cast){
   cast.disabled=castBusy;
-  cast.textContent=window.TV_CAST.noCastDevices(castContext,window.cast?.framework)?'Check for Google Cast':'Cast to TV';
+  cast.textContent=window.TV_CAST.noCastDevices(castContext,window.cast?.framework)?'Check for Google Cast':'Google Cast';
  }
  const video=document.getElementById('stream-video');
  if(air)air.hidden=typeof video?.webkitShowPlaybackTargetPicker!=='function'||!!linkedSource(state.selected)||!castPublic(lookup(state.selected));
@@ -332,8 +336,8 @@ function wireDevicePanel(){
  panel.addEventListener('toggle',()=>{
   if(!panel.open||!panel.querySelector('[data-device="cast"]'))return;
   prepareCasting().then(ctx=>{
-   if(document.getElementById('device-panel')===panel&&!castBusy&&window.TV_CAST.noCastDevices(ctx,window.cast?.framework))setDeviceStatus('No Google Cast device detected. An LG can be on the same Wi-Fi and still use Screen Share instead. Try TV mode below.');
-  }).catch(()=>{if(document.getElementById('device-panel')===panel&&!castBusy)setDeviceStatus('Google Cast is unavailable here. Try Chrome, TV mode, or LG Screen Share below.');});
+   if(document.getElementById('device-panel')===panel&&!castBusy&&window.TV_CAST.noCastDevices(ctx,window.cast?.framework))setDeviceStatus('No Google Cast device detected. For LG Screen Share, use Mirror to LG / TV on Android, or use TV mode.');
+  }).catch(()=>{if(document.getElementById('device-panel')===panel&&!castBusy)setDeviceStatus('Google Cast is unavailable here. Use Android screen mirroring or TV mode.');});
  });
 }
 async function deviceAction(action){
@@ -360,7 +364,7 @@ async function deviceAction(action){
  try{
   const ctx=castContext||await prepareCasting();
   if(!ctx.getCurrentSession()&&window.TV_CAST.noCastDevices(ctx,window.cast?.framework)){
-   setDeviceStatus('No Google Cast device detected. An LG can be on the same Wi-Fi and still use Screen Share instead. Try TV mode below.');return;
+   setDeviceStatus('No Google Cast device detected. For LG Screen Share, use Mirror to LG / TV on Android, or use TV mode.');return;
   }
   if(!ctx.getCurrentSession())await ctx.requestSession();
   const session=ctx.getCurrentSession();
@@ -552,7 +556,7 @@ if(typeof document.addEventListener==='function')document.addEventListener('visi
 
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-shell-v38';
+ const expectedShell='global-tv-hub-shell-v39';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){
