@@ -241,12 +241,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.18';
+  const versioned='./'+script+'?v=0.17.19';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v36"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v37"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 for(const c of catalog.channels)assert.ok(sw.includes(JSON.stringify(c.logo.split('/').pop().replace(/\.png$/,''))),c.id+' logo cached offline');
 const appSource=readFileSync(join(root,'app.js'),'utf8');
@@ -264,6 +264,7 @@ assert.ok(existsSync(join(root,'.github','workflows','update-epg.yml')),'schedul
 assert.ok(existsSync(join(root,'tests','browser-full-playback-audit.js')),'repeatable full-catalogue browser playback audit');
 assert.ok(existsSync(join(root,'tests','browser-visual-content-audit.js')),'repeatable visible-frame capture audit');
 assert.ok(existsSync(join(root,'tests','browser-source-fallback.js')),'real-browser primary-failure fallback regression');
+require('./cast.cjs');
 require('./player-lifecycle.cjs');
 require('./source-manifest-timing.cjs');
 require('./guide.cjs');

@@ -4,7 +4,7 @@ const app = document.getElementById('app');
 const catalog = window.TV_DATA;
 const fixedChannels = catalog.channels;
 const sports = catalog.sports;
-const APP_VERSION='0.17.18';
+const APP_VERSION='0.17.19';
 const ICONS={
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   tv:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="m8 2 4 3 4-3M8 22h8"/>',
@@ -230,7 +230,7 @@ const routeIcons={home:'home',tv:'tv',live:'play',sports:'trophy',guide:'calenda
 function persist(){storage.set('favorites',[...fav]);storage.set('history',recent);storage.set('custom',customChannels);storage.set('linkedFeeds',linkedFeeds);storage.set('workingSources',workingSources);}
 function lookup(id){return channels.find(x=>x.id===id)||channels[0];}
 function stopPlayback(){playToken++;currentHealth=null;if(playbackTimer){clearTimeout(playbackTimer);playbackTimer=null;}if(startupProgressTimer){clearTimeout(startupProgressTimer);startupProgressTimer=null;}if(playerCleanup){playerCleanup();playerCleanup=null;}if(activeHls){activeHls.destroy();activeHls=null;}const vid=document.getElementById('stream-video');if(vid){vid.pause();vid.removeAttribute('src');vid.load();vid.classList.remove('active');}}
-function navigate(to,params={}){if(!routes.includes(to))return;if(state.page==='live')stopPlayback();state.page=to;Object.assign(state,params);if(to==='live')state.filter='All';state.playerStatus='';state.playerError=false;window.history.replaceState(null,'','#'+to);render();if(to==='live'&&sourcesFor(lookup(state.selected)).length)attemptPlayback();window.scrollTo({top:0,behavior:'instant'});}
+function navigate(to,params={}){if(!routes.includes(to))return;if(state.page==='live')stopPlayback();state.page=to;Object.assign(state,params);if(to==='live')state.filter='All';state.playerStatus='';state.playerError=false;window.history.replaceState(null,'',to==='live'&&window.TV_CAST&&fixedChannels.some(c=>c.id===state.selected)?'#live?channel='+encodeURIComponent(state.selected):'#'+to);render();if(to==='live'&&sourcesFor(lookup(state.selected)).length)attemptPlayback();window.scrollTo({top:0,behavior:'instant'});}
 function openOfficial(url){const u=safeUrl(url);if(!u){toast('No verified official website for this item.');return;}window.open(u,'_blank','noopener,noreferrer');}
 function toast(message){const t=document.getElementById('toast');if(!t)return;t.textContent=message;t.hidden=false;if(toastTimeout)clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>{t.hidden=true},4200);}
 function toggleFavorite(id){if(fav.has(id))fav.delete(id);else fav.add(id);persist();if(state.page==='live'){
@@ -269,7 +269,7 @@ function playerOverlay(c){
  const playableMessage=configuredSourceAudit(c)?.result==='programme-blackout'
   ?'A signal is available, but the latest picture check showed the broadcaster’s rights slate. Tap Play to see whether the programme has changed.'
   :configuredSourceAudit(c)?.result==='playback-screened'?catalogueStatus(c)+'. Tap Play to watch.':'Tap Play to load the channel. Availability can change.';
- return `<div class="player-back" id="player-back"></div><div class="player-overlay" id="player-overlay"><span class="play-symbol">${icon(playable?'play':'tv')}</span><h2>${esc(c.name)}</h2><p>${playable?playableMessage:'No in-app stream is available for this channel. '+esc(c.geo||'Provider access is required.')}</p><div class="quick-actions" style="justify-content:center">${playable?`<button class="btn primary" data-attempt="1">${icon('play')} Play in app</button>`:''}</div></div><video id="stream-video" playsinline controls preload="none" aria-label="Live TV player"></video>`;
+ return `<div class="player-back" id="player-back"></div><div class="player-overlay" id="player-overlay"><span class="play-symbol">${icon(playable?'play':'tv')}</span><h2>${esc(c.name)}</h2><p>${playable?playableMessage:'No in-app stream is available for this channel. '+esc(c.geo||'Provider access is required.')}</p><div class="quick-actions" style="justify-content:center">${playable?`<button class="btn primary" data-attempt="1">${icon('play')} Play in app</button>`:''}</div></div><video id="stream-video" ${(!fixedChannels.includes(c)||linkedSource(c.id))?'disableremoteplayback x-webkit-airplay="deny"':'x-webkit-airplay="allow"'} playsinline controls preload="none" aria-label="Live TV player"></video>`;
 }
 function playerPanel(c){
  const sourceList=sourcesFor(c);const embed=embedFor(c);
@@ -286,10 +286,93 @@ function updateChannelList(){
  // Keep the video/iframe connected: rebuilding the whole app can reset playback.
  if(state.page==='live'&&panel)panel.innerHTML=channelListContents();else render();
 }
+let castContext=null,castName='',castBusy=false,castLoadSerial=0,castMessage='';
+function castPublic(c){return !!window.TV_CAST&&fixedChannels.includes(c);}
+function castMarkup(c){
+ const publicChannel=castPublic(c), candidate=publicChannel&&!linkedSource(c.id)&&window.TV_CAST.publicCandidate(c,activeSourceUrl);
+ const tvLink=publicChannel?window.TV_CAST.channelLink(location.href,c.id):'';
+ return `<details class="device-panel" id="device-panel"><summary>${icon('tv')} Watch on another screen</summary><div class="device-body"><div class="quick-actions">${candidate?'<button class="btn small primary" type="button" data-device="cast">Cast to TV</button>':''}<button class="btn small" type="button" data-device="airplay" hidden>AirPlay</button><button class="btn small" type="button" data-device="disconnect" hidden>Stop casting</button>${tvLink?'<button class="btn small" type="button" data-device="copy">Copy channel link</button>':''}</div><p id="device-status" class="small-text" role="status">${esc(castMessage)}</p>${tvLink?`<label class="small-text" for="device-link"><strong>LG TV browser or another PC</strong></label><p class="small-text">Open this link on the other screen and press Play. This starts a separate stream and does not pair the devices.</p><input id="device-link" type="text" value="${esc(tvLink)}" readonly aria-label="Channel link for another device" spellcheck="false">`:'<p class="small-text">Custom streams stay on this device. Use your device’s screen mirroring if supported.</p>'}<p class="small-text">${candidate?'For Cast, use Chrome and put both devices on the same Wi-Fi. ':''}No Cast on your LG? Try LG Screen Share with your phone’s mirroring feature, or Win + K from Windows.</p>${publicChannel&&!candidate?'<p class="small-text">Direct Cast is not available for this player or a locally linked source. The channel link opens the public feed, never your private URL.</p>':''}</div></details>`;
+}
+function setDeviceStatus(message){
+ castMessage=message;const el=document.getElementById('device-status');if(el)el.textContent=message;
+}
+function syncDevicePanel(){
+ const panel=document.getElementById('device-panel');if(!panel)return;
+ const stop=panel.querySelector('[data-device="disconnect"]');
+ const cast=panel.querySelector('[data-device="cast"]');
+ const air=panel.querySelector('[data-device="airplay"]');
+ if(stop)stop.hidden=!castContext?.getCurrentSession();
+ if(cast)cast.disabled=castBusy;
+ const video=document.getElementById('stream-video');
+ if(air)air.hidden=typeof video?.webkitShowPlaybackTargetPicker!=='function'||!!linkedSource(state.selected)||!castPublic(lookup(state.selected));
+}
+function prepareCasting(){
+ if(castContext)return Promise.resolve(castContext);
+ return window.TV_CAST.prepare().then(ctx=>{
+  if(!castContext){
+   castContext=ctx;
+   ctx.addEventListener(window.cast.framework.CastContextEventType.SESSION_STATE_CHANGED,()=>{
+    if(!ctx.getCurrentSession()&&castName){castName='';setDeviceStatus('Cast disconnected. Press Play to watch here.');}
+    syncDevicePanel();
+   });
+  }
+  syncDevicePanel();return castContext;
+ });
+}
+function wireDevicePanel(){
+ const panel=document.getElementById('device-panel');if(!panel)return;
+ syncDevicePanel();
+ panel.addEventListener('toggle',()=>{
+  if(!panel.open||!panel.querySelector('[data-device="cast"]'))return;
+  prepareCasting().catch(()=>{if(document.getElementById('device-panel')===panel&&!castBusy)setDeviceStatus('Google Cast is unavailable here. Try Chrome, the channel link, or screen mirroring below.');});
+ });
+}
+async function deviceAction(action){
+ const c=lookup(state.selected), video=document.getElementById('stream-video');
+ if(action==='copy'){
+  const link=document.getElementById('device-link');if(!link)return;
+  try{await navigator.clipboard.writeText(link.value);setDeviceStatus('Channel link copied.');}
+  catch{link.focus();link.select();setDeviceStatus('Copy the selected link to open on another screen.');}
+  return;
+ }
+ if(action==='disconnect'){
+  castLoadSerial++;
+  castContext?.endCurrentSession(true);castName='';setDeviceStatus('Casting stopped. Press Play to watch here.');syncDevicePanel();return;
+ }
+ if(action==='airplay'){
+  if(!castPublic(c)||linkedSource(c.id)||typeof video?.webkitShowPlaybackTargetPicker!=='function')return;
+  if(!video.src){setDeviceStatus('Press Play first, then choose AirPlay.');return;}
+  try{video.webkitShowPlaybackTargetPicker();}catch{setDeviceStatus('AirPlay could not open. Use the channel link or Apple’s Screen Mirroring.');}
+  return;
+ }
+ if(action!=='cast'||castBusy||!castPublic(c)||linkedSource(c.id))return;
+ const source=window.TV_CAST.publicCandidate(c,activeSourceUrl);if(!source)return;
+ castBusy=true;const serial=++castLoadSerial;syncDevicePanel();setDeviceStatus('Looking for Google Cast devices on your Wi-Fi…');
+ try{
+  const ctx=castContext||await prepareCasting();
+  if(!ctx.getCurrentSession())await ctx.requestSession();
+  const session=ctx.getCurrentSession();
+  if(!session)throw new Error('No Cast session');
+  const fmp4=await window.TV_CAST.inspectFmp4(source);
+  if(serial!==castLoadSerial||session!==ctx.getCurrentSession())return;
+  await session.loadMedia(window.TV_CAST.loadRequest(c.name,source,window.chrome.cast.media,fmp4));
+  if(serial!==castLoadSerial)return;
+  castName=c.name;
+  if(state.page==='live'&&state.selected===c.id){stopPlayback();for(const id of ['player-overlay','player-back']){const el=document.getElementById(id);if(el)el.style.display='block';}const pixels=document.getElementById('live-resolution');if(pixels)pixels.hidden=true;setAttemptControls('Play here');setPlayerStatus('Sent '+c.name+' to the TV.');}
+  setDeviceStatus('Sent '+c.name+' to '+(session.getCastDevice()?.friendlyName||'your TV')+'. Check the picture on the TV.');
+ }catch(err){
+  if(serial!==castLoadSerial)return;
+  const code=typeof err==='string'?err:err?.code;
+  setDeviceStatus(code==='cancel'?'Device selection cancelled.':
+   code==='receiver_unavailable'?'No Google Cast device found. Check the same Wi-Fi or try the LG TV browser option.':
+   'Google Cast could not start this channel. Try the channel link or screen mirroring. Local playback was not stopped.');
+ }finally{castBusy=false;syncDevicePanel();}
+}
+
 function liveView(){
  const c=lookup(state.selected);const badge=channelBadge(c);
  const initialStatus=embedFor(c)?'Official embedded player loaded inside Global TV Hub':sourcesFor(c).length?(configuredSourceAudit(c)?.result==='programme-blackout'?'Tap Play · the latest picture check showed a rights notice':'Press Play to watch'):'Unavailable inside the app · '+(c.geo||'no authorised player configured');
- return `<div class="page-header"><div><h1>Live TV</h1><p>Choose a channel and press Play. The latest playback check appears in Channel details.</p></div><span class="tiny-stat">${channels.length} listed · ${hlsChannelCount()} HLS + ${channels.filter(c=>embedFor(c)).length} official embed</span></div><div class="live-layout"><div class="stage"><div class="player" id="player-container">${playerOverlay(c)}</div><div class="player-actions"><button class="btn small" data-fav="${esc(c.id)}">${icon('heart')} ${fav.has(c.id)?'Remove favourite':'Add to favourites'}</button>${sourcesFor(c).length?`<button class="btn small" data-attempt="1">${icon('play')} Play / retry</button>${sourcesFor(c).length>1?`<button class="btn small" data-next-source="1">${icon('arrow')} Try another feed</button>`:''}<button class="btn small" data-rights="1">${icon('info')} Report rights slate</button><button class="btn small" data-m3u="${esc(c.id)}">${icon('download')} VLC export</button>`:''}</div><div class="playback-summary"><span class="playback-audit-badge ${esc(badge.tone)}" title="Published playback check">${esc(badge.text)}</span><p id="live-resolution" class="live-resolution" hidden></p></div><div id="player-status" class="player-status" aria-live="polite">Selected: ${esc(c.name)} · ${esc(initialStatus)}</div>${channelSchedule(c)}</div><aside class="aside"><div class="panel" id="channel-list-panel">${channelListContents()}</div>${playerPanel(c)}</aside></div>`;
+ return `<div class="page-header"><div><h1>Live TV</h1><p>Choose a channel and press Play. The latest playback check appears in Channel details.</p></div><span class="tiny-stat">${channels.length} listed · ${hlsChannelCount()} HLS + ${channels.filter(c=>embedFor(c)).length} official embed</span></div><div class="live-layout"><div class="stage"><div class="player" id="player-container">${playerOverlay(c)}</div><div class="player-actions"><button class="btn small" data-fav="${esc(c.id)}">${icon('heart')} ${fav.has(c.id)?'Remove favourite':'Add to favourites'}</button>${sourcesFor(c).length?`<button class="btn small" data-attempt="1">${icon('play')} Play / retry</button>${sourcesFor(c).length>1?`<button class="btn small" data-next-source="1">${icon('arrow')} Try another feed</button>`:''}<button class="btn small" data-rights="1">${icon('info')} Report rights slate</button><button class="btn small" data-m3u="${esc(c.id)}">${icon('download')} VLC export</button>`:''}</div>${castMarkup(c)}<div class="playback-summary"><span class="playback-audit-badge ${esc(badge.tone)}" title="Published playback check">${esc(badge.text)}</span><p id="live-resolution" class="live-resolution" hidden></p></div><div id="player-status" class="player-status" aria-live="polite">Selected: ${esc(c.name)} · ${esc(initialStatus)}</div>${channelSchedule(c)}</div><aside class="aside"><div class="panel" id="channel-list-panel">${channelListContents()}</div>${playerPanel(c)}</aside></div>`;
 }
 function guideView(){const guideChannels=channels.filter(guideGroupMatches);return `<div class="page-header"><div><h1>TV Programme Guide</h1><p>Current, upcoming and next-day television programmes in your local time.</p></div><span class="tiny-stat">${epgState.status==='ready'?`${fixedChannels.filter(c=>epgState.data.channels[c.id]?.length).length} channels with listings`:epgState.status==='loading'?'Loading EPG':'EPG unavailable'}</span></div><div class="epg-guide-controls">${guideDateTabs()}<div class="chips">${['All','German TV','Sports','News & Culture'].map(group=>`<button class="chip ${state.guideFilter===group?'active':''}" data-guide-filter="${esc(group)}">${esc(group)}</button>`).join('')}</div></div><div class="status-line">${icon('info')} Programme titles from ${esc([epgState.data?.provider?.name,...(epgState.data?.secondaryProviders||[]).map(p=>p.name)].filter(Boolean).join(' and ')||'the guide provider')} · ${esc(scheduleAge())}. Listings do not unlock restricted channels.</div><section class="section epg-overview"><div class="epg-overview-head"><h2>${esc(formatGuideDate(state.guideDay))} · ${esc(state.guideFilter)}</h2><span>Now and next</span></div><div id="epg-rows">${guideChannels.map(guideOverviewRow).join('')}</div></section>`;}
 function favoritesView(){
@@ -308,7 +391,7 @@ function settingsView(){return `<div class="page-header"><div><h1>Settings & Sou
  // Live filters, guide days and favourites use targeted updates instead.
  if(document.getElementById('player-container'))stopPlayback();
  const activeTab=state.page==='live'?(lookup(state.selected).category==='Sports'?'sports':'tv'):state.page;
- const nav=routes.filter(p=>p!=='live').map(p=>`<button type="button" data-page="${p}" data-nav="${p}" aria-label="${routeLabel[p]}" class="${activeTab===p?'active':''}" aria-current="${activeTab===p?'page':'false'}">${icon(routeIcons[p])}<span>${routeLabel[p]}</span></button>`).join('');const content={home:home,tv:tvView,live:liveView,sports:sportsView,guide:guideView,favorites:favoritesView,search:searchView,settings:settingsView}[state.page]();app.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-logo">${icon('play')}</span><span>Global TV Hub</span></div><nav class="nav" aria-label="Main navigation">${nav}</nav><div class="sidebar-bottom"><b>Global TV Hub · v${APP_VERSION}</b>Picture-verified audits<br/>Now, next & tomorrow<br/>Source status kept honest</div></aside><main class="main"><header class="topbar"><label class="top-search">${icon('search')}<input id="search-input" type="search" aria-label="Search channels and sports" placeholder="Search channels, shows, sports…" value="${esc(state.search)}" autocomplete="off" /></label><div class="top-right"><button class="mobile-settings" type="button" data-nav="settings" aria-label="Settings" title="Settings">${icon('settings')}</button><span class="date">German TV · Sports · International</span><button id="install-button" class="install-button" ${deferredInstall?'':'hidden'}>Install app</button><div class="avatar">TV</div></div></header>${content}<div class="watch-footnote">Global TV Hub is an independent personal dashboard, not affiliated with listed broadcasters. Channel brands belong to their owners. Availability, rights, subscriptions and geoblocking are controlled by providers.</div></main></div><div class="toast" id="toast" role="status" hidden></div>`;}
+ const nav=routes.filter(p=>p!=='live').map(p=>`<button type="button" data-page="${p}" data-nav="${p}" aria-label="${routeLabel[p]}" class="${activeTab===p?'active':''}" aria-current="${activeTab===p?'page':'false'}">${icon(routeIcons[p])}<span>${routeLabel[p]}</span></button>`).join('');const content={home:home,tv:tvView,live:liveView,sports:sportsView,guide:guideView,favorites:favoritesView,search:searchView,settings:settingsView}[state.page]();app.innerHTML=`<div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-logo">${icon('play')}</span><span>Global TV Hub</span></div><nav class="nav" aria-label="Main navigation">${nav}</nav><div class="sidebar-bottom"><b>Global TV Hub · v${APP_VERSION}</b>Picture-verified audits<br/>Now, next & tomorrow<br/>Source status kept honest</div></aside><main class="main"><header class="topbar"><label class="top-search">${icon('search')}<input id="search-input" type="search" aria-label="Search channels and sports" placeholder="Search channels, shows, sports…" value="${esc(state.search)}" autocomplete="off" /></label><div class="top-right"><button class="mobile-settings" type="button" data-nav="settings" aria-label="Settings" title="Settings">${icon('settings')}</button><span class="date">German TV · Sports · International</span><button id="install-button" class="install-button" ${deferredInstall?'':'hidden'}>Install app</button><div class="avatar">TV</div></div></header>${content}<div class="watch-footnote">Global TV Hub is an independent personal dashboard, not affiliated with listed broadcasters. Channel brands belong to their owners. Availability, rights, subscriptions and geoblocking are controlled by providers.</div></main></div><div class="toast" id="toast" role="status" hidden></div>`;wireDevicePanel();}
 function setPlayerStatus(message,isError=false){state.playerStatus=message;state.playerError=isError;const el=document.getElementById('player-status');if(el){el.textContent=message;el.classList.toggle('error',isError);}}
 function setAttemptControls(label,disabled=false){document.querySelectorAll('[data-attempt]').forEach(button=>{button.disabled=disabled;button.innerHTML=icon('play')+' '+label;});}
 function loadHlsScript(){
@@ -332,7 +415,7 @@ function loadHlsScript(){
 }
 async function attemptPlayback(preferAlternative=false){
  const c=lookup(state.selected);const candidates=sourcesFor(c);const lastActive=activeSourceUrl;
- stopPlayback();const token=playToken;const video=document.getElementById('stream-video');if(!video)return;
+ stopPlayback();activeSourceUrl=null;const token=playToken;const video=document.getElementById('stream-video');if(!video)return;
  if(!candidates.length){setPlayerStatus('No authorised supported stream is available for this channel.',true);return;}
  setAttemptControls('Connecting…',true);
  const overlay=document.getElementById('player-overlay');const backdrop=document.getElementById('player-back');
@@ -380,6 +463,8 @@ async function attemptPlayback(preferAlternative=false){
    if(!src.url.startsWith('https:')&&location.protocol==='https:'){fail('HTTPS is required on this page');return;}
    const nativeHls=!!video.canPlayType('application/vnd.apple.mpegurl');
    try{
+    // Safari needs a native media URL for AirPlay. Chromium still uses HLS.js.
+    if(nativeHls&&navigator.vendor==='Apple Computer, Inc.'&&typeof video.webkitShowPlaybackTargetPicker==='function'){startNative();return;}
     const Hls=await loadHlsScript();if(token!==playToken||finished||current>=ordered.length)return;
     if(!Hls.isSupported()){if(nativeHls)startNative();else fail('HLS unsupported');return;}
      const hls=new Hls({enableWorker:true,lowLatencyMode:false,capLevelToPlayerSize:false,abrEwmaDefaultEstimate:8000000,maxBufferLength:25,backBufferLength:30});activeHls=hls;
@@ -409,7 +494,7 @@ function selectChannel(id){if(!channels.some(c=>c.id===id))return;state.selected
 function addCustom(name,url){if(customChannels.length>=150)throw Error('Maximum of 150 custom channels.');if(!safeUrl(url))throw Error('Enter a valid http(s) stream URL.');const cleaned=name.trim().slice(0,60);if(!cleaned)throw Error('Channel name cannot be empty.');const id='custom-'+cryptoSafeId();const ch={id,name:cleaned,short:cleaned.slice(0,12),category:'Custom',genre:'Your playlist · Unverified',color:'#34598a',official:null,stream:safeUrl(url),geo:'Source not validated',brand:'custom'};customChannels.push(ch);channels=[...fixedChannels,...customChannels];persist();}
 function cryptoSafeId(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
 function parseM3u(content){const lines=content.replace(/^\uFEFF/,'').split(/\r?\n/);if(!lines[0]?.trim().startsWith('#EXTM3U'))throw Error('This is not a recognised M3U playlist.');let pending=null;let count=0;for(const raw of lines.slice(1)){const l=raw.trim();if(l.startsWith('#EXTINF')){const m=l.match(/tvg-name="([^"]+)"/);pending=(m?m[1]:l.split(',').slice(1).join(','))||'IPTV Channel';}else if(l.startsWith('#')){continue;}else if(pending&&safeUrl(l)){if(customChannels.length>=150)break;addCustom(pending,l);count++;pending=null;}}return count;}
-app.addEventListener('click', e => {const el=e.target.closest('[data-nav],[data-channel],[data-official],[data-attempt],[data-next-source],[data-rights],[data-fav],[data-copy],[data-m3u],[data-filter],[data-tv-filter],[data-sport-filter],[data-guide-day],[data-guide-filter],[data-remove],[data-clear],[data-link-channel],[data-unlink],#import-button,#install-button');if(!el)return;if(el.dataset.nav){navigate(el.dataset.nav);return;}if(el.dataset.channel){selectChannel(el.dataset.channel);return;}if(el.dataset.official){const c=lookup(el.dataset.official);if(c.official)openOfficial(c.official);else toast('This custom channel has no official broadcaster page.');return;}if(el.dataset.attempt){attemptPlayback();return;}if(el.dataset.nextSource){attemptPlayback(true);return;}if(el.dataset.rights){recordHealth(state.selected,{label:'Broadcaster feed'},'Programme blocked','Viewer confirmed a rights slate instead of the advertised programme');if(sourcesFor(lookup(state.selected)).length>1)attemptPlayback(true);else setPlayerStatus('Programme blocked on this device. The broadcaster supplied no lawful alternative feed.',true);return;}if(el.dataset.linkChannel){state.linkChannel=el.dataset.linkChannel;navigate('settings');return;}if(el.dataset.unlink){const select=document.getElementById('feed-channel');if(select?.value){delete linkedFeeds[select.value];delete workingSources[select.value];persist();render();toast('Linked source removed.');}return;}if(el.dataset.fav){toggleFavorite(el.dataset.fav);return;}if(el.dataset.copy){copyStream(el.dataset.copy);return;}if(el.dataset.m3u){exportVlc(el.dataset.m3u);return;}if(el.dataset.filter){state.filter=el.dataset.filter;updateChannelList();return;}if(el.dataset.tvFilter){state.tvFilter=el.dataset.tvFilter;render();return;}if(el.dataset.sportFilter){state.sportsFilter=el.dataset.sportFilter;render();return;}if(Object.prototype.hasOwnProperty.call(el.dataset,'guideDay')){state.guideDay=Math.max(0,Math.min(2,Number(el.dataset.guideDay)||0));if(state.page==='live')updateChannelSchedule();else render();return;}if(el.dataset.guideFilter){state.guideFilter=el.dataset.guideFilter;render();return;}if(el.dataset.remove){customChannels=customChannels.filter(c=>c.id!==el.dataset.remove);channels=[...fixedChannels,...customChannels];if(state.selected===el.dataset.remove)state.selected='ard';persist();render();toast('Custom channel removed.');return;}if(el.dataset.clear==='health'){streamHealth={};storage.set('streamHealth',streamHealth);render();toast('Playback diagnostics cleared.');return;}if(el.dataset.clear==='history'){recent=[];persist();render();toast('Recent channels cleared.');return;}if(el.dataset.clear==='favorites'){fav.clear();persist();render();toast('Favourites cleared.');return;}if(el.id==='install-button'&&deferredInstall){deferredInstall.prompt();deferredInstall=null;render();return;}if(el.id==='import-button'){const file=document.getElementById('m3u-file')?.files?.[0];if(!file)return toast('Choose a playlist file first.');if(file.size>1024*1024)return toast('Playlist must be smaller than 1 MB.');file.text().then(t=>{const n=parseM3u(t);render();toast(`Imported ${n} playlist channels.`);}).catch(e=>toast(e.message));}});
+app.addEventListener('click', e => {const el=e.target.closest('[data-nav],[data-channel],[data-official],[data-attempt],[data-device],[data-next-source],[data-rights],[data-fav],[data-copy],[data-m3u],[data-filter],[data-tv-filter],[data-sport-filter],[data-guide-day],[data-guide-filter],[data-remove],[data-clear],[data-link-channel],[data-unlink],#import-button,#install-button');if(!el)return;if(el.dataset.nav){navigate(el.dataset.nav);return;}if(el.dataset.channel){selectChannel(el.dataset.channel);return;}if(el.dataset.official){const c=lookup(el.dataset.official);if(c.official)openOfficial(c.official);else toast('This custom channel has no official broadcaster page.');return;}if(el.dataset.device){void deviceAction(el.dataset.device);return;}if(el.dataset.attempt){attemptPlayback();return;}if(el.dataset.nextSource){attemptPlayback(true);return;}if(el.dataset.rights){recordHealth(state.selected,{label:'Broadcaster feed'},'Programme blocked','Viewer confirmed a rights slate instead of the advertised programme');if(sourcesFor(lookup(state.selected)).length>1)attemptPlayback(true);else setPlayerStatus('Programme blocked on this device. The broadcaster supplied no lawful alternative feed.',true);return;}if(el.dataset.linkChannel){state.linkChannel=el.dataset.linkChannel;navigate('settings');return;}if(el.dataset.unlink){const select=document.getElementById('feed-channel');if(select?.value){delete linkedFeeds[select.value];delete workingSources[select.value];persist();render();toast('Linked source removed.');}return;}if(el.dataset.fav){toggleFavorite(el.dataset.fav);return;}if(el.dataset.copy){copyStream(el.dataset.copy);return;}if(el.dataset.m3u){exportVlc(el.dataset.m3u);return;}if(el.dataset.filter){state.filter=el.dataset.filter;updateChannelList();return;}if(el.dataset.tvFilter){state.tvFilter=el.dataset.tvFilter;render();return;}if(el.dataset.sportFilter){state.sportsFilter=el.dataset.sportFilter;render();return;}if(Object.prototype.hasOwnProperty.call(el.dataset,'guideDay')){state.guideDay=Math.max(0,Math.min(2,Number(el.dataset.guideDay)||0));if(state.page==='live')updateChannelSchedule();else render();return;}if(el.dataset.guideFilter){state.guideFilter=el.dataset.guideFilter;render();return;}if(el.dataset.remove){customChannels=customChannels.filter(c=>c.id!==el.dataset.remove);channels=[...fixedChannels,...customChannels];if(state.selected===el.dataset.remove)state.selected='ard';persist();render();toast('Custom channel removed.');return;}if(el.dataset.clear==='health'){streamHealth={};storage.set('streamHealth',streamHealth);render();toast('Playback diagnostics cleared.');return;}if(el.dataset.clear==='history'){recent=[];persist();render();toast('Recent channels cleared.');return;}if(el.dataset.clear==='favorites'){fav.clear();persist();render();toast('Favourites cleared.');return;}if(el.id==='install-button'&&deferredInstall){deferredInstall.prompt();deferredInstall=null;render();return;}if(el.id==='import-button'){const file=document.getElementById('m3u-file')?.files?.[0];if(!file)return toast('Choose a playlist file first.');if(file.size>1024*1024)return toast('Playlist must be smaller than 1 MB.');file.text().then(t=>{const n=parseM3u(t);render();toast(`Imported ${n} playlist channels.`);}).catch(e=>toast(e.message));}});
 app.addEventListener('change',e=>{if(e.target.id!=='quality-select'||!activeHls)return;
  const value=e.target.value;
  if(value==='auto'){activeHls.currentLevel=-1;setPlayerStatus('Automatic quality selected.');return;}
@@ -418,9 +503,10 @@ app.addEventListener('change',e=>{if(e.target.id!=='quality-select'||!activeHls)
 });
 app.addEventListener('submit',e=>{if(e.target.id==='link-feed-form'){e.preventDefault();const form=e.target;const id=form.elements.channel.value;const u=safeUrl(form.elements.url.value);if(!channels.some(c=>c.id===id)||!u||!u.startsWith('https:')||!(/\.m3u8?(?:[?#]|$)/i.test(u))){toast('Please enter an authorised HTTPS HLS (.m3u8) URL.');return;}linkedFeeds[id]=u;delete workingSources[id];persist();state.linkChannel=id;render();toast('Source linked to '+lookup(id).name+'. Open Live TV to test playback here.');return;}if(e.target.id!=='custom-form')return;e.preventDefault();const form=e.target;try{addCustom(form.elements.name.value,form.elements.url.value);render();toast('Custom channel added.');}catch(err){toast(err.message||'Unable to add channel.');}});
 app.addEventListener('input',e=>{if(e.target.id==='search-input'){const pos=e.target.selectionStart;state.search=e.target.value;if(state.page==='live')stopPlayback();state.page='search';window.history.replaceState(null,'','#search');render();const input=document.getElementById('search-input');input.focus();input.setSelectionRange(pos,pos);}});
-window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(routes.includes(p)&&p!==state.page)navigate(p);});
+window.addEventListener('hashchange',()=>{const parsed=window.TV_CAST?.parseRoute(location.hash,fixedChannels)||{route:location.hash.slice(1)};const p=parsed.route;if(routes.includes(p)&&(p!==state.page||(parsed.id&&parsed.id!==state.selected)))navigate(p,parsed.id?{selected:parsed.id}:{});});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const button=document.getElementById('install-button');if(button)button.hidden=false;});
-state.page=routes.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+const initialRoute=window.TV_CAST?.parseRoute(location.hash,fixedChannels)||{route:location.hash.slice(1)};
+state.page=routes.includes(initialRoute.route)?initialRoute.route:'home';if(initialRoute.id)state.selected=initialRoute.id;
 render();
 loadEpg();
 function refreshGuideClock(){
@@ -437,7 +523,7 @@ if(typeof document.addEventListener==='function')document.addEventListener('visi
 
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-shell-v36';
+ const expectedShell='global-tv-hub-shell-v37';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){
