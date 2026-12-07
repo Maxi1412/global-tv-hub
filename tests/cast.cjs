@@ -5,6 +5,9 @@ assert.deepEqual(cast.parseRoute('#live?channel=ard',channels),{route:'live',id:
 assert.equal(cast.parseRoute('#live?channel=custom-7',channels).id,null);
 assert.equal(cast.parseRoute('#home?channel=ard',channels).id,null);
 assert.equal(cast.channelLink('https://host.example/global-tv-hub/?token=local#live','ard'),'https://host.example/global-tv-hub/#live?channel=ard');
+assert.equal(cast.tvLink('https://host.example/global-tv-hub/#live','ard'),'https://host.example/global-tv-hub/tv.html#live?channel=ard');
+assert.equal(cast.noCastDevices({getCastState:()=>'NO'},{CastState:{NO_DEVICES_AVAILABLE:'NO'}}),true);
+assert.equal(cast.noCastDevices({getCastState:()=>'READY'},{CastState:{NO_DEVICES_AVAILABLE:'NO'}}),false);
 assert.equal(cast.publicCandidate(channels[0],'https://private.example/secret.m3u8'),channels[0].stream);
 assert.equal(cast.publicCandidate(channels[0],channels[0].streams[0].url),channels[0].streams[0].url);
 assert.equal(cast.publicCandidate(channels[1],null),null);

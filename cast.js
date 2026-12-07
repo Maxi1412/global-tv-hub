@@ -12,6 +12,13 @@ function channelLink(href,id){
  u.search='';u.hash='live?channel='+encodeURIComponent(id);
  return u.href;
 }
+function tvLink(href,id){
+ const u=new URL('./tv.html',href);return id?channelLink(u.href,id):u.href;
+}
+function noCastDevices(ctx,framework){
+ const unavailable=framework?.CastState?.NO_DEVICES_AVAILABLE;
+ return !!unavailable&&ctx?.getCastState?.()===unavailable;
+}
 function mediaType(url){
  try{
   const u=new URL(url);
@@ -83,6 +90,6 @@ async function inspectFmp4(url){
   return !!variant&&/^#EXT-X-MAP:/m.test(variant.text);
  }catch{return false;}finally{clearTimeout(timeout);}
 }
-const api={parseRoute,channelLink,mediaType,publicCandidate,prepare,loadRequest,inspectFmp4};
+const api={parseRoute,channelLink,tvLink,noCastDevices,mediaType,publicCandidate,prepare,loadRequest,inspectFmp4};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.TV_CAST=api;
 })(typeof window==='object'?window:globalThis);

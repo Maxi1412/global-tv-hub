@@ -3,8 +3,9 @@
 const app = document.getElementById('app');
 const catalog = window.TV_DATA;
 const fixedChannels = catalog.channels;
+const tvMode=document.body?.classList?.contains('tv-mode')===true;
 const sports = catalog.sports;
-const APP_VERSION='0.17.19';
+const APP_VERSION='0.17.20';
 const ICONS={
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   tv:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="m8 2 4 3 4-3M8 22h8"/>',
@@ -290,8 +291,9 @@ let castContext=null,castName='',castBusy=false,castLoadSerial=0,castMessage='';
 function castPublic(c){return !!window.TV_CAST&&fixedChannels.includes(c);}
 function castMarkup(c){
  const publicChannel=castPublic(c), candidate=publicChannel&&!linkedSource(c.id)&&window.TV_CAST.publicCandidate(c,activeSourceUrl);
- const tvLink=publicChannel?window.TV_CAST.channelLink(location.href,c.id):'';
- return `<details class="device-panel" id="device-panel"><summary>${icon('tv')} Watch on another screen</summary><div class="device-body"><div class="quick-actions">${candidate?'<button class="btn small primary" type="button" data-device="cast">Cast to TV</button>':''}<button class="btn small" type="button" data-device="airplay" hidden>AirPlay</button><button class="btn small" type="button" data-device="disconnect" hidden>Stop casting</button>${tvLink?'<button class="btn small" type="button" data-device="copy">Copy channel link</button>':''}</div><p id="device-status" class="small-text" role="status">${esc(castMessage)}</p>${tvLink?`<label class="small-text" for="device-link"><strong>LG TV browser or another PC</strong></label><p class="small-text">Open this link on the other screen and press Play. This starts a separate stream and does not pair the devices.</p><input id="device-link" type="text" value="${esc(tvLink)}" readonly aria-label="Channel link for another device" spellcheck="false">`:'<p class="small-text">Custom streams stay on this device. Use your device’s screen mirroring if supported.</p>'}<p class="small-text">${candidate?'For Cast, use Chrome and put both devices on the same Wi-Fi. ':''}No Cast on your LG? Try LG Screen Share with your phone’s mirroring feature, or Win + K from Windows.</p>${publicChannel&&!candidate?'<p class="small-text">Direct Cast is not available for this player or a locally linked source. The channel link opens the public feed, never your private URL.</p>':''}</div></details>`;
+ const tvLink=publicChannel?window.TV_CAST.tvLink(location.href,c.id):'';
+ const baseLink=publicChannel?window.TV_CAST.tvLink(location.href):'';
+ return `<details class="device-panel" id="device-panel"><summary>${icon('tv')} Watch on another screen</summary><div class="device-body"><div class="quick-actions">${candidate?'<button class="btn small primary" type="button" data-device="cast">Cast to TV</button>':''}<button class="btn small" type="button" data-device="airplay" hidden>AirPlay</button><button class="btn small" type="button" data-device="disconnect" hidden>Stop casting</button>${tvLink?'<button class="btn small" type="button" data-device="copy">Copy channel link</button>':''}</div><p id="device-status" class="small-text" role="status">${esc(castMessage)}</p>${tvLink?`<label class="small-text" for="device-link"><strong>LG browser or PC</strong></label><p class="small-text">Open <a href="${esc(baseLink)}" target="_blank" rel="noopener">TV mode</a> in the LG browser. Choose a channel with the remote and press Play. The link below opens the same channel on a TV or PC without pairing.</p><input id="device-link" type="text" value="${esc(tvLink)}" readonly aria-label="Channel link for another device" spellcheck="false">`:'<p class="small-text">Custom streams stay on this device. Use your device’s screen mirroring if supported.</p>'}<p class="small-text">${candidate?'For Cast, use Chrome and put both devices on the same Wi-Fi. ':''}No Cast on your LG? Try LG Screen Share with your phone’s mirroring feature, or Win + K from Windows.</p>${publicChannel&&!candidate?'<p class="small-text">Direct Cast is not available for this player or a locally linked source. The channel link opens the public feed, never your private URL.</p>':''}</div></details>`;
 }
 function setDeviceStatus(message){
  castMessage=message;const el=document.getElementById('device-status');if(el)el.textContent=message;
@@ -302,7 +304,10 @@ function syncDevicePanel(){
  const cast=panel.querySelector('[data-device="cast"]');
  const air=panel.querySelector('[data-device="airplay"]');
  if(stop)stop.hidden=!castContext?.getCurrentSession();
- if(cast)cast.disabled=castBusy;
+ if(cast){
+  cast.disabled=castBusy;
+  cast.textContent=window.TV_CAST.noCastDevices(castContext,window.cast?.framework)?'Check for Google Cast':'Cast to TV';
+ }
  const video=document.getElementById('stream-video');
  if(air)air.hidden=typeof video?.webkitShowPlaybackTargetPicker!=='function'||!!linkedSource(state.selected)||!castPublic(lookup(state.selected));
 }
@@ -311,6 +316,8 @@ function prepareCasting(){
  return window.TV_CAST.prepare().then(ctx=>{
   if(!castContext){
    castContext=ctx;
+   const stateEvent=window.cast.framework.CastContextEventType.CAST_STATE_CHANGED;
+   if(stateEvent)ctx.addEventListener(stateEvent,()=>{syncDevicePanel();});
    ctx.addEventListener(window.cast.framework.CastContextEventType.SESSION_STATE_CHANGED,()=>{
     if(!ctx.getCurrentSession()&&castName){castName='';setDeviceStatus('Cast disconnected. Press Play to watch here.');}
     syncDevicePanel();
@@ -324,7 +331,9 @@ function wireDevicePanel(){
  syncDevicePanel();
  panel.addEventListener('toggle',()=>{
   if(!panel.open||!panel.querySelector('[data-device="cast"]'))return;
-  prepareCasting().catch(()=>{if(document.getElementById('device-panel')===panel&&!castBusy)setDeviceStatus('Google Cast is unavailable here. Try Chrome, the channel link, or screen mirroring below.');});
+  prepareCasting().then(ctx=>{
+   if(document.getElementById('device-panel')===panel&&!castBusy&&window.TV_CAST.noCastDevices(ctx,window.cast?.framework))setDeviceStatus('No Google Cast device detected. An LG can be on the same Wi-Fi and still use Screen Share instead. Try TV mode below.');
+  }).catch(()=>{if(document.getElementById('device-panel')===panel&&!castBusy)setDeviceStatus('Google Cast is unavailable here. Try Chrome, TV mode, or LG Screen Share below.');});
  });
 }
 async function deviceAction(action){
@@ -350,6 +359,9 @@ async function deviceAction(action){
  castBusy=true;const serial=++castLoadSerial;syncDevicePanel();setDeviceStatus('Looking for Google Cast devices on your Wi-Fi…');
  try{
   const ctx=castContext||await prepareCasting();
+  if(!ctx.getCurrentSession()&&window.TV_CAST.noCastDevices(ctx,window.cast?.framework)){
+   setDeviceStatus('No Google Cast device detected. An LG can be on the same Wi-Fi and still use Screen Share instead. Try TV mode below.');return;
+  }
   if(!ctx.getCurrentSession())await ctx.requestSession();
   const session=ctx.getCurrentSession();
   if(!session)throw new Error('No Cast session');
@@ -372,7 +384,7 @@ async function deviceAction(action){
 function liveView(){
  const c=lookup(state.selected);const badge=channelBadge(c);
  const initialStatus=embedFor(c)?'Official embedded player loaded inside Global TV Hub':sourcesFor(c).length?(configuredSourceAudit(c)?.result==='programme-blackout'?'Tap Play · the latest picture check showed a rights notice':'Press Play to watch'):'Unavailable inside the app · '+(c.geo||'no authorised player configured');
- return `<div class="page-header"><div><h1>Live TV</h1><p>Choose a channel and press Play. The latest playback check appears in Channel details.</p></div><span class="tiny-stat">${channels.length} listed · ${hlsChannelCount()} HLS + ${channels.filter(c=>embedFor(c)).length} official embed</span></div><div class="live-layout"><div class="stage"><div class="player" id="player-container">${playerOverlay(c)}</div><div class="player-actions"><button class="btn small" data-fav="${esc(c.id)}">${icon('heart')} ${fav.has(c.id)?'Remove favourite':'Add to favourites'}</button>${sourcesFor(c).length?`<button class="btn small" data-attempt="1">${icon('play')} Play / retry</button>${sourcesFor(c).length>1?`<button class="btn small" data-next-source="1">${icon('arrow')} Try another feed</button>`:''}<button class="btn small" data-rights="1">${icon('info')} Report rights slate</button><button class="btn small" data-m3u="${esc(c.id)}">${icon('download')} VLC export</button>`:''}</div>${castMarkup(c)}<div class="playback-summary"><span class="playback-audit-badge ${esc(badge.tone)}" title="Published playback check">${esc(badge.text)}</span><p id="live-resolution" class="live-resolution" hidden></p></div><div id="player-status" class="player-status" aria-live="polite">Selected: ${esc(c.name)} · ${esc(initialStatus)}</div>${channelSchedule(c)}</div><aside class="aside"><div class="panel" id="channel-list-panel">${channelListContents()}</div>${playerPanel(c)}</aside></div>`;
+ return `<div class="page-header"><div><h1>Live TV</h1><p>Choose a channel and press Play. The latest playback check appears in Channel details.</p></div><span class="tiny-stat">${channels.length} listed · ${hlsChannelCount()} HLS + ${channels.filter(c=>embedFor(c)).length} official embed</span></div><div class="live-layout"><div class="stage"><div class="player" id="player-container">${playerOverlay(c)}</div><div class="player-actions"><button class="btn small" data-fav="${esc(c.id)}">${icon('heart')} ${fav.has(c.id)?'Remove favourite':'Add to favourites'}</button>${sourcesFor(c).length?`<button class="btn small" data-attempt="1">${icon('play')} Play / retry</button>${sourcesFor(c).length>1?`<button class="btn small" data-next-source="1">${icon('arrow')} Try another feed</button>`:''}<button class="btn small" data-rights="1">${icon('info')} Report rights slate</button><button class="btn small" data-m3u="${esc(c.id)}">${icon('download')} VLC export</button>`:''}</div>${tvMode?'':castMarkup(c)}<div class="playback-summary"><span class="playback-audit-badge ${esc(badge.tone)}" title="Published playback check">${esc(badge.text)}</span><p id="live-resolution" class="live-resolution" hidden></p></div><div id="player-status" class="player-status" aria-live="polite">Selected: ${esc(c.name)} · ${esc(initialStatus)}</div>${channelSchedule(c)}</div><aside class="aside"><div class="panel" id="channel-list-panel">${channelListContents()}</div>${playerPanel(c)}</aside></div>`;
 }
 function guideView(){const guideChannels=channels.filter(guideGroupMatches);return `<div class="page-header"><div><h1>TV Programme Guide</h1><p>Current, upcoming and next-day television programmes in your local time.</p></div><span class="tiny-stat">${epgState.status==='ready'?`${fixedChannels.filter(c=>epgState.data.channels[c.id]?.length).length} channels with listings`:epgState.status==='loading'?'Loading EPG':'EPG unavailable'}</span></div><div class="epg-guide-controls">${guideDateTabs()}<div class="chips">${['All','German TV','Sports','News & Culture'].map(group=>`<button class="chip ${state.guideFilter===group?'active':''}" data-guide-filter="${esc(group)}">${esc(group)}</button>`).join('')}</div></div><div class="status-line">${icon('info')} Programme titles from ${esc([epgState.data?.provider?.name,...(epgState.data?.secondaryProviders||[]).map(p=>p.name)].filter(Boolean).join(' and ')||'the guide provider')} · ${esc(scheduleAge())}. Listings do not unlock restricted channels.</div><section class="section epg-overview"><div class="epg-overview-head"><h2>${esc(formatGuideDate(state.guideDay))} · ${esc(state.guideFilter)}</h2><span>Now and next</span></div><div id="epg-rows">${guideChannels.map(guideOverviewRow).join('')}</div></section>`;}
 function favoritesView(){
@@ -506,9 +518,26 @@ app.addEventListener('input',e=>{if(e.target.id==='search-input'){const pos=e.ta
 window.addEventListener('hashchange',()=>{const parsed=window.TV_CAST?.parseRoute(location.hash,fixedChannels)||{route:location.hash.slice(1)};const p=parsed.route;if(routes.includes(p)&&(p!==state.page||(parsed.id&&parsed.id!==state.selected)))navigate(p,parsed.id?{selected:parsed.id}:{});});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const button=document.getElementById('install-button');if(button)button.hidden=false;});
 const initialRoute=window.TV_CAST?.parseRoute(location.hash,fixedChannels)||{route:location.hash.slice(1)};
-state.page=routes.includes(initialRoute.route)?initialRoute.route:'home';if(initialRoute.id)state.selected=initialRoute.id;
+state.page=tvMode?'live':routes.includes(initialRoute.route)?initialRoute.route:'home';if(initialRoute.id)state.selected=initialRoute.id;
 render();
+if(tvMode)setupTvRemote();
 loadEpg();
+function setupTvRemote(){
+ const controls=()=>Array.from(document.querySelectorAll('.player-actions [data-attempt], #channel-list-panel [data-channel]')).filter(el=>el.offsetWidth>0&&!el.disabled);
+ const playerButton=()=>document.querySelector('.player-actions [data-attempt]');
+ const initial=playerButton();if(initial)initial.focus();
+ document.addEventListener('keydown',e=>{
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+  if(e.target?.matches?.('video, input, select, iframe'))return;
+  const items=controls();if(!items.length)return;
+  const active=document.activeElement, index=items.indexOf(active);
+  let move=e.key==='ArrowDown'||e.key==='ArrowRight'?1:-1;
+  if(e.key==='ArrowRight'&&active===playerButton())move=1;
+  const target=items[Math.max(0,Math.min(items.length-1,index<0?0:index+move))];
+  if(target){e.preventDefault();target.focus();}
+ });
+ app.addEventListener('click',e=>{if(e.target.closest('#channel-list-panel [data-channel]')){const p=playerButton();if(p&&!p.disabled)p.focus();}});
+}
 function refreshGuideClock(){
  if(document.visibilityState==='hidden')return;
  if(Date.now()-epgLastRequest>30*60*1000){loadEpg();return;}
@@ -523,7 +552,7 @@ if(typeof document.addEventListener==='function')document.addEventListener('visi
 
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-shell-v37';
+ const expectedShell='global-tv-hub-shell-v38';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){

@@ -1,10 +1,11 @@
 /* Offline app shell only. Never cache or intercept live-stream, DRM or broadcaster requests. */
 const CACHE_PREFIX = 'global-tv-hub-shell-';
-const CACHE = 'global-tv-hub-shell-v37';
+const CACHE = 'global-tv-hub-shell-v38';
 const LOGOS = ["alexberlin", "dokusat", "hr", "br", "terramater", "redbulltv", "morethansports", "teledeporte", "df1", "motorvision", "worldfreesports", "fifaplus", "tennischannel", "billiardtv", "flohockey", "ard", "zdf", "rtl", "prosieben", "sat1", "kabeleins", "arte", "3sat", "zdfinfo", "zdfneo", "tagesschau24", "kika", "ndr", "wdr", "nrwision", "qvc", "dw", "ardalpha", "rtlzwei", "ntv", "vox", "superrtl", "nitro", "swrbw", "welt", "nickde", "beinxtraes", "pgatourfast", "rallyfast", "fifapluses", "sport1", "cricketgold", "rugbyfast", "afterfoot", "sportitalia", "solocalcio", "nhlfast", "golfkingdom", "gloryfast", "pflfast", "fitefast", "fifawomen", "tennisplus2", "accdn", "golfcz"].map(name=>`./assets/logos/${name}.png`);
-const FILES = ['./','./index.html','./styles.css','./data.js?v=0.17.19','./cast.js?v=0.17.19','./app.js?v=0.17.19','./epg.json.gz','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./assets/berlin.webp','./assets/formula-hero.webp','./assets/formula1.webp','./assets/football.webp','./assets/golf.webp','./assets/fifa-football.webp','./assets/bundesliga.webp','./assets/champions.webp','./assets/tennis.webp','./assets/motogp.webp','./assets/news.webp','./assets/documentary.webp','./assets/film.webp',...LOGOS];
+const FILES = ['./','./index.html','./tv.html','./styles.css?v=0.17.20','./data.js?v=0.17.20','./cast.js?v=0.17.20','./app.js?v=0.17.20','./epg.json.gz','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./assets/berlin.webp','./assets/formula-hero.webp','./assets/formula1.webp','./assets/football.webp','./assets/golf.webp','./assets/fifa-football.webp','./assets/bundesliga.webp','./assets/champions.webp','./assets/tennis.webp','./assets/motogp.webp','./assets/news.webp','./assets/documentary.webp','./assets/film.webp',...LOGOS];
 const SCOPE = new URL('./', self.registration.scope);
 const INDEX = new URL('./index.html', SCOPE);
+const TV = new URL('./tv.html', SCOPE);
 const SHELL_URLS = new Set(FILES.map(path => new URL(path, SCOPE).href));
 self.addEventListener('install', evt => evt.waitUntil((async () => {
   const cache = await caches.open(CACHE);
@@ -24,9 +25,9 @@ self.addEventListener('fetch', evt => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.origin !== SCOPE.origin) return;
-  const navigation = req.mode === 'navigate' && (u.pathname === SCOPE.pathname || u.pathname === INDEX.pathname);
+  const navigation = req.mode === 'navigate' && (u.pathname === SCOPE.pathname || u.pathname === INDEX.pathname || u.pathname === TV.pathname);
   if (!navigation && !SHELL_URLS.has(u.href)) return;
-  const key = navigation ? INDEX.href : u.href;
+  const key = navigation ? (u.pathname === TV.pathname ? TV.href : INDEX.href) : u.href;
   // Don't let HTTP's browser cache reuse a previous release of the app shell.
   evt.respondWith((async () => {
     try {

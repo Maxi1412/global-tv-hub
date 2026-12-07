@@ -84,3 +84,5 @@ Current release: [v0.17.16 programme guide audit](PROGRAMME_GUIDE_AUDIT_2026-12-
 ## Watch on another screen
 
 Open a channel and expand **Watch on another screen** under the player. **Cast to TV** uses Google Cast in a supported Chrome browser with a compatible receiver on the same Wi-Fi. On LG, check the exact model and software for Google Cast; not all webOS TVs have it. **AirPlay** appears when Safari exposes Apple's playback picker. Receiver playback depends on the channel's format, location, and provider permissions. On older LG TVs use the link in the TV's own browser, or Screen Share if the sending device and TV both support it. Open the same channel link on a PC to watch there; this is separate playback, not remote control. Private playlists and linked sources are never sent through the app’s direct Cast integration. No server is required.
+
+If no Google Cast receiver is detected, use [TV mode](https://maxi1412.github.io/global-tv-hub/tv.html) in the TV browser or on a PC. Use the remote arrow keys to select Play or a channel. Discovery results are not a Wi-Fi diagnosis: Google Cast and LG Screen Share are different protocols.
