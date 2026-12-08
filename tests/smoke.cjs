@@ -21,7 +21,9 @@ const sandbox={window:browser,document:doc,location:loc,localStorage:local,navig
 runInNewContext(readFileSync(join(root,'data.js'),'utf8'),sandbox,{filename:'data.js'});
 const catalog=browser.TV_DATA;
 const ardEntry=catalog.channels.find(c=>c.id==='ard');
-assert.equal(ardEntry.stream,'https://daserste-live.ard-mcdn.de/daserste/live/hls/int/master.m3u8','ARD uses the screened official international stream');
+assert.equal(ardEntry.stream,'https://wer.hopslan.com/ardz/rewind-600.m3u8','normal Play uses the picture-checked third-party source');
+assert.equal(ardEntry.streams[0].url,'https://daserste-live.ard-mcdn.de/daserste/live/hls/int/master.m3u8','official international feed remains a backup');
+assert.equal(catalog.releaseAudit.ard.sourceUrl,ardEntry.stream);
 assert.equal(ardEntry.embed,undefined);
 assert.equal(epg.schemaVersion,1,'programme guide schema');
 assert.equal(Object.keys(epg.channels).length,catalog.channels.length,'every fixed channel has a programme-guide entry');
@@ -79,8 +81,8 @@ for(const category of ['Basketball','Ice Hockey','Golf','Cricket','Rugby','Handb
 assert.ok(catalog.sports.filter(s=>s.channelId).length>11,'sports lineup expands with verified in-app cards');
 assert.ok(catalog.channels.every(x=>x.official===null||x.official.startsWith('https://')));
 assert.ok(catalog.channels.every(x=>x.stream===null||x.stream.startsWith('https://')));
-assert.ok(catalog.channels.every(x=>x.logo&&x.logo.startsWith('./assets/logos/')),'every fixed channel has a local logo');
-for (const channel of catalog.channels) assert.ok(existsSync(join(root,channel.logo.slice(2))),channel.name+' logo asset');
+assert.ok(catalog.channels.every(x=>x.logo?x.logo.startsWith('./assets/logos/'):!!x.region&&!!x.short),'each channel uses a local logo or a named regional fallback');
+for (const channel of catalog.channels.filter(c=>c.logo)) assert.ok(existsSync(join(root,channel.logo.slice(2))),channel.name+' logo asset');
 assert.equal(new Set(catalog.channels.map(x=>x.id)).size,catalog.channels.length,'unique channel IDs');
 assert.equal(new Set(catalog.sports.map(x=>x.id)).size,catalog.sports.length,'unique sport IDs');
 for (const s of catalog.sports) {
@@ -89,7 +91,7 @@ for (const s of catalog.sports) {
   if(s.image) assert.ok(existsSync(join(root,'assets',s.image)),s.name+' thumbnail');
 }
 runInNewContext(readFileSync(join(root,'app.js'),'utf8'),sandbox,{filename:'app.js'});
-assert.match(ui.innerHTML,/German Live TV/);
+assert.match(ui.innerHTML,/Live TV in one place/);
 assert.match(ui.innerHTML,/channel-logo-image/,'home channel cards render broadcaster logos');
 const click=(name,value)=>ui.callbacks.click({target:{closest(){return {dataset:{[name]:value}};}}});
 for (const [route,expected] of [['tv','TV Channels'],['live','Live TV'],['sports','Live sports TV'],['guide','TV Programme Guide'],['favorites','My Favourites'],['settings','Settings & Sources'],['search','Search']]) {
@@ -103,6 +105,15 @@ assert.doesNotMatch(ui.innerHTML,/READY TO TEST/i,'no stale playback badge or pl
 click('tvFilter','News');
 assert.match(ui.innerHTML,/data-channel="tagesschau24"/);
 assert.doesNotMatch(ui.innerHTML,/data-channel="superrtl"/);
+click('tvFilter','All TV');
+for(const [section,item,excluded] of [['Spanish','la1','tg4'],['English & Irish','tg4','moviesphere'],['US TV & Movies','moviesphere','la1'],['German','rtlup','la1']]){
+ click('nav','home');
+ assert.match(ui.innerHTML,/Explore by region/);
+ click('openRegion',section);
+ assert.ok(ui.innerHTML.includes('data-channel="'+item+'"'),section+' routes to the requested regional lineup');
+ assert.ok(!ui.innerHTML.includes('data-channel="'+excluded+'"'),section+' excludes unrelated channels');
+ assert.equal(catalog.releaseAudit[item].sourceUrl,catalog.channels.find(c=>c.id===item).stream);
+}
 click('tvFilter','All TV');
 assert.ok(epg.channels.superrtl.length,'SUPER RTL uses its own programme schedule');
 assert.equal(epg.mappings.superrtl.xmltvId,'SuperRTL.de');
@@ -189,7 +200,7 @@ assert.match(ui.innerHTML,/Report rights slate/,'rights notice handling');
 assert.match(ui.innerHTML,/id="live-resolution" class="live-resolution" hidden/,'live resolution is not shown before pixels decode');
 assert.doesNotMatch(ui.innerHTML,/Not yet tested on this device/);
 assert.match(ui.innerHTML,/Latest playback audit/,'channel details distinguish historical audit evidence from this device');
-assert.match(ui.innerHTML,/2026-12-0[56] · Programme picture and sound verified/,'newer per-channel picture date overrides the older full-catalogue date');
+assert.match(ui.innerHTML,/2026-12-08 · Programme picture and sound verified/,'newer per-channel picture date overrides the older full-catalogue date');
 click('filter','News');
 assert.match(ui.innerHTML,/tagesschau24/);
 assert.ok(catalog.channels.some(x=>x.id==='tagesschau24'&&x.stream),'tagesschau24 public candidate');
@@ -241,14 +252,14 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.21';
+  const versioned='./'+script+'?v=0.17.22';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v39"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v40"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
-for(const c of catalog.channels)assert.ok(sw.includes(JSON.stringify(c.logo.split('/').pop().replace(/\.png$/,''))),c.id+' logo cached offline');
+for(const c of catalog.channels.filter(c=>c.logo))assert.ok(sw.includes(JSON.stringify(c.logo.split('/').pop().replace(/\.png$/,''))),c.id+' logo cached offline');
 const appSource=readFileSync(join(root,'app.js'),'utf8');
 assert.ok(!appSource.includes("if(video.canPlayType('application/vnd.apple.mpegurl'))"),'Chromium native-HLS claim must not bypass HLS.js');
 assert.ok(appSource.includes('Signal decoded'),'player reports decoded transport without claiming that visible programme rights were verified');

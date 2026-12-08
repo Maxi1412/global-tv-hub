@@ -182,3 +182,14 @@
 
 /* Large-screen browser mode, independent of receiver discovery. */
 .tv-mode .app-shell{display:block}.tv-mode .sidebar,.tv-mode .topbar,.tv-mode .stage .player-actions button:not([data-attempt]),.tv-mode .playback-summary,.tv-mode #channel-schedule,.tv-mode .aside>.panel:not(#channel-list-panel),.tv-mode .watch-footnote{display:none}.tv-mode .main{max-width:1800px;margin:auto;padding:3vw}.tv-mode .live-layout{grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:24px}.tv-mode .live-layout button{min-height:44px}.tv-mode .live-layout button:focus-visible{outline:3px solid #a4d8ff;outline-offset:2px}.tv-mode input{max-width:100%}@media(max-width:740px){.tv-mode .live-layout{grid-template-columns:1fr}}
+
+/* Regional browse shortcuts share the familiar TV tiles and player. */
+.region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.region-card{width:100%;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr) 16px;align-items:center;gap:12px;padding:13px;border:1px solid var(--stroke);border-radius:14px;background:var(--card);color:var(--text);cursor:pointer}
+.region-card:hover{background:var(--card2);border-color:#4476a6}
+.region-card:focus-visible{outline:2px solid #73c2ff;outline-offset:3px}
+.region-mark{display:grid;place-items:center;min-width:36px;height:36px;padding:0 6px;border-radius:10px;background:#163553;color:#a8dbff;font-size:.78rem;font-weight:800;letter-spacing:.05em}
+.region-card strong,.region-card small{display:block;line-height:1.28}
+.region-card small{color:var(--muted);margin-top:4px}
+.region-card svg{width:16px;height:16px;color:#8ab9e2}
+@media(max-width:480px){.region-grid{grid-template-columns:1fr}}

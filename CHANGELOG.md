@@ -1,5 +1,12 @@
 # Global TV Hub changelog
 
+## v0.17.22 — 2026-12-08
+
+- Added regional shortcuts on Home and matching filters on TV Channels, the live sidebar and the guide.
+- Added 18 direct-play stations, including Spanish public and regional TV, Ireland’s TG4, UK and English-language news, US news and film channels, RTLup, and Kabel Eins Doku.
+- Das Erste now starts with the picture-checked public feed listed by 2ix2. ARD’s official international feed is a backup and can still show programme-specific rights notices. The broadcasts are not guaranteed and presence in a third-party player does not establish licensing.
+- Added exact guide matches for five Spanish stations; unconfirmed guides remain blank. Offline shell v40. Existing favourites, Sports and Cast behavior are retained.
+
 ## v0.17.18 — 2026-12-06
 
 - Rechecked the lineup through normal Play, repaired available German sources, and removed channels and provider-only cards that could not play in the app.
