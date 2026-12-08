@@ -1,5 +1,11 @@
 # Global TV Hub changelog
 
+## v0.17.23 — 2026-12-08
+
+- Added country sections for Spain, the UK, Ireland, and US TV & Movies. National broadcasters are listed first, with regional and themed stations visibly separated.
+- Added 68 channels: 33 Spanish, 15 UK, two Irish community channels in their official players, and 18 US. Direct streams were tested with normal Play; two official Irish embeds were checked on the broadcaster pages.
+- Added 27 exact Spanish guide matches. No unverified flagship feed or fabricated programme listing was added. See the [international playback audit](PLAYBACK_AUDIT_2026-12-08-INTERNATIONAL.md). Shell cache v41.
+
 ## v0.17.22 — 2026-12-08
 
 - Added regional shortcuts on Home and matching filters on TV Channels, the live sidebar and the guide.

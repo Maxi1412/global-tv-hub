@@ -27,6 +27,34 @@ const plutoChannels=Object.freeze({
 
 
 const knownChannelMap = Object.freeze({
+  "es-clan": ['tdt-es', "Clan.TV"],
+  "es-la-8-mediterraneo": ['tdt-es', "8M.TV"],
+  "es-bon-dia-tv": ['tdt-es', "BonDiaTV_CAT.TV"],
+  "es-rtve-la-promesa": ['tdt-es', "RTVE_Promesa.TV"],
+  "es-bom-cine": ['tdt-es', "BOM.TV"],
+  "es-squirrel": ['tdt-es', "Squirrel.TV"],
+  "es-tvg": ['tdt-es', "TVGAL.TV"],
+  "es-tvg-2": ['tdt-es', "TVG2.TV"],
+  "es-tv-canaria": ['tdt-es', "Canarias.TV"],
+  "es-etb-1": ['tdt-es', "ETB1.TV"],
+  "es-etb-2": ['tdt-es', "ETB2.TV"],
+  "es-tv3": ['tdt-es', "TV3.TV"],
+  "es-33": ['tdt-es', "C33.TV"],
+  "es-3catinfo": ['tdt-es', "324.TV"],
+  "es-squirrel2": ['tdt-es', "Squirrel2.TV"],
+  "es-el-toro-tv": ['tdt-es', "ElToroTV.TV"],
+  "es-negocios-tv": ['tdt-es', "Negocios.TV"],
+  "es-esport3": ['tdt-es', "E3.TV"],
+  "es-hola-play": ['tdt-es', "HOLA_Play.TV"],
+  "es-cuentame-rtve": ['tdt-es', "RTVE_Cuentame.TV"],
+  "es-somos-cine-rtve": ['tdt-es', "RTVE_SomosCine.TV"],
+  "es-7tv-andalucia": ['tdt-es', "7TV_Andalucía.TV"],
+  "es-onda-cadiz": ['tdt-es', "OndaCadiz.TV"],
+  "es-interalmeria-tv": ['tdt-es', "InterAlmeria.TV"],
+  "es-beteve": ['tdt-es', "BTV.TV"],
+  "es-canal-extremadura": ['tdt-es', "Extremadura.TV"],
+  "es-popular-tv-murcia": ['tdt-es', "PopularMU.TV"],
+
   alexberlin: ['de', 'ALEXBerlin.de'],
   dokusat: ['de', 'dokusat.de'],
   hr: ['de', 'hr.de'],
@@ -150,7 +178,7 @@ function parseXmltvDate(value) {
 }
 
 async function download(country) {
-  const url = `${sourceBase}/epg-${country}.xml.gz`;
+  const url = country==='tdt-es'?'https://www.tdtchannels.com/epg/TV.xml.gz':`${sourceBase}/epg-${country}.xml.gz`;
   const response = await fetch(url, {
     redirect: 'follow',
     signal: AbortSignal.timeout(25000),
@@ -271,7 +299,9 @@ async function main() {
   const countries = [...new Set(Object.values(channelMap).filter(Boolean).map(([country]) => country))];
   const previous=previousSnapshot();
   const [downloads,extra,pluto,plex]=await Promise.all([
-    Promise.all(countries.map(download)),
+    Promise.all(countries.map(country=>country!=='tdt-es'?download(country):download(country).catch(e=>{
+      console.warn('Optional TDTChannels guide: '+e.message);return null;
+    }))),
     Promise.all(Object.entries(rakutenChannels).map(async ([id,spec])=>{
       // The public EPG is available to the build job; it sends no browser CORS header.
       try{const rows=await downloadRakuten(spec,generatedAt);if(!rows.length)throw new Error('No named programmes');return [id,rows,true];}
@@ -288,7 +318,7 @@ async function main() {
   ]);
   const byCountry = {};
 
-  for (const source of downloads) {
+  for (const source of downloads.filter(Boolean)) {
     const ids = [...new Set(Object.values(channelMap)
       .filter(mapping => mapping?.[0] === source.country)
       .map(([, xmltvId]) => xmltvId))];
@@ -304,8 +334,9 @@ async function main() {
       continue;
     }
     const [country, xmltvId] = mapping;
-    channels[appId] = compactWindow(byCountry[country][xmltvId] || [], minTime, maxTime);
-    mappings[appId] = { country, xmltvId };
+    const previousExact=previous?.mappings?.[appId]?.country===country&&previous?.mappings?.[appId]?.xmltvId===xmltvId?previous.channels[appId]:[];
+    channels[appId] = compactWindow(byCountry[country]?.[xmltvId] ?? previousExact ?? [], minTime, maxTime);
+    mappings[appId] = { country, xmltvId, ...(country==='tdt-es'?{provider:'TDTChannels'}:{}) };
   }
 
   for (const [appId,list,fresh] of extra){
@@ -329,9 +360,9 @@ async function main() {
       name: provider,
       page: 'https://iptv-epg.org/guides',
       format: 'XMLTV',
-      sources: downloads.map(({ country, url, lastModified }) => ({ country, url, lastModified }))
+      sources: downloads.filter(Boolean).map(({ country, url, lastModified }) => ({ country, url, lastModified }))
     },
-    secondaryProviders: [{name:rakutenProvider,page:'https://www.rakuten.tv/',format:'public JSON programme guide'},{name:'Pluto TV',page:'https://pluto.tv/',format:'public JSON programme guide'},{name:'Plex',page:'https://watch.plex.tv/live-tv/channel/bein-sports-xtra-en-espanol',format:'XMLTV mirror'}],
+    secondaryProviders: [{name:'TDTChannels',page:'https://www.tdtchannels.com/epg/',format:'XMLTV'},{name:rakutenProvider,page:'https://www.rakuten.tv/',format:'public JSON programme guide'},{name:'Pluto TV',page:'https://pluto.tv/',format:'public JSON programme guide'},{name:'Plex',page:'https://watch.plex.tv/live-tv/channel/bein-sports-xtra-en-espanol',format:'XMLTV mirror'}],
     notice: 'Programme times are informational and can change. Playback access remains controlled by each broadcaster.',
     mappings,
     channels

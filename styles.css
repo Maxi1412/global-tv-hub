@@ -193,3 +193,15 @@
 .region-card small{color:var(--muted);margin-top:4px}
 .region-card svg{width:16px;height:16px;color:#8ab9e2}
 @media(max-width:480px){.region-grid{grid-template-columns:1fr}}
+
+/* Country lineups need readable name tiles even where an official logo is unavailable. */
+.tv-tier + .tv-tier{margin-top:24px}
+.tv-tier .poster-logo .channel-logo-fallback{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.12}
+.tv-tier .poster-logo.has-logo .channel-logo-fallback{display:none}
+.tv-tier .channel-poster{height:104px;flex-direction:column;gap:6px;padding:7px;justify-content:center}
+.tv-tier .channel-poster>.status-tag{position:static;align-self:center;white-space:nowrap;font-size:clamp(7px,1.9vw,10px);max-width:100%;margin:0;line-height:1.28}
+.tv-tier .poster-logo{width:100%;max-width:150px;height:53px;margin:0;padding:5px 8px;flex:none}
+.tv-tier .poster-logo .channel-logo-image{position:absolute;inset:5px 8px;width:calc(100% - 16px);height:calc(100% - 10px);object-fit:contain}
+.tv-tier [data-channel="tg4"] .poster-logo,.tv-tier [data-channel="teledeporte"] .poster-logo{background:#173449;border-color:#416179}
+.tv-tier .channel-name{white-space:normal;overflow-wrap:anywhere;line-height:1.18}
+@media(max-width:620px){.tv-tier .tv-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

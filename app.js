@@ -5,7 +5,7 @@ const catalog = window.TV_DATA;
 const fixedChannels = catalog.channels;
 const tvMode=document.body?.classList?.contains('tv-mode')===true;
 const sports = catalog.sports;
-const APP_VERSION='0.17.22';
+const APP_VERSION='0.17.23';
 const ICONS={
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   tv:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="m8 2 4 3 4-3M8 22h8"/>',
@@ -60,7 +60,7 @@ function sourcesFor(c){
 function embedFor(c){
  const u=safeUrl(c?.embed);if(!u)return null;
  const host=new URL(u).hostname.toLowerCase();
- return ['www.youtube-nocookie.com','www.youtube.com'].includes(host)?u:null;
+ return ['www.youtube-nocookie.com','www.youtube.com'].includes(host)||(c.id==='ie-cork-community-tv'&&u==='https://iframe.dacast.com/b/148054/c/521474')||(c.id==='ie-dublin-community-television'&&u==='https://iframe.dacast.com/live/cd894ea7-f644-2c7c-71d8-d90d74a8a9b5/47cfde4b-281f-95a7-09e3-f353130ce3f6')?u:null;
 }
 function hasInAppSource(c){return sourcesFor(c).length>0||!!embedFor(c);}
 function sourceCount(){return channels.filter(hasInAppSource).length;}
@@ -75,6 +75,7 @@ function publishedAuditSummary(c){
  const lead={
   'playback-screened':'Programme picture and sound verified',
   'transport-confirmed':'Video and audio checked; programme not confirmed',
+  'browser-video-confirmed':'Moving video checked in the app',
   'picture-confirmed':'Programme picture checked',
   'not-playing':'Did not play in the latest browser check',
   'not-verified':'Playback could not be verified in the latest check',
@@ -103,6 +104,7 @@ function channelBadge(c){
  if(audit?.result==='ads-only')return {text:'SIGNAL CHECKED'+checked,tone:'blue',detail:'Picture and sound checked; only advertising or a break seen'+checked};
  if(audit?.result==='picture-confirmed')return {text:'PICTURE CHECKED'+checked,tone:'blue',detail:'Live picture checked'+checked};
  if(audit?.result==='transport-confirmed')return {text:'SIGNAL CHECKED'+checked,tone:'blue',detail:'Video and audio decoded'+checked};
+ if(audit?.result==='browser-video-confirmed')return {text:'VIDEO CHECKED'+checked,tone:'blue',detail:'Moving video decoded in the app'+checked};
  if(embedFor(c))return {text:'OFFICIAL PLAYER',tone:'blue',detail:'Official embedded player'};
  return {text:'PLAY IN APP',tone:'blue',detail:'In-app feed · play to check current availability'};
 }
@@ -254,20 +256,37 @@ function home(){return `<div class="home-layout"><div class="stage"><div class="
 const tvRegions=[
  {key:'German',label:'German',mark:'DE',description:'Das Erste, ZDF, RTL and more'},
  {key:'Spanish',label:'Spanish',mark:'ES',description:'National and regional television from Spain'},
- {key:'English & Irish',label:'English & Irish',mark:'EN',description:'News, culture and Irish television'},
+ {key:'UK',label:'UK',mark:'UK',description:'British news, entertainment and regional TV'},
+ {key:'Ireland',label:'Ireland',mark:'IE',description:'Irish news, culture and entertainment'},
  {key:'US TV & Movies',label:'US TV & Movies',mark:'US',description:'American TV and free movie channels'}
 ];
 const germanExtra=new Set(['dokusat','terramater','arte','3sat','zdfinfo','tagesschau24','ardalpha','ntv','welt']);
-function tvRegion(c){return c.region||(c.id==='dwes'?'Spanish':c.id==='dw'?'English & Irish':c.category==='German'||germanExtra.has(c.id)?'German':null);}
+function tvRegion(c){return c.region||(c.id==='dwes'?'Spanish':c.category==='German'||germanExtra.has(c.id)?'German':null);}
 function tvFilterMatches(c,filter){return filter==='All TV'||(filter==='Verified playback'?channelBadge(c).tone==='good':tvRegions.some(r=>r.key===filter)?tvRegion(c)===filter:c.category===filter);}
 function regionalShortcuts(){
- return `<section class="section"><div class="section-head"><h2>Explore by region</h2></div><div class="region-grid">${tvRegions.map(r=>`<button class="region-card" data-open-region="${esc(r.key)}"><span class="region-mark" aria-hidden="true">${r.mark}</span><span><strong>${esc(r.label)}</strong><small>${esc(r.description)}</small></span>${icon('chevron')}</button>`).join('')}</div></section>`;
+ return `<section class="section"><div class="section-head"><h2>Explore by region</h2></div><div class="region-grid">${tvRegions.map(r=>`<button class="region-card" data-open-region="${esc(r.key)}"><span class="region-mark" aria-hidden="true">${r.mark}</span><span><strong>${esc(r.label)}</strong><small>${esc(r.description)} · ${channels.filter(c=>tvRegion(c)===r.key).length} channels</small></span>${icon('chevron')}</button>`).join('')}</div></section>`;
+}
+const tvTiers=[
+ ['National','National & public TV'],
+ ['Regional','Regional & local TV'],
+ ['Themed','Movies, entertainment & specialist TV']
+];
+function renderCountryLineup(list){
+ const tierOf=c=>c.tier||'Themed';
+ return tvTiers.map(([key,label])=>{
+  const nationalOrder=['la1','la2','rtve24','es-clan','teledeporte','uk-bbc-news-international','skynews','uk-gb-news','uk-talk','tg4','abcnews','nbcnews','us-livenow-from-fox','us-fox-weather','us-bloomberg-television-us'];
+  const rank=c=>nationalOrder.includes(c.id)?nationalOrder.indexOf(c.id):nationalOrder.length;
+  const group=list.filter(c=>tierOf(c)===key);
+  if(key==='National')group.sort((a,b)=>rank(a)-rank(b));
+  return group.length?`<section class="section tv-tier">${sectionHead(label,false)}<div class="channel-grid tv-channel-grid">${group.map(channelTile).join('')}</div></section>`:'';
+ }).join('');
 }
 function tvView(){
- const regular=channels.filter(c=>c.category!=='Sports');
+ const country=tvRegions.some(r=>r.key===state.tvFilter);
+ const regular=channels.filter(c=>c.category!=='Sports'||(country&&tvRegion(c)===state.tvFilter));
  const filters=['All TV',...tvRegions.map(r=>r.key),'Verified playback','News','Culture','Custom'];
  const shown=regular.filter(c=>tvFilterMatches(c,state.tvFilter));
- return `<div class="page-header"><div><h1>${state.tvFilter==='All TV'?'TV Channels':esc(state.tvFilter)+' · TV Channels'}</h1><p>Browse by region or genre. Dedicated sports channels are in the Sports tab.</p></div><span class="tiny-stat">${shown.length} ${shown.length===1?'channel':'channels'}</span></div><div class="chips" role="group" aria-label="Filter TV channels">${filters.map(f=>`<button class="chip ${f===state.tvFilter?'active':''}" aria-pressed="${f===state.tvFilter}" data-tv-filter="${esc(f)}">${esc(f)}</button>`).join('')}</div>${shown.length?`<div class="channel-grid tv-channel-grid">${shown.map(channelTile).join('')}</div>`:'<div class="empty"><h2>No TV channels in this filter</h2><p>Choose another filter to browse the lineup.</p></div>'}`;
+ return `<div class="page-header"><div><h1>${state.tvFilter==='All TV'?'TV Channels':esc(state.tvFilter)+' · TV Channels'}</h1><p>${country?'National and regional stations are listed ahead of themed channels.':'Browse by region or genre. Dedicated sports channels are also in the Sports tab.'}</p></div><span class="tiny-stat">${shown.length} ${shown.length===1?'channel':'channels'}</span></div><div class="chips" role="group" aria-label="Filter TV channels">${filters.map(f=>`<button class="chip ${f===state.tvFilter?'active':''}" aria-pressed="${f===state.tvFilter}" data-tv-filter="${esc(f)}">${esc(f)}</button>`).join('')}</div>${shown.length?country&&state.tvFilter!=='German'?renderCountryLineup(shown):`<div class="channel-grid tv-channel-grid">${shown.map(channelTile).join('')}</div>`:'<div class="empty"><h2>No TV channels in this filter</h2><p>Choose another filter to browse the lineup.</p></div>'}`;
 }
 function sportsView(){
  const available=sports.filter(sportPlayable);
@@ -570,7 +589,7 @@ if(typeof document.addEventListener==='function')document.addEventListener('visi
 
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-shell-v40';
+ const expectedShell='global-tv-hub-shell-v41';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){

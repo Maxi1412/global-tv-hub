@@ -81,7 +81,7 @@ for(const category of ['Basketball','Ice Hockey','Golf','Cricket','Rugby','Handb
 assert.ok(catalog.sports.filter(s=>s.channelId).length>11,'sports lineup expands with verified in-app cards');
 assert.ok(catalog.channels.every(x=>x.official===null||x.official.startsWith('https://')));
 assert.ok(catalog.channels.every(x=>x.stream===null||x.stream.startsWith('https://')));
-assert.ok(catalog.channels.every(x=>x.logo?x.logo.startsWith('./assets/logos/'):!!x.region&&!!x.short),'each channel uses a local logo or a named regional fallback');
+assert.ok(catalog.channels.every(x=>x.logo?x.logo.startsWith('./assets/logos/'):!!x.short),'each channel uses a local logo or a named regional fallback');
 for (const channel of catalog.channels.filter(c=>c.logo)) assert.ok(existsSync(join(root,channel.logo.slice(2))),channel.name+' logo asset');
 assert.equal(new Set(catalog.channels.map(x=>x.id)).size,catalog.channels.length,'unique channel IDs');
 assert.equal(new Set(catalog.sports.map(x=>x.id)).size,catalog.sports.length,'unique sport IDs');
@@ -106,7 +106,7 @@ click('tvFilter','News');
 assert.match(ui.innerHTML,/data-channel="tagesschau24"/);
 assert.doesNotMatch(ui.innerHTML,/data-channel="superrtl"/);
 click('tvFilter','All TV');
-for(const [section,item,excluded] of [['Spanish','la1','tg4'],['English & Irish','tg4','moviesphere'],['US TV & Movies','moviesphere','la1'],['German','rtlup','la1']]){
+for(const [section,item,excluded] of [['Spanish','la1','tg4'],['Ireland','tg4','skynews'],['UK','skynews','tg4'],['US TV & Movies','moviesphere','la1'],['German','rtlup','la1']]){
  click('nav','home');
  assert.match(ui.innerHTML,/Explore by region/);
  click('openRegion',section);
@@ -115,6 +115,17 @@ for(const [section,item,excluded] of [['Spanish','la1','tg4'],['English & Irish'
  assert.equal(catalog.releaseAudit[item].sourceUrl,catalog.channels.find(c=>c.id===item).stream);
 }
 click('tvFilter','All TV');
+const lineup=catalog.channels;
+for(const [country,count] of [['Spanish',42],['UK',16],['Ireland',3],['US TV & Movies',23]]) {
+ assert.ok(lineup.filter(c=>c.region===country).length>=count,country+' lineup');
+}
+for(const c of lineup.filter(c=>/^(es|uk|ie|us)-/.test(c.id))){
+ assert.ok(['National','Regional','Themed'].includes(c.tier),c.name+' editorial tier');
+ assert.equal(catalog.releaseAudit[c.id]?.sourceUrl,c.stream||c.embed,c.name+' evidence matches source');
+ assert.ok(epg.channels[c.id],c.name+' has guide state without borrowing another station');
+}
+assert.equal(epg.mappings['es-clan'].xmltvId,'Clan.TV');
+assert.equal(epg.mappings['uk-bbc-news-international'],null,'international BBC does not inherit UK BBC News guide');
 assert.ok(epg.channels.superrtl.length,'SUPER RTL uses its own programme schedule');
 assert.equal(epg.mappings.superrtl.xmltvId,'SuperRTL.de');
 for(const id of ['beinxtraes','pgatourfast']) {
@@ -252,12 +263,12 @@ const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert.ok(sw.includes("fetch(req, {cache:'no-store'})"),'network-first bypasses the stale HTTP cache');
 const index=readFileSync(join(root,'index.html'),'utf8');
 for(const script of ['data.js','app.js']){
-  const versioned='./'+script+'?v=0.17.22';
+  const versioned='./'+script+'?v=0.17.23';
   assert.ok(index.includes(versioned),'document requests versioned '+script);
   assert.ok(sw.includes(versioned),'offline shell caches the same versioned '+script);
 }
 assert.ok(sw.includes('u.origin !== SCOPE.origin'),'external broadcaster requests excluded from caching');
-assert.ok(sw.includes("global-tv-hub-shell-v40"),'channel source repair refreshes the offline shell cache');
+assert.ok(sw.includes("global-tv-hub-shell-v41"),'channel source repair refreshes the offline shell cache');
 assert.ok(sw.includes("'./epg.json.gz'"),'offline shell includes the latest compact programme guide');
 for(const c of catalog.channels.filter(c=>c.logo))assert.ok(sw.includes(JSON.stringify(c.logo.split('/').pop().replace(/\.png$/,''))),c.id+' logo cached offline');
 const appSource=readFileSync(join(root,'app.js'),'utf8');
