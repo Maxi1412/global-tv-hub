@@ -56,11 +56,16 @@ function playTestVideo(video){
  video.muted=true;video.srcObject=demo.stream;video.classList.add('active');video.play().catch(()=>{});
  return ()=>{video.srcObject=null;demo.release();};
 }
+function sourceId(url){
+ // A local comparison marker only: bearer URLs are never stored in recording metadata.
+ let hash=2166136261;for(const c of String(url||'')){hash=Math.imul(hash^c.charCodeAt(0),16777619);}return (hash>>>0).toString(16);
+}
 function getCapture(job){
  if(job.id===TEST)return makeSignal(job.kind==='now');
  const live=appContext();
- if(!live||live.id!==job.id||!live.eligible||!live.activePersonal||!live.video||live.video.paused||live.video.readyState<2||live.video.mediaKeys)
-  throw new Error('Open and play this permitted source in TV Hub, then leave that player open for its timer.');
+ if(live?.restriction)throw new Error(live.restriction);
+ if(!live||live.id!==job.id||!live.eligible||!live.playing||sourceId(live.source)!==job.sourceId||!live.video)
+  throw new Error('Keep the same permitted channel feed playing in this visible beta at the scheduled time.');
  const capture=live.video.captureStream||live.video.mozCaptureStream;
  if(!capture)throw new Error('This browser cannot capture its channel player.');
  const from=capture.call(live.video),tracks=from.getTracks();if(!tracks.some(t=>t.kind==='video'&&t.readyState==='live'))throw new Error('This source does not expose a recordable picture.');
@@ -95,6 +100,11 @@ function finish(){
  const r=active;clearTimeout(r.expiry);if(r.rec.state!=='inactive')r.rec.stop();
 }
 function tick(){
+ if(active&&active.job.id!==TEST){
+  const cur=appContext();
+  if(cur?.restriction){active.failure=cur.restriction;finish();}
+  else if(!cur||cur.id!==active.job.id||sourceId(cur.source)!==active.job.sourceId)finish();
+ }
  if(active&&Date.now()>=active.job.end)finish();
  for(const j of jobs){if(j.state!=='Scheduled'||j.start>Date.now())continue;
   if(Date.now()>j.end||Date.now()-j.start>LATE)update(j,'Missed','TV Hub was not ready at the scheduled start.');
@@ -106,13 +116,12 @@ function create(selection,start,seconds,allowed,kind){
  if(!allowed||!Number.isFinite(start)||!Number.isInteger(seconds)||seconds<5||seconds>7200)throw new Error('Choose a valid start and a duration between 5 and 7,200 seconds.');
  const end=start+seconds*1000;
  if(jobs.some(j=>['Scheduled','Recording'].includes(j.state)&&start<j.end&&end>j.start))throw new Error('Another recording overlaps this time.');
- const j={key:crypto.randomUUID?.()||String(Date.now()),id:selection.id,name:selection.name,start,end,allowed,kind,state:'Scheduled',note:''};
+ const j={key:crypto.randomUUID?.()||String(Date.now()),id:selection.id,name:selection.name,sourceId:sourceId(selection.source),start,end,allowed,kind,state:'Scheduled',note:''};
  jobs.push(j);persist();if(kind==='now')begin(j);return j;
 }
 function whenLocal(t){const date=new Date(t-dateOffset(t));return date.toISOString().slice(0,19);}
 function dateOffset(t){return new Date(t).getTimezoneOffset()*60_000;}
 function action(sel,kind){
- if(!sel.eligible||!supported())return;
  const d=panel((kind==='now'?'Record now: ':'Schedule: ')+sel.name,'form');
  const form=el('form',{className:'beta-rec-form'}),message=el('p',{},'Keep this beta visible and unlocked. Browser recordings and timers may pause or miss their start when the app is hidden, closed, or the phone is locked.');
  const seconds=el('input',{type:'number',min:5,max:7200,value:sel.id===TEST?'10':'60',required:true});
@@ -120,15 +129,24 @@ function action(sel,kind){
  const start=el('input',{type:'datetime-local',step:1,required:kind==='timer',value:whenLocal(Date.now()+60_000)});
  const sl=el('label',{},'Start date and local time');sl.append(start);
  const perm=el('input',{type:'checkbox',required:sel.id!==TEST});
- const pl=el('label',{},' Confirm I’m permitted to record this source.');pl.prepend(perm);
- form.append(message);if(kind==='timer')form.append(sl);
+ const pl=el('label',{},' I have permission to make a local recording of this exact feed.');pl.prepend(perm);
+ const blocked=!supported()?'Recording is unavailable in this browser.':sel.restriction||'';
+ form.append(message);
+ if(blocked)form.append(el('p',{className:'beta-rec-error',role:'status'},blocked));
+ else if(!sel.own)form.append(el('p',{},'Play this exact channel feed before saving. For a timer, keep it playing in this visible beta at the scheduled start.'));
+ if(kind==='timer')form.append(sl);
  form.append(dl);if(sel.id!==TEST)form.append(pl);
  const submit=el('button',{type:'submit',className:'btn small primary'},kind==='now'?'Start recording':'Save timer'), err=el('p',{className:'beta-rec-error',role:'status'});
- form.append(submit,err);d.append(form);
+ submit.disabled=!!blocked;form.append(submit,err);d.append(form);
  form.onsubmit=e=>{e.preventDefault();try{
   const time=kind==='now'?Date.now():new Date(start.value).getTime();
   if(kind==='timer'&&time<=Date.now()+1000)throw new Error('Choose a time in the future.');
-  create(sel,time,Number(seconds.value),sel.id===TEST||perm.checked,kind);
+  const current=appContext();
+  if(!current||current.id!==sel.id)throw new Error('Return to the selected channel and open these controls again.');
+  if(current.restriction)throw new Error(current.restriction);
+  if(!current.playing)throw new Error('Press Play on this channel first. Then try again.');
+  if(!current.own&&sel.source&&current.source!==sel.source)throw new Error('The active feed changed. Open the recording controls again for this feed.');
+  create(current,time,Number(seconds.value),current.id===TEST||perm.checked,kind);
   d.close();library();
  }catch(ex){err.textContent=ex.message;}};
 }
@@ -160,8 +178,9 @@ function libraryBody(d){
  d.append(box);
 }
 function markup(sel){
- const rec=sel?.eligible&&supported();
- return '<div class="beta-rec-bar"><span class="beta-rec-status" aria-live="polite"></span> '+(rec?'<button class="btn small" type="button" data-beta-rec="now">● Record now</button><button class="btn small" type="button" data-beta-rec="timer">Schedule recording</button>':'<p class="small-text">Watch only. Recording requires a compatible permitted source.</p>')+'<button class="btn small" type="button" data-beta-rec="library">My Recordings</button></div>';
+ const reason=sel?.restriction||(!supported()?'Recording is unavailable in this browser.':'');
+ const note=reason?'<p class="small-text">'+reason.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))+'</p>':'';
+ return '<div class="beta-rec-bar"><small class="beta-rec-revision">Web recording beta 2</small><span class="beta-rec-status" aria-live="polite"></span> <button class="btn small" type="button" data-beta-rec="now">● Record now</button><button class="btn small" type="button" data-beta-rec="timer">Schedule recording</button>'+note+'<button class="btn small" type="button" data-beta-rec="library">My Recordings</button></div>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-beta-rec]');if(!b)return;const mode=b.dataset.betaRec;if(mode==='library')return library();const sel=appContext();if(sel)action(sel,mode);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(active)finish();}else{wake();tick();}});

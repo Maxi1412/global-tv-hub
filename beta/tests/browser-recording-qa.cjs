@@ -36,12 +36,15 @@ const assert=require('node:assert/strict');
   console.log('PASS visible-page scheduled test auto-starts, auto-stops, saves and plays, even on beta Home');
   await p.getByRole('button',{name:'Close',exact:true}).click();
   await p.getByRole('button',{name:'Watch ZDF inside Global TV Hub'}).click();
-  await p.getByText('Watch only. Recording requires a compatible permitted source.').waitFor();
-  assert.equal(await p.getByRole('button',{name:'Record now',exact:false}).count(),0);
+  await p.getByText('ZDF catalogue playback is watch-only because saving it requires separate authorization.').waitFor();
+  await p.getByRole('button',{name:'Record now',exact:false}).waitFor();
+  await p.getByRole('button',{name:'Schedule recording'}).waitFor();
+  await p.waitForTimeout(600);
+  assert.equal(await p.locator('.beta-rec-revision').textContent(),'Web recording beta 2');
   assert.equal(await p.evaluate(()=>localStorage.getItem('gtvh-favorites')),'["stable-sentinel"]');
   assert.match(p.url(),/\/beta\/#live/);
   const scope=await p.evaluate(async()=>{const r=await navigator.serviceWorker.ready;return {scope:r.scope,keys:await caches.keys()};});
-  assert.equal(scope.scope,origin+'/beta/'); assert(scope.keys.includes('global-tv-hub-beta-shell-rec1'));
+  assert.equal(scope.scope,origin+'/beta/'); assert(scope.keys.includes('global-tv-hub-beta-shell-rec2'));
   assert.deepEqual(pageErrors,[]);
   console.log('PASS ZDF watch-only; no beta changes to stable storage; service worker limited to /beta/');
  }finally{await browser.close();}

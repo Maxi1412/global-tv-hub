@@ -423,8 +423,20 @@ async function deviceAction(action){
 }
 
 function recordingSelection(c=lookup(state.selected)){
- const own=isTest(c), personal=safeUrl(linkedFeeds[c.id])||(c.category==='Custom'?safeUrl(c.stream):null);
- return {id:c.id,name:c.name,own,eligible:own||!!personal&&personal.startsWith('https:'),activePersonal:!!personal&&activeSourceUrl===personal,video:document.getElementById('stream-video')};
+ const own=isTest(c), video=document.getElementById('stream-video');
+ const direct=sourcesFor(c).some(x=>x.url.startsWith('https:'));
+ let restriction='';
+ // The ZDF catalogue streams are viewing-only. Playback is not recording consent.
+ if(!own&&['zdf','zdfneo','zdfinfo'].includes(c.id))restriction='ZDF catalogue playback is watch-only because saving it requires separate authorization.';
+ else if(!own&&embedFor(c))restriction='This channel plays in an external embedded player. TV Hub cannot capture that player.';
+ else if(!own&&!direct)restriction='No direct HTTPS stream is available for this channel.';
+ else if(!own&&video&&!(video.captureStream||video.mozCaptureStream))restriction='This browser cannot capture the channel player.';
+ const level=activeHls?.levels?.[activeHls.currentLevel], details=level?.details;
+ const protectedFeed=!!video?.mediaKeys||!!video?.dataset.recEncrypted||!!details?.encryptedFragments?.length||
+   !!details?.fragments?.some(fr=>fr.encrypted||(fr.decryptdata?.method&&fr.decryptdata.method!=='NONE'));
+ if(!restriction&&protectedFeed)restriction='This source uses encryption or content protection. TV Hub cannot record it.';
+ const playing=own||!!activeSourceUrl&&activeSourceUrl.startsWith('https:')&&!!details?.fragments?.length&&video&&!video.paused&&video.readyState>=2&&video.videoWidth>0;
+ return {id:c.id,name:c.name,own,eligible:!restriction,restriction,playing,source:activeSourceUrl,video};
 }
 if(betaRec)betaRec.setContext(()=>state.page==='live'?recordingSelection():null);
 function liveView(){
@@ -474,6 +486,8 @@ function loadHlsScript(){
 async function attemptPlayback(preferAlternative=false){
  const c=lookup(state.selected);const candidates=sourcesFor(c);const lastActive=activeSourceUrl;
  stopPlayback();activeSourceUrl=null;const token=playToken;const video=document.getElementById('stream-video');if(!video)return;
+ // Mark EME-protected output without inspecting keys or changing provider controls.
+ video.addEventListener('encrypted',()=>{video.dataset.recEncrypted='1';},{once:true});
  if(isTest(c)){
    playerCleanup=betaRec.playTestVideo(video);
    document.getElementById('player-overlay')?.setAttribute('hidden','');
@@ -605,7 +619,7 @@ if(typeof document.addEventListener==='function')document.addEventListener('visi
 
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-beta-shell-rec1';
+ const expectedShell='global-tv-hub-beta-shell-rec2';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){
