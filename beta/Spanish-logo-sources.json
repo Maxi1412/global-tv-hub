@@ -1,0 +1,82 @@
+{
+  "es-33": {
+    "logo": "./assets/logos/es-33.png",
+    "source": "https://github.com/picons/picons/blob/master/build-source/logos/el33.default.svg"
+  },
+  "es-3catinfo": {
+    "logo": "./assets/logos/es-3catinfo.png",
+    "source": "https://statics.3cat.cat/recursos/3cat/logos/web/324.svg?v=3.2612.4"
+  },
+  "es-7tv-andalucia": {
+    "logo": "./assets/logos/es-7tv-andalucia.png",
+    "source": "https://www.7tvandalucia.es/media/7tvandalucia/images/2025/07/14/2025071410223319858.png"
+  },
+  "es-beteve": {
+    "logo": "./assets/logos/es-beteve.png",
+    "source": "https://github.com/tv-logo/tv-logos/blob/main/countries/spain/beteve-es.png"
+  },
+  "es-bom-cine": {
+    "logo": "./assets/logos/es-bom-cine.png",
+    "source": "https://github.com/picons/picons/blob/master/build-source/logos/bomcinema.default.svg"
+  },
+  "es-bon-dia-tv": {
+    "logo": "./assets/logos/es-bon-dia-tv.png",
+    "source": "https://statics.3cat.cat/recursos/img/logos/bondiatv/logo_bondiatv_blanc_320x60.svg"
+  },
+  "es-canal-extremadura": {
+    "logo": "./assets/logos/es-canal-extremadura.png",
+    "source": "https://github.com/picons/picons/blob/master/build-source/logos/canalextremadura.default.png"
+  },
+  "es-canal-sur-2-accesible": {
+    "logo": "./assets/logos/es-canal-sur-2-accesible.png",
+    "source": "https://github.com/tv-logo/tv-logos/blob/main/countries/spain/canal-sur-2-es.png"
+  },
+  "es-clan": {
+    "logo": "./assets/logos/es-clan.png",
+    "source": "https://img.rtve.es/i/?i=01775555819578.jpg&w=400"
+  },
+  "es-el-toro-tv": {
+    "logo": "./assets/logos/es-el-toro-tv.png",
+    "source": "https://eltorotv.com/wp-content/uploads/2023/06/LOGO_ETV.png"
+  },
+  "es-esport3": {
+    "logo": "./assets/logos/es-esport3.png",
+    "source": "https://statics.3cat.cat/recursos/3cat/logos/web/esport3.svg?v=3.2612.4"
+  },
+  "es-etb-1": {
+    "logo": "./assets/logos/es-etb-1.png",
+    "source": "https://github.com/picons/picons/blob/master/build-source/logos/etb1.default.svg"
+  },
+  "es-etb-2": {
+    "logo": "./assets/logos/es-etb-2.png",
+    "source": "https://github.com/picons/picons/blob/master/build-source/logos/etb2.default.svg"
+  },
+  "es-la-8-mediterraneo": {
+    "logo": "./assets/logos/es-la-8-mediterraneo.png",
+    "source": "https://github.com/tv-logo/tv-logos/blob/main/countries/spain/la-ocho-es.png"
+  },
+  "es-squirrel": {
+    "logo": "./assets/logos/es-squirrel.png",
+    "source": "https://pbs.twimg.com/profile_images/1868605710218514432/98bLWAHa_200x200.jpg"
+  },
+  "es-squirrel2": {
+    "logo": "./assets/logos/es-squirrel2.png",
+    "source": "https://pbs.twimg.com/profile_images/2007038154994294784/NqJe7hvI_200x200.jpg"
+  },
+  "es-tv-canaria": {
+    "logo": "./assets/logos/es-tv-canaria.png",
+    "source": "https://github.com/picons/picons/blob/master/build-source/logos/televisioncanaria.default.svg"
+  },
+  "es-tv3": {
+    "logo": "./assets/logos/es-tv3.png",
+    "source": "https://github.com/picons/picons/blob/master/build-source/logos/tv3catalunya.default.svg"
+  },
+  "es-tvg": {
+    "logo": "./assets/logos/es-tvg.png",
+    "source": "https://github.com/picons/picons/blob/master/build-source/logos/tvgalicia.default.svg"
+  },
+  "mytimees": {
+    "logo": "./assets/logos/mytimees.png",
+    "source": "https://images-3.rakuten.tv/storage/global-live-channel/translation/artwork/8cb0d25f-b096-4e26-a957-6b271f7f0560.jpeg"
+  }
+}

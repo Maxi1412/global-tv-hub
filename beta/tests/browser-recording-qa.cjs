@@ -1,0 +1,48 @@
+const { chromium }=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Europe/Madrid'});
+  const p=await c.newPage(), origin='http://127.0.0.1:8765';
+  const pageErrors=[];p.on('pageerror', e=>pageErrors.push(e.message));
+  await p.route('https://**',route=>route.abort());
+  await p.goto(origin+'/beta/',{waitUntil:'domcontentloaded'});
+  await p.getByRole('heading',{name:'Live TV in one place'}).waitFor();
+  await p.evaluate(()=>localStorage.setItem('gtvh-favorites','["stable-sentinel"]'));
+  await p.getByRole('button',{name:'TV Channels',exact:true}).click();
+  await p.getByRole('button',{name:'Watch TV Hub Live Test inside Global TV Hub'}).click();
+  await p.waitForFunction(()=>document.querySelector('#stream-video')?.videoWidth===480);
+  await p.getByRole('button',{name:'Record now',exact:false}).click();
+  await p.locator('dialog input[type=number]').fill('5');
+  await p.getByRole('button',{name:'Start recording'}).click();
+  await p.getByText('TV Hub Live Test · Saved',{exact:true}).waitFor({timeout:15_000});
+  await p.getByRole('button',{name:'Play recording'}).click();
+  await p.waitForFunction(()=>{const v=document.querySelector('dialog video');return v?.currentTime>.35&&v.videoWidth===480;});
+  console.log('PASS actual beta station plays, Record now auto-stops after 5s, saves and replays');
+  await p.getByRole('button',{name:'Close',exact:true}).click();
+  await p.getByRole('button',{name:'Schedule recording'}).click();
+  const soon=await p.evaluate(()=>{const t=Date.now()+4000;return new Date(t-new Date(t).getTimezoneOffset()*60_000).toISOString().slice(0,19);});
+  await p.locator('dialog input[type=datetime-local]').fill(soon);
+  await p.locator('dialog input[type=number]').fill('5');
+  await p.getByRole('button',{name:'Save timer'}).click();
+  await p.getByText('TV Hub Live Test · Scheduled',{exact:true}).waitFor();
+  await p.getByRole('button',{name:'Close',exact:true}).click();
+  await p.getByRole('button',{name:'Home',exact:true}).click();
+  await p.getByRole('button',{name:'My Recordings',exact:true}).click();
+  await p.waitForFunction(()=>Array.from(document.querySelectorAll('dialog strong')).filter(x=>x.textContent.endsWith('· Saved')).length===2,{},{timeout:20000});
+  await p.getByRole('button',{name:'Play recording'}).first().click();
+  await p.waitForFunction(()=>{const v=document.querySelector('dialog video');return v?.currentTime>.35&&v.videoWidth===480;});
+  console.log('PASS visible-page scheduled test auto-starts, auto-stops, saves and plays, even on beta Home');
+  await p.getByRole('button',{name:'Close',exact:true}).click();
+  await p.getByRole('button',{name:'Watch ZDF inside Global TV Hub'}).click();
+  await p.getByText('Watch only. Recording requires a compatible permitted source.').waitFor();
+  assert.equal(await p.getByRole('button',{name:'Record now',exact:false}).count(),0);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('gtvh-favorites')),'["stable-sentinel"]');
+  assert.match(p.url(),/\/beta\/#live/);
+  const scope=await p.evaluate(async()=>{const r=await navigator.serviceWorker.ready;return {scope:r.scope,keys:await caches.keys()};});
+  assert.equal(scope.scope,origin+'/beta/'); assert(scope.keys.includes('global-tv-hub-beta-shell-rec1'));
+  assert.deepEqual(pageErrors,[]);
+  console.log('PASS ZDF watch-only; no beta changes to stable storage; service worker limited to /beta/');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});
