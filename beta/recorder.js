@@ -5,7 +5,7 @@ const MAX=128*1024*1024, LATE=15_000;
 const fmt=t=>new Date(t).toLocaleString();
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]').slice(-80);}catch{return [];}};
 let jobs=read(), active=null, screenLock=null, keepAwake=false, modal=null, playbackUrl=null;
-let appContext=()=>null;
+let appContext=()=>null, tune=()=>false, hiddenSince=document.hidden?Date.now():null;
 const supported=()=>typeof MediaRecorder==='function'&&Boolean(window.indexedDB);
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(jobs.slice(-80)));}catch{}}
 function db(){
@@ -84,6 +84,15 @@ function getCapture(job){
  const stream=new MediaStream(tracks.map(t=>t.clone()));
  return {stream,release(){for(const t of stream.getTracks())t.stop();}};
 }
+function mediaOptions(input,video){
+ const mimeType=mediaType(), track=input.stream.getVideoTracks()[0]?.getSettings?.()||{};
+ const {width=video?.videoWidth||0,height=video?.videoHeight||0,frameRate=30}=track;
+ // Preserve incoming dimensions; prefer enough encoder bits per source pixel.
+ // Browser may choose a different actual bitrate; never imply lossless.
+ const pixels=width*height;
+ const videoBitsPerSecond=pixels?Math.max(1_200_000,Math.min(16_000_000,Math.round(pixels*Math.max(24,Math.min(60,frameRate))*.14))):4_000_000;
+ return { ...(mimeType?{mimeType}:{}), videoBitsPerSecond, audioBitsPerSecond:160_000 };
+}
 function mediaType(){return ['video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(x=>MediaRecorder.isTypeSupported(x));}
 function begin(job){
  if(!supported())return update(job,'Failed','Recording is unavailable in this browser.');
@@ -98,7 +107,9 @@ function begin(job){
  if(document.hidden)return update(job,'Missed','TV Hub was not visible at the scheduled time.');
  let input;
  try{
-  input=getCapture(job);const mimeType=mediaType(),rec=new MediaRecorder(input.stream,mimeType?{mimeType}:{});
+  input=getCapture(job);const video=appContext()?.video, options=mediaOptions(input,video),rec=new MediaRecorder(input.stream,options);
+  const settings=input.stream.getVideoTracks()[0]?.getSettings?.()||{};
+  job.width=settings.width||video?.videoWidth||0;job.height=settings.height||video?.videoHeight||0;
   const run={job,rec,input,chunks:[],bytes:0,failure:'',limit:false};active=run;
   rec.ondataavailable=e=>{if(e.data.size){run.chunks.push(e.data);run.bytes+=e.data.size;if(run.bytes>=MAX){run.limit=true;finish();}}};
   rec.onerror=()=>{run.failure='Browser refused or interrupted capture.';finish();};
@@ -125,16 +136,30 @@ function tick(){
  }
  if(active&&Date.now()>=active.job.end)finish();
  for(const j of jobs){if(j.state!=='Scheduled'||j.start>Date.now())continue;
-  if(Date.now()>j.end||Date.now()-j.start>LATE)update(j,'Missed','TV Hub was not ready at the scheduled start.');
-  else begin(j);
+  if(document.hidden){update(j,'Missed','TV Hub was not visible at the scheduled time.');continue;}
+  if(j.end-Date.now()<2000||Date.now()-j.start>LATE){update(j,'Missed',j.tuning?'The exact feed did not start in time. Open the channel and press Play before the timer.':'TV Hub was not ready at the scheduled start.');continue;}
+  if(j.autoTune&&j.id!==TEST&&!active){
+   const cur=appContext();
+   if(cur?.playing&&(cur.id!==j.id||sourceId(cur.source)!==j.sourceId)){update(j,'Missed','Another feed was playing; TV Hub did not interrupt it.');continue;}
+   if(!cur?.playing){
+    if(j.tuning&&cur?.restriction){update(j,'Missed',cur.restriction);continue;}
+    if(j.tuning&&cur?.id!==j.id){update(j,'Missed','You left the selected channel while it was connecting.');continue;}
+    if(!j.tuning){
+     j.tuning=true;
+     if(!tune(j.id,url=>sourceId(url)===j.sourceId)){update(j,'Missed','The matching authorized feed is no longer available, or another player is open.');}
+    }
+    continue;
+   }
+  }
+  begin(j);
  }
  paintStatus();
 }
-function create(selection,start,seconds,allowed,kind){
+function create(selection,start,seconds,allowed,kind,autoTune=false){
  if(!allowed||!Number.isFinite(start)||!Number.isInteger(seconds)||seconds<5||seconds>7200)throw new Error('Choose a valid start and a duration between 5 and 7,200 seconds.');
  const end=start+seconds*1000;
  if(jobs.some(j=>['Scheduled','Recording'].includes(j.state)&&start<j.end&&end>j.start))throw new Error('Another recording overlaps this time.');
- const j={key:crypto.randomUUID?.()||String(Date.now()),id:selection.id,name:selection.name,sourceId:sourceId(selection.source),start,end,allowed,kind,state:'Scheduled',note:''};
+ const j={key:crypto.randomUUID?.()||String(Date.now()),id:selection.id,name:selection.name,sourceId:sourceId(selection.source),start,end,allowed,kind,autoTune,state:'Scheduled',note:''};
  jobs.push(j);persist();if(kind==='now')begin(j);return j;
 }
 function whenLocal(t){const date=new Date(t-dateOffset(t));return date.toISOString().slice(0,19);}
@@ -160,16 +185,19 @@ function inlineAction(b,mode){
  const dl=el('label',{},'Duration in seconds');dl.append(seconds);
  const start=el('input',{type:'datetime-local',step:1,required:true,value:whenLocal(Date.now()+60_000)});
  const sl=el('label',{},'Start date and local time');sl.append(start);
+ const auto=el('input',{type:'checkbox'}), al=el('label',{},'Open this exact feed at the timer start if nothing is playing');
+ al.prepend(auto);
  const err=el('p',{className:'beta-rec-error',role:'status'});
  const submit=el('button',{type:'submit',className:'btn small primary'},'Save timer');
- form.append(el('p',{},'Keep this beta visible and unlocked.'+(sel.own?'':' Keep the same channel feed playing at the start time.')),sl,dl,submit,button('Cancel',()=>slot.replaceChildren()),err);
+ form.append(el('p',{},'Keep this beta visible and unlocked.'+(sel.own?'':' Leave the same feed playing, or choose auto-tune.')),sl,dl,...(sel.own?[]:[al]),submit,button('Cancel',()=>slot.replaceChildren()),err);
+ if(navigator.wakeLock){const awake=button(screenLock&&!screenLock.released?'Screen awake · Turn off':'Keep screen awake for timers',async()=>{if(!keepAwake||!screenLock){keepAwake=true;await wake();}else await toggleAwake();awake.textContent=screenLock&&!screenLock.released?'Screen awake · Turn off':keepAwake?'Screen wake failed · Retry':'Keep screen awake for timers';});form.append(awake);}
  slot.append(form);
  form.onsubmit=e=>{e.preventDefault();try{
   const time=new Date(start.value).getTime(), current=appContext(), reason=gate(current);
   if(!Number.isFinite(time)||time<=Date.now()+1000)throw new Error('Choose a time in the future.');
   if(reason)throw new Error(reason);
   if(current.id!==sel.id||sourceId(current.source)!==sourceId(sel.source))throw new Error('The active feed changed. Open the timer again for this feed.');
-  create(current,time,Number(seconds.value),true,'timer');
+  create(current,time,Number(seconds.value),true,'timer',auto.checked);
   slot.replaceChildren(el('p',{role:'status'},'Timer saved for '+fmt(time)+'.'));
   paintStatus();
  }catch(ex){err.textContent=ex.message;}};
@@ -188,7 +216,7 @@ function libraryBody(d){
  if(navigator.wakeLock){box.append(button(keepAwake?'Turn off Keep screen awake':'Keep screen awake for timers',toggleAwake),el('p',{},screenLock&&!screenLock.released?'Screen Wake Lock active.':'Screen Wake Lock not active.'));}
  if(!jobs.length)box.append(el('p',{},'No recordings or timers yet.'));
  for(const j of [...jobs].reverse()){
-  const row=el('div',{className:'beta-rec-row'});row.append(el('strong',{},j.name+' · '+j.state),el('p',{},fmt(j.start)+(j.note?' · '+j.note:'')));
+  const row=el('div',{className:'beta-rec-row'});row.append(el('strong',{},j.name+' · '+j.state),el('p',{},fmt(j.start)+(j.width&&j.height?' · '+j.width+'×'+j.height+' at start':'')+(j.note?' · '+j.note:'')));
   if(j.state==='Recording'&&active?.job.key===j.key)row.append(button('Stop & save',finish));
   if(j.state==='Scheduled')row.append(button('Cancel timer',()=>update(j,'Cancelled')));
   if(j.state==='Saved')row.append(button('Play recording',async()=>{
@@ -204,12 +232,20 @@ function libraryBody(d){
 function markup(sel){
  const escape=t=>t.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
  const reason=gate(sel), disabled=reason?' disabled':'';
- return '<section class="beta-rec-player"><div class="beta-rec-bar"><small class="beta-rec-revision">Web recording beta 3</small><span class="beta-rec-status" aria-live="polite"></span> <button class="btn small" type="button" data-beta-rec="now"'+disabled+'>● Record now</button><button class="btn small" type="button" data-beta-rec="timer"'+disabled+'>Schedule recording</button><button class="btn small" type="button" data-beta-rec="stop" hidden>Stop &amp; save</button><button class="btn small" type="button" data-beta-rec="library">My Recordings</button></div><p class="beta-rec-reason small-text">'+escape(reason)+'</p><p class="small-text">Only record sources you’re allowed to record. Stop &amp; save ends a recording; limits are 2 hours or 128 MB.</p><div class="beta-rec-inline"></div></section>';
+ return '<section class="beta-rec-player"><div class="beta-rec-bar"><small class="beta-rec-revision">Web recording quality/timer test</small><span class="beta-rec-status" aria-live="polite"></span> <button class="btn small" type="button" data-beta-rec="now"'+disabled+'>● Record now</button><button class="btn small" type="button" data-beta-rec="timer"'+disabled+'>Schedule recording</button><button class="btn small" type="button" data-beta-rec="stop" hidden>Stop &amp; save</button><button class="btn small" type="button" data-beta-rec="library">My Recordings</button></div><p class="beta-rec-reason small-text">'+escape(reason)+'</p><p class="small-text">Only record sources you’re allowed to record. Captures use the playing feed’s resolution. Stop &amp; save ends a recording; HD can reach the 128 MB limit well before 2 hours.</p><div class="beta-rec-inline"></div></section>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-beta-rec]');if(!b||b.disabled)return;const mode=b.dataset.betaRec;if(mode==='library')return library();if(mode==='stop')return finish();inlineAction(b,mode);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(active)finish();}else{wake();tick();}});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){hiddenSince=Date.now();if(active){active.note='Stopped when TV Hub went to the background.';finish();}return;}
+ if(hiddenSince!==null){
+  const now=Date.now();
+  for(const j of jobs)if(j.state==='Scheduled'&&j.start>=hiddenSince&&j.start<=now)update(j,'Missed','TV Hub was not visible at the scheduled time.');
+  hiddenSince=null;
+ }
+ wake();tick();
+});
 window.addEventListener('pagehide',()=>{if(active)finish();});
 for(const j of jobs)if(j.state==='Recording')update(j,'Failed','Browser closed before the recording could finish.');
 setInterval(tick,500);
-window.TVH_BETA_REC = Object.freeze({TEST,markup,playTestVideo,setContext(f){appContext=f;},refresh:paintStatus,stopWatching(){if(active&&active.job.id!==TEST)finish();}});
+window.TVH_BETA_REC = Object.freeze({TEST,markup,playTestVideo,setContext(f){appContext=f;},setTune(f){tune=f;},refresh:paintStatus,stopWatching(){if(active&&active.job.id!==TEST)finish();}});
 })();

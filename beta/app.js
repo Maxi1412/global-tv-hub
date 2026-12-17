@@ -239,7 +239,7 @@ const routeIcons={home:'home',tv:'tv',live:'play',sports:'trophy',guide:'calenda
 function persist(){storage.set('favorites',[...fav]);storage.set('history',recent);storage.set('custom',customChannels);storage.set('linkedFeeds',linkedFeeds);storage.set('workingSources',workingSources);}
 function lookup(id){return channels.find(x=>x.id===id)||channels[0];}
 function stopPlayback(){betaRec?.stopWatching();playToken++;currentHealth=null;if(playbackTimer){clearTimeout(playbackTimer);playbackTimer=null;}if(startupProgressTimer){clearTimeout(startupProgressTimer);startupProgressTimer=null;}if(playerCleanup){playerCleanup();playerCleanup=null;}if(activeHls){activeHls.destroy();activeHls=null;}const vid=document.getElementById('stream-video');if(vid){vid.pause();vid.removeAttribute('src');vid.load();vid.classList.remove('active');}}
-function navigate(to,params={}){if(!routes.includes(to))return;if(state.page==='live')stopPlayback();state.page=to;Object.assign(state,params);if(to==='live')state.filter='All';state.playerStatus='';state.playerError=false;window.history.replaceState(null,'',to==='live'&&window.TV_CAST&&fixedChannels.some(c=>c.id===state.selected)?'#live?channel='+encodeURIComponent(state.selected):'#'+to);render();if(to==='live'&&(isTest(lookup(state.selected))||sourcesFor(lookup(state.selected)).length))attemptPlayback();window.scrollTo({top:0,behavior:'instant'});}
+function navigate(to,params={},exactSource=null){if(!routes.includes(to))return;if(state.page==='live')stopPlayback();state.page=to;Object.assign(state,params);if(to==='live')state.filter='All';state.playerStatus='';state.playerError=false;window.history.replaceState(null,'',to==='live'&&window.TV_CAST&&fixedChannels.some(c=>c.id===state.selected)?'#live?channel='+encodeURIComponent(state.selected):'#'+to);render();if(to==='live'&&(isTest(lookup(state.selected))||sourcesFor(lookup(state.selected)).length))attemptPlayback(false,exactSource);window.scrollTo({top:0,behavior:'instant'});}
 function openOfficial(url){const u=safeUrl(url);if(!u){toast('No verified official website for this item.');return;}window.open(u,'_blank','noopener,noreferrer');}
 function toast(message){const t=document.getElementById('toast');if(!t)return;t.textContent=message;t.hidden=false;if(toastTimeout)clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>{t.hidden=true},4200);}
 function toggleFavorite(id){if(fav.has(id))fav.delete(id);else fav.add(id);persist();if(state.page==='live'){
@@ -438,7 +438,15 @@ function recordingSelection(c=lookup(state.selected)){
  const playing=own||!!activeSourceUrl&&activeSourceUrl.startsWith('https:')&&!!details?.fragments?.length&&video&&!video.paused&&video.readyState>=2&&video.videoWidth>0;
  return {id:c.id,name:c.name,own,eligible:!restriction,restriction,playing,source:activeSourceUrl,video};
 }
-if(betaRec)betaRec.setContext(()=>state.page==='live'?recordingSelection():null);
+if(betaRec){
+ betaRec.setContext(()=>state.page==='live'?recordingSelection():null);
+ betaRec.setTune((id,matches)=>{
+  const c=channels.find(entry=>entry.id===id);
+  if(!c||embedFor(c)||['zdf','zdfneo','zdfinfo'].includes(id)||!sourcesFor(c).some(s=>s.url.startsWith('https:')&&matches(s.url)))return false;
+  if(state.page==='live'&&(state.selected!==id||recordingSelection().playing))return false;
+  navigate('live',{selected:id},matches);return true;
+ });
+}
 function liveView(){
  const c=lookup(state.selected);const badge=channelBadge(c);
  const initialStatus=embedFor(c)?'Official embedded player loaded inside Global TV Hub':sourcesFor(c).length?(configuredSourceAudit(c)?.result==='programme-blackout'?'Tap Play · the latest picture check showed a rights notice':'Press Play to watch'):'Unavailable inside the app · '+(c.geo||'no authorised player configured');
@@ -483,8 +491,8 @@ function loadHlsScript(){
  }).catch(err=>{hlsScriptPromise=null;throw err;});
  return hlsScriptPromise;
 }
-async function attemptPlayback(preferAlternative=false){
- const c=lookup(state.selected);const candidates=sourcesFor(c);const lastActive=activeSourceUrl;
+async function attemptPlayback(preferAlternative=false,exactSource=null){
+ const c=lookup(state.selected);const candidates=sourcesFor(c).filter(s=>!exactSource||exactSource(s.url));const lastActive=activeSourceUrl;
  stopPlayback();activeSourceUrl=null;const token=playToken;const video=document.getElementById('stream-video');if(!video)return;
  // Mark EME-protected output without inspecting keys or changing provider controls.
  video.addEventListener('encrypted',()=>{video.dataset.recEncrypted='1';},{once:true});
@@ -619,7 +627,7 @@ if(typeof document.addEventListener==='function')document.addEventListener('visi
 
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-beta-shell-rec3';
+ const expectedShell='global-tv-hub-beta-shell-rec4-local';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){
@@ -631,7 +639,7 @@ if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostna
    let lastCheck=0;
    const checkUpdate=()=>{
      if(document.visibilityState==='hidden'||Date.now()-lastCheck<30000)return;
-     lastCheck=Date.now();reg.update().catch(()=>{});
+     if(!reg)return;lastCheck=Date.now();reg.update().catch(()=>{});
    };
    document.addEventListener('visibilitychange',checkUpdate);
    checkUpdate();
