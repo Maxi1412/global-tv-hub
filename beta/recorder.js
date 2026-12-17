@@ -17,9 +17,21 @@ async function blobs(kind,id,value){
 function el(tag, props={}, text=''){const e=document.createElement(tag);Object.assign(e,props);if(text)e.textContent=text;return e;}
 function button(text, fn){const b=el('button',{type:'button',className:'btn small'},text);b.onclick=fn;return b;}
 function update(job,state,note=''){Object.assign(job,{state,note});persist();paintStatus(true);}
+function gate(sel){
+ return !supported()?'Recording is unavailable in this browser.':!sel?'Open a channel to record.':sel.restriction||(!sel.playing?'Press Play, then wait for the direct feed to start.':'');
+}
 function paintStatus(redraw=false){
- for(const n of document.querySelectorAll('.beta-rec-status')){
-  n.textContent=active?'Recording '+active.job.name+' • '+Math.max(0,Math.ceil((active.job.end-Date.now())/1000))+'s remaining':jobs.filter(j=>j.state==='Scheduled').length+' scheduled';
+ const recent=jobs[jobs.length-1];
+ const summary=active?'Recording '+active.job.name+' • '+Math.max(0,Math.ceil((active.job.end-Date.now())/1000))+'s remaining':
+  [recent&&recent.state!=='Scheduled'?recent.name+' · '+recent.state+(recent.note?' · '+recent.note:''):'',jobs.filter(j=>j.state==='Scheduled').length+' scheduled'].filter(Boolean).join(' · ');
+ for(const n of document.querySelectorAll('.beta-rec-status'))if(n.textContent!==summary)n.textContent=summary;
+ const restriction=gate(appContext());
+ for(const area of document.querySelectorAll('.beta-rec-player')){
+  area.querySelector('[data-beta-rec=now]').disabled=!!restriction||!!active;
+  area.querySelector('[data-beta-rec=timer]').disabled=!!restriction;
+  area.querySelector('[data-beta-rec=stop]').hidden=!active;
+  const n=area.querySelector('.beta-rec-reason');if(n.textContent!==restriction)n.textContent=restriction;
+  const submit=area.querySelector('.beta-rec-form button[type=submit]');if(submit)submit.disabled=!!restriction;
  }
  if(redraw&&modal?.open&&modal.dataset.view==='library'&&!modal.querySelector('video'))libraryBody(modal);
 }
@@ -76,7 +88,13 @@ function mediaType(){return ['video/webm;codecs=vp8,opus','video/webm','video/mp
 function begin(job){
  if(!supported())return update(job,'Failed','Recording is unavailable in this browser.');
  if(active)return update(job,'Missed','Another recording was running.');
- if(!job.allowed)return update(job,'Failed','Recording permission was not confirmed.');
+ // Preserve valid rec2 jobs; refuse only an older explicitly disallowed entry.
+ if(job.allowed===false)return update(job,'Failed','This timer was not authorized.');
+ if(job.kind==='timer'&&job.id!==TEST){
+  const cur=appContext();
+  if(!cur||cur.id!==job.id||!cur.playing||sourceId(cur.source)!==job.sourceId)
+   return update(job,'Missed','The selected feed wasn’t playing in this visible beta.');
+ }
  if(document.hidden)return update(job,'Missed','TV Hub was not visible at the scheduled time.');
  let input;
  try{
@@ -88,7 +106,7 @@ function begin(job){
    input.release();if(active===run)active=null;
    if(run.failure||!run.bytes)return update(job,'Failed',run.failure||'No playable media was captured.');
    try{const b=new Blob(run.chunks,{type:rec.mimeType||'video/webm'});await blobs('put',job.key,b);
-    job.mime=b.type;job.size=b.size;job.captured=Math.max(0,Date.now()-job.started);update(job,'Saved',run.limit?'Stopped at the browser recording size limit.':'');
+    job.mime=b.type;job.size=b.size;job.captured=Math.max(0,Date.now()-job.started);update(job,'Saved',run.limit?'Stopped at the browser recording size limit.':run.note||'');
    }catch{update(job,'Failed','Browser storage is full or unavailable.');}
   };
   rec.start(500);job.started=Date.now();update(job,'Recording');
@@ -103,7 +121,7 @@ function tick(){
  if(active&&active.job.id!==TEST){
   const cur=appContext();
   if(cur?.restriction){active.failure=cur.restriction;finish();}
-  else if(!cur||cur.id!==active.job.id||sourceId(cur.source)!==active.job.sourceId)finish();
+  else if(!cur||cur.id!==active.job.id||sourceId(cur.source)!==active.job.sourceId||cur.video?.paused){active.note='Stopped when playback changed or paused.';finish();}
  }
  if(active&&Date.now()>=active.job.end)finish();
  for(const j of jobs){if(j.state!=='Scheduled'||j.start>Date.now())continue;
@@ -121,33 +139,39 @@ function create(selection,start,seconds,allowed,kind){
 }
 function whenLocal(t){const date=new Date(t-dateOffset(t));return date.toISOString().slice(0,19);}
 function dateOffset(t){return new Date(t).getTimezoneOffset()*60_000;}
-function action(sel,kind){
- const d=panel((kind==='now'?'Record now: ':'Schedule: ')+sel.name,'form');
- const form=el('form',{className:'beta-rec-form'}),message=el('p',{},'Keep this beta visible and unlocked. Browser recordings and timers may pause or miss their start when the app is hidden, closed, or the phone is locked.');
- const seconds=el('input',{type:'number',min:5,max:7200,value:sel.id===TEST?'10':'60',required:true});
+function inlineAction(b,mode){
+ const area=b.closest('.beta-rec-player'), slot=area?.querySelector('.beta-rec-inline'), sel=appContext();
+ if(!slot||gate(sel))return;
+ if(mode==='now'){
+  slot.replaceChildren();
+  try{
+   const now=Date.now(), next=Math.min(Infinity,...jobs.filter(j=>j.state==='Scheduled'&&j.start>now).map(j=>j.start));
+   const duration=Math.min(sel.own?10:7200,Math.floor((next-now)/1000));
+   if(duration<5)throw new Error('A timer starts in less than five seconds.');
+   create(sel,now,duration,true,'now');
+  }
+  catch(ex){slot.append(el('p',{className:'beta-rec-error',role:'status'},ex.message));}
+  return;
+ }
+ if(slot.querySelector('form')){slot.replaceChildren();return;}
+ slot.replaceChildren();
+ const form=el('form',{className:'beta-rec-form'});
+ const seconds=el('input',{type:'number',min:5,max:7200,value:sel.own?'10':'60',required:true});
  const dl=el('label',{},'Duration in seconds');dl.append(seconds);
- const start=el('input',{type:'datetime-local',step:1,required:kind==='timer',value:whenLocal(Date.now()+60_000)});
+ const start=el('input',{type:'datetime-local',step:1,required:true,value:whenLocal(Date.now()+60_000)});
  const sl=el('label',{},'Start date and local time');sl.append(start);
- const perm=el('input',{type:'checkbox',required:sel.id!==TEST});
- const pl=el('label',{},' I have permission to make a local recording of this exact feed.');pl.prepend(perm);
- const blocked=!supported()?'Recording is unavailable in this browser.':sel.restriction||'';
- form.append(message);
- if(blocked)form.append(el('p',{className:'beta-rec-error',role:'status'},blocked));
- else if(!sel.own)form.append(el('p',{},'Play this exact channel feed before saving. For a timer, keep it playing in this visible beta at the scheduled start.'));
- if(kind==='timer')form.append(sl);
- form.append(dl);if(sel.id!==TEST)form.append(pl);
- const submit=el('button',{type:'submit',className:'btn small primary'},kind==='now'?'Start recording':'Save timer'), err=el('p',{className:'beta-rec-error',role:'status'});
- submit.disabled=!!blocked;form.append(submit,err);d.append(form);
+ const err=el('p',{className:'beta-rec-error',role:'status'});
+ const submit=el('button',{type:'submit',className:'btn small primary'},'Save timer');
+ form.append(el('p',{},'Keep this beta visible and unlocked.'+(sel.own?'':' Keep the same channel feed playing at the start time.')),sl,dl,submit,button('Cancel',()=>slot.replaceChildren()),err);
+ slot.append(form);
  form.onsubmit=e=>{e.preventDefault();try{
-  const time=kind==='now'?Date.now():new Date(start.value).getTime();
-  if(kind==='timer'&&time<=Date.now()+1000)throw new Error('Choose a time in the future.');
-  const current=appContext();
-  if(!current||current.id!==sel.id)throw new Error('Return to the selected channel and open these controls again.');
-  if(current.restriction)throw new Error(current.restriction);
-  if(!current.playing)throw new Error('Press Play on this channel first. Then try again.');
-  if(!current.own&&sel.source&&current.source!==sel.source)throw new Error('The active feed changed. Open the recording controls again for this feed.');
-  create(current,time,Number(seconds.value),current.id===TEST||perm.checked,kind);
-  d.close();library();
+  const time=new Date(start.value).getTime(), current=appContext(), reason=gate(current);
+  if(!Number.isFinite(time)||time<=Date.now()+1000)throw new Error('Choose a time in the future.');
+  if(reason)throw new Error(reason);
+  if(current.id!==sel.id||sourceId(current.source)!==sourceId(sel.source))throw new Error('The active feed changed. Open the timer again for this feed.');
+  create(current,time,Number(seconds.value),true,'timer');
+  slot.replaceChildren(el('p',{role:'status'},'Timer saved for '+fmt(time)+'.'));
+  paintStatus();
  }catch(ex){err.textContent=ex.message;}};
 }
 async function wake(){
@@ -178,11 +202,11 @@ function libraryBody(d){
  d.append(box);
 }
 function markup(sel){
- const reason=sel?.restriction||(!supported()?'Recording is unavailable in this browser.':'');
- const note=reason?'<p class="small-text">'+reason.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))+'</p>':'';
- return '<div class="beta-rec-bar"><small class="beta-rec-revision">Web recording beta 2</small><span class="beta-rec-status" aria-live="polite"></span> <button class="btn small" type="button" data-beta-rec="now">● Record now</button><button class="btn small" type="button" data-beta-rec="timer">Schedule recording</button>'+note+'<button class="btn small" type="button" data-beta-rec="library">My Recordings</button></div>';
+ const escape=t=>t.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+ const reason=gate(sel), disabled=reason?' disabled':'';
+ return '<section class="beta-rec-player"><div class="beta-rec-bar"><small class="beta-rec-revision">Web recording beta 3</small><span class="beta-rec-status" aria-live="polite"></span> <button class="btn small" type="button" data-beta-rec="now"'+disabled+'>● Record now</button><button class="btn small" type="button" data-beta-rec="timer"'+disabled+'>Schedule recording</button><button class="btn small" type="button" data-beta-rec="stop" hidden>Stop &amp; save</button><button class="btn small" type="button" data-beta-rec="library">My Recordings</button></div><p class="beta-rec-reason small-text">'+escape(reason)+'</p><p class="small-text">Only record sources you’re allowed to record. Stop &amp; save ends a recording; limits are 2 hours or 128 MB.</p><div class="beta-rec-inline"></div></section>';
 }
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-beta-rec]');if(!b)return;const mode=b.dataset.betaRec;if(mode==='library')return library();const sel=appContext();if(sel)action(sel,mode);});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-beta-rec]');if(!b||b.disabled)return;const mode=b.dataset.betaRec;if(mode==='library')return library();if(mode==='stop')return finish();inlineAction(b,mode);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(active)finish();}else{wake();tick();}});
 window.addEventListener('pagehide',()=>{if(active)finish();});
 for(const j of jobs)if(j.state==='Recording')update(j,'Failed','Browser closed before the recording could finish.');

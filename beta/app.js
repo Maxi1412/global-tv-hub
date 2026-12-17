@@ -619,7 +619,7 @@ if(typeof document.addEventListener==='function')document.addEventListener('visi
 
 if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const sw=navigator.serviceWorker;
- const expectedShell='global-tv-hub-beta-shell-rec2';
+ const expectedShell='global-tv-hub-beta-shell-rec3';
  let reloading=false;
  sw.addEventListener('message',evt=>{
    if(!reloading&&evt.source===sw.controller&&evt.data?.type==='gtvh-shell-version'&&evt.data.cache!==expectedShell){
